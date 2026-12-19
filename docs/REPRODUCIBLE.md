@@ -10,7 +10,7 @@ Goal: the same source + the same toolchain give byte-identical binaries, so anyo
 | Build ID | `-ldflags "-buildid="`; `-s -w` strips symbols (no DWARF paths) |
 | Time | `SOURCE_DATE_EPOCH` (release: the tag commit's time). Go itself embeds no time; it fixes the zip entry mtimes and sorted file order |
 | Version | `-X main.version=<tag without v>` |
-| Go toolchain | `go.mod` (`go 1.26.0`; CI uses `go-version-file: go.mod`; local builds used go1.26.0) |
+| Go toolchain | `go.mod` (`go 1.26.0` + `toolchain go1.26.12` in `go.mod`; CI uses `go-version-file: go.mod`, which setup-go resolves to the toolchain line) |
 | Wails CLI | `v2.17.3` (`go install …/wails/v2/cmd/wails@v2.17.3`; library pinned in `go.mod`) |
 | Frontend | `npm ci` from `frontend/package-lock.json`; Node 24. `dist/` is embedded, so Vite output must match too |
 | nfpm | `v2.41.3` (the .deb) |

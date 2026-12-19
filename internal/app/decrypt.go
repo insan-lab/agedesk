@@ -345,7 +345,7 @@ func (s *CryptoService) decryptOne(ctx context.Context, j *decryptJob, it Decryp
 	var res *crypt.DecryptResult
 	var err error
 	if it.Extract {
-		eo := pack.ExtractOptions{Private: j.private, StripRoot: true, Progress: pack.ProgressFunc(report)}
+		eo := pack.ExtractOptions{Private: j.private, StripRoot: true, Progress: pack.ProgressFunc(report), MaxTotalSize: extractLimit(filepath.Dir(it.Output))}
 		var rep *pack.ExtractReport
 		rep, res, err = pack.DecryptAndExtract(ctx, it.Path, filepath.Dir(it.Output), it.OutName, ids, dopts, eo)
 		if err == nil {
@@ -715,4 +715,24 @@ func (s *CryptoService) CheckRecipientsFile(path string) (RecipientsReport, erro
 		out.Error = ToError(err)
 	}
 	return out, nil
+}
+
+const (
+	maxExtract   = 64 << 30 // F-05: default cap on one unpacked folder
+	freeReserve  = 1 << 30  // always leave this much free
+	minExtractSz = 1 << 20
+)
+
+// extractLimit is the most a folder may unpack to: 64 GiB, and never more than
+// the free space of dir minus a reserve, so a hostile archive can't fill the disk.
+func extractLimit(dir string) int64 {
+	limit := int64(maxExtract)
+	if free, err := secure.FreeSpace(dir); err == nil {
+		f := int64(0)
+		if free > freeReserve {
+			f = int64(min(free-freeReserve, uint64(maxExtract)))
+		}
+		limit = max(f, minExtractSz)
+	}
+	return limit
 }

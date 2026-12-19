@@ -613,6 +613,8 @@
   "errors.vault-locked.next": "Unlock it with your vault passphrase.",
   "errors.vault-locked.title": "Your vault is locked",
   "errors.verify-failed.message": "The locked copy could not be checked, so the original was kept.",
+  "errors.not-all-packed.message": "Some items in the folder (shortcuts or special files) were not locked, so the original was kept.",
+  "errors.not-all-packed.next": "Check the locked copy, then delete the original yourself if you are sure.",
   "errors.verify-failed.next": "Unlock AgeDesk and try again, or delete the original yourself after opening the copy.",
   "errors.weak-passphrase.message": "That passphrase is too easy to guess.",
   "errors.weak-passphrase.next": "Use four or more random words, or press New words.",

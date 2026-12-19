@@ -565,3 +565,23 @@ func TestVerifyPassphrase(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// F-04: after a suspend the monotonic timer is far behind; the wall-clock check must still lock.
+func TestLockIfExpiredAfterSuspend(t *testing.T) {
+	v, _ := newVault(t)
+	base := time.Now()
+	offset := time.Duration(0)
+	v.now = func() time.Time { return base.Add(offset).Round(0) }
+	v.SetAutoLock(10 * time.Minute)
+	if v.LockIfExpired() || !v.IsUnlocked() {
+		t.Fatal("locked too early")
+	}
+	offset = 9 * time.Minute
+	if v.LockIfExpired() || !v.IsUnlocked() {
+		t.Fatal("locked before the deadline")
+	}
+	offset = 11 * time.Minute // the "laptop lid" gap; the real timer has not fired
+	if !v.LockIfExpired() || v.IsUnlocked() {
+		t.Fatal("not locked after the wall clock passed the deadline")
+	}
+}

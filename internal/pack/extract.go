@@ -26,6 +26,11 @@ import (
 const (
 	DefaultMaxEntries   = 100_000
 	DefaultMaxTotalSize = 1 << 40 // 1 TiB
+	// DefaultMaxRatio caps unpacked:archive size for zips (F-05). Deflate reaches
+	// ~1000:1 on zeros, ordinary data is under 20:1.
+	DefaultMaxRatio = 200
+	// ratioFloor: archives that unpack to less than this are never judged by ratio.
+	ratioFloor = 64 << 20
 )
 
 // ExtractOptions configure extraction.
@@ -34,6 +39,9 @@ type ExtractOptions struct {
 	MaxEntries int
 	// MaxTotalSize limits the total extracted bytes (0 → default).
 	MaxTotalSize int64
+	// MaxRatio refuses a zip whose declared unpacked size exceeds this many
+	// times its own size (0 → DefaultMaxRatio, <0 → no check).
+	MaxRatio int
 	// Progress reports extracted bytes (total -1 if unknown).
 	Progress ProgressFunc
 	// Private makes extracted files and folders owner-only (files 0600/0700,
@@ -187,9 +195,11 @@ func newExtractor(ctx context.Context, destDir, name string, opts ExtractOptions
 	if err != nil {
 		return nil, err
 	}
+	secure.Track(staging)
 	root, err := os.OpenRoot(staging)
 	if err != nil {
 		os.RemoveAll(staging)
+		secure.Untrack(staging)
 		return nil, err
 	}
 	n, s := opts.limits()
@@ -207,6 +217,7 @@ func newExtractor(ctx context.Context, destDir, name string, opts ExtractOptions
 func (e *extractor) abort() {
 	e.root.Close()
 	os.RemoveAll(e.staging)
+	secure.Untrack(e.staging)
 }
 
 func (e *extractor) skip(name, reason string) {
@@ -293,6 +304,7 @@ func (e *extractor) file(name string, mode fs.FileMode, mt time.Time, size int64
 
 // commit renames the staging folder to its final name (no-clobber).
 func (e *extractor) commit() error {
+	defer secure.Untrack(e.staging)
 	for name, mt := range e.modTimes {
 		e.root.Chtimes(filepath.FromSlash(name), mt, mt)
 	}
@@ -408,6 +420,13 @@ func ExtractZip(ctx context.Context, ra io.ReaderAt, size int64, destDir, name s
 		if total > uint64(maxSize) {
 			return nil, fmt.Errorf("%w (limit %d bytes)", ErrTooLarge, maxSize)
 		}
+	}
+	ratio := opts.MaxRatio
+	if ratio == 0 {
+		ratio = DefaultMaxRatio
+	}
+	if ratio > 0 && total > ratioFloor && total > uint64(ratio)*uint64(max(size, 1)) {
+		return nil, fmt.Errorf("%w (more than %d:1)", ErrCompressionBomb, ratio)
 	}
 	e, err := newExtractor(ctx, destDir, name, opts, int64(total))
 	if err != nil {

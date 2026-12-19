@@ -5,6 +5,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -613,5 +614,36 @@ func TestEncryptSameFileAndOverwrite(t *testing.T) {
 	one, _ := a.Crypto.Plan([]string{f}, "", "", true)
 	if !one[0].Replaces {
 		t.Fatalf("f.age exists: %+v", one[0])
+	}
+}
+
+// F-07: a folder holding a symlink must survive "delete original" untouched.
+func TestDeleteOriginalKeepsFolderWithSkippedEntries(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symlinks need privileges on Windows")
+	}
+	a, rt := newUnlocked(t)
+	myKey(t, a)
+	dir := t.TempDir()
+	folder := filepath.Dir(write(t, dir, "project/x.txt", "x"))
+	if err := os.Symlink("x.txt", filepath.Join(folder, "current")); err != nil {
+		t.Fatal(err)
+	}
+	pq := addContact(t, a, "Farhana", pqPub(t))
+	id, err := a.Crypto.StartEncrypt(EncryptRequest{Paths: []string{folder}, DeleteOriginal: true,
+		Recipients: RecipientSel{Contacts: []string{pq}, IncludeMyself: true}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	done, _ := waitJob(t, rt, id)
+	if done == nil || done.OK != 1 {
+		t.Fatalf("%+v", done)
+	}
+	r := done.Results[0]
+	if r.Deleted || r.DeleteError == nil || r.DeleteError.Kind != "not-all-packed" || r.Skipped != 1 {
+		t.Fatalf("%+v", r)
+	}
+	if _, err := os.Lstat(filepath.Join(folder, "current")); err != nil {
+		t.Fatal("symlink was deleted")
 	}
 }

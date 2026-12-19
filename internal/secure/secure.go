@@ -80,6 +80,7 @@ func CreateAtomic(path string, secret, overwrite bool) (*AtomicFile, error) {
 		return nil, err
 	}
 	af := &AtomicFile{f: f, tmp: f.Name(), path: path, secret: secret, overwrite: overwrite}
+	Track(af.tmp)
 	if secret {
 		if err := restrictFile(f); err != nil && !errors.Is(err, ErrPermsUnsupported) {
 			f.Close()
@@ -122,6 +123,7 @@ func (f *AtomicFile) Commit() error {
 		return ErrClosed
 	}
 	f.done = true
+	defer Untrack(f.tmp)
 	if err := f.f.Sync(); err != nil {
 		f.f.Close()
 		os.Remove(f.tmp)
@@ -154,6 +156,7 @@ func (f *AtomicFile) Abort() error {
 		return nil
 	}
 	f.done = true
+	defer Untrack(f.tmp)
 	f.f.Close()
 	if err := os.Remove(f.tmp); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err

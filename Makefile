@@ -47,7 +47,7 @@ vet:
 	GOOS=darwin $(GO) vet ./...
 
 frontend/node_modules: frontend/package-lock.json
-	cd frontend && npm ci
+	cd frontend && npm ci --ignore-scripts
 	touch $@
 
 frontend-install: frontend/node_modules
@@ -80,3 +80,9 @@ screenshots: frontend/node_modules
 
 ui-check: frontend/node_modules
 	cd frontend && ./scripts/a11y-check.sh
+
+# F-01: reachable vulnerabilities in the Go standard library and modules (needs the module proxy; CI runs it).
+GOVULNCHECK ?= golang.org/x/vuln/cmd/govulncheck@v1.11.0
+.PHONY: vulncheck
+vulncheck:
+	$(GO) run $(GOVULNCHECK) -tags $(WAILS_TAGS) ./...

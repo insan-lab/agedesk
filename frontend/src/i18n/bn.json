@@ -613,6 +613,8 @@
   "errors.vault-locked.next": "",
   "errors.vault-locked.title": "",
   "errors.verify-failed.message": "",
+  "errors.not-all-packed.message": "",
+  "errors.not-all-packed.next": "",
   "errors.verify-failed.next": "",
   "errors.weak-passphrase.message": "",
   "errors.weak-passphrase.next": "",

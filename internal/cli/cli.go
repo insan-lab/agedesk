@@ -11,9 +11,12 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
+	"syscall"
 
 	"github.com/rafidalhaque/agedesk/internal/crypt"
+	"github.com/rafidalhaque/agedesk/internal/secure"
 )
 
 // Exit codes (documented in docs/CLI.md).
@@ -98,12 +101,16 @@ Exit codes: 0 ok · 1 failure · 2 usage · 3 no matching key / wrong passphrase
 // process exit code.
 func Run(args []string, e IO) int {
 	if e.Ctx == nil {
-		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP) // F-03: a killed run must abort and clean up too
 		defer stop()
 		e.Ctx = ctx
 	}
 	if e.Secret == nil {
 		e.Secret = ttySecret
+	}
+	if d := vaultDir(""); d != "" {
+		secure.SetJournal(filepath.Join(d, "pending-tmp.json"))
+		secure.Sweep()
 	}
 	if len(args) == 0 {
 		fmt.Fprint(e.Stderr, usage)

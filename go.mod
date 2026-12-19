@@ -2,6 +2,8 @@ module github.com/rafidalhaque/agedesk
 
 go 1.26.0
 
+toolchain go1.26.12
+
 require (
 	filippo.io/age v1.4.0
 	filippo.io/hpke v0.4.0

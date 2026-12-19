@@ -104,6 +104,20 @@ func (v *Vault) Touch() {
 	v.timer = t
 }
 
+// LockIfExpired locks the vault when the auto-lock deadline has passed on the
+// wall clock. Go timers run on the monotonic clock, which stands still while
+// the machine sleeps, so after a suspend the timer alone would leave the vault
+// unlocked for the rest of the idle time (F-04). Callers poll this every few seconds.
+func (v *Vault) LockIfExpired() bool {
+	v.mu.Lock()
+	expired := v.unlocked && !v.deadline.IsZero() && v.now().UnixNano() > v.deadline.UnixNano() // UnixNano: wall clock only
+	v.mu.Unlock()
+	if expired {
+		v.lock(nil)
+	}
+	return expired
+}
+
 // LockDeadline returns when the vault will auto-lock (zero if locked or
 // auto-lock is off), for the sidebar countdown.
 func (v *Vault) LockDeadline() time.Time {

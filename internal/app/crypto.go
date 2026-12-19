@@ -27,6 +27,7 @@ var (
 	errClassicConfirm  = errors.New("locking for a classic key needs a confirmation")
 	errDeleteNeedsMe   = errors.New("deleting originals needs \"include myself\"")
 	errVerifyFailed    = errors.New("the locked copy could not be checked")
+	errNotAllPacked    = errors.New("some items in the folder were not locked")
 	errOutputNotFolder = errors.New("the output folder doesn't exist")
 )
 
@@ -667,9 +668,10 @@ func (s *CryptoService) encryptOne(ctx context.Context, p *prepared, it PlanItem
 	r := JobResult{Input: it.Path}
 	fo := crypt.FileOptions{Options: p.opts, Overwrite: p.overwrite}
 	var err error
+	var prep *pack.Report
 	if it.IsDir {
 		po := pack.Options{Format: p.format, Progress: pack.ProgressFunc(report)}
-		_, _, err = pack.EncryptDir(ctx, it.Path, it.Output, p.recips, po, fo)
+		_, prep, err = pack.EncryptDir(ctx, it.Path, it.Output, p.recips, po, fo)
 	} else {
 		fo.Total, fo.Progress = it.Size, report
 		_, err = crypt.EncryptFile(ctx, it.Path, it.Output, p.recips, fo)
@@ -683,8 +685,13 @@ func (s *CryptoService) encryptOne(ctx context.Context, p *prepared, it PlanItem
 		r.Bytes = fi.Size()
 	}
 	s.a.vault.AddHistory(vault.HistoryEntry{Action: "encrypt", Name: it.Name, Protection: p.protection})
+	if prep != nil {
+		r.Skipped = len(prep.Skipped)
+	}
 	if p.del {
-		if err := s.verify(ctx, it.Output, p.keyTexts); err != nil {
+		if err := packedAll(it, prep); err != nil {
+			r.DeleteError = ToError(err)
+		} else if err := s.verify(ctx, it.Output, p.keyTexts); err != nil {
 			r.DeleteError = ToError(err)
 		} else if err := removeOriginal(it); err != nil {
 			r.DeleteError = ToError(err)
@@ -693,6 +700,40 @@ func (s *CryptoService) encryptOne(ctx context.Context, p *prepared, it PlanItem
 		}
 	}
 	return r
+}
+
+// packedAll refuses "delete original" for a folder unless everything in it went
+// into the archive: skipped links/devices or files that appeared meanwhile would
+// otherwise be deleted unlocked (F-07).
+func packedAll(it PlanItem, rep *pack.Report) error {
+	if !it.IsDir {
+		return nil
+	}
+	if rep == nil || len(rep.Skipped) > 0 {
+		return errNotAllPacked
+	}
+	files, dirs := 0, 0
+	err := filepath.WalkDir(it.Path, func(_ string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		switch {
+		case d.IsDir():
+			dirs++
+		case d.Type().IsRegular():
+			files++
+		default:
+			return errNotAllPacked
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	if files != rep.Files || dirs != rep.Dirs {
+		return errNotAllPacked
+	}
+	return nil
 }
 
 // verify decrypts the whole output with one of my keys that it was locked

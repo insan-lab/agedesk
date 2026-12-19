@@ -7,6 +7,9 @@ import (
 	"embed"
 	"fmt"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/rafidalhaque/agedesk/internal/app"
 	"github.com/rafidalhaque/agedesk/internal/cli"
@@ -40,6 +43,16 @@ func main() {
 		os.Exit(1)
 	}
 
+	// F-03: SIGTERM/SIGHUP skip Wails' normal shutdown; cancel running jobs so they remove their temp files.
+	sig := make(chan os.Signal, 1)
+	signal.Notify(sig, syscall.SIGTERM, syscall.SIGHUP)
+	go func() {
+		<-sig
+		a.Shutdown()
+		time.Sleep(time.Second)
+		os.Exit(1)
+	}()
+
 	err = wails.Run(&options.App{
 		Title:     "AgeDesk",
 		Width:     1280,
@@ -66,6 +79,7 @@ func main() {
 			EnableFileDrop:     true,
 			DisableWebViewDrop: true,
 		},
+		Logger:         app.QuietLogger{},
 		Bind:           a.Services(),
 		ErrorFormatter: app.FormatError,
 		// No fraud-detection lookups: the app is fully offline.

@@ -60,6 +60,7 @@ var (
 	ErrZipArmored      = errors.New("zip archives in armored files can't be extracted; decrypt to a file first")
 	ErrTooManyEntries  = errors.New("the archive has too many entries")
 	ErrTooLarge        = errors.New("the archive is larger than the allowed size")
+	ErrCompressionBomb = errors.New("the archive unpacks to far more than its own size")
 	ErrUnsafePath      = errors.New("unsafe path in archive")
 	ErrUnsupportedType = errors.New("unsupported archive format")
 )

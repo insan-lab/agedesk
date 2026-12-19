@@ -18,6 +18,7 @@ import (
 
 	"github.com/rafidalhaque/agedesk/internal/plugins"
 	"github.com/rafidalhaque/agedesk/internal/recipients"
+	"github.com/rafidalhaque/agedesk/internal/secure"
 	"github.com/rafidalhaque/agedesk/internal/vault"
 )
 
@@ -96,6 +97,8 @@ func New(cfg Config) (*App, error) {
 	if cfg.CountdownInterval <= 0 {
 		cfg.CountdownInterval = 5 * time.Second
 	}
+	secure.SetJournal(filepath.Join(dir, "pending-tmp.json"))
+	secure.Sweep() // F-03: temp files left by a crashed or killed run
 	a := &App{cfg: cfg, dataDir: dir, rt: nopRuntime{}}
 	a.ctx, a.cancel = context.WithCancel(context.Background())
 	if a.settings, err = loadSettings(dir); err != nil {
@@ -198,6 +201,7 @@ func (a *App) countdownLoop() {
 		case <-a.ctx.Done():
 			return
 		case <-t.C:
+			a.vault.LockIfExpired()
 			if a.vault.IsUnlocked() {
 				a.runtime().Emit(EventVaultCountdown, a.countdown())
 			}
