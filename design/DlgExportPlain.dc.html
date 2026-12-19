@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dialog: export unprotected key</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.b1{height:44px;padding:0 18px;border-radius:10px;border:0;background:#0B7A5F;color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.b2{height:44px;padding:0 18px;border-radius:10px;border:1px solid #C9CED6;background:#FFFFFF;color:#1A1F29;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.bd{height:44px;padding:0 18px;border-radius:10px;border:0;background:#B42318;color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.x{width:40px;height:40px;border-radius:8px;border:0;background:transparent;color:#5B6472;cursor:pointer}
+.in{height:46px;padding:0 14px;border-radius:10px;border:1px solid #C9CED6;font-family:inherit;font-size:15px;color:#1A1F29}
+.mono{font-family:'JetBrains Mono',monospace}
+</style>
+</helmet>
+<div style="width: 640px; height: 620px; box-sizing: border-box; padding: 24px; background: #2B313B; font-family: Inter, system-ui, sans-serif; color: #1A1F29; display: flex; align-items: center; justify-content: center">
+<div role="alertdialog" aria-modal="true" aria-labelledby="h" style="width: 100%; max-width: 540px; box-sizing: border-box; padding: 28px; border-radius: 16px; background: #FFFFFF; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.35)">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h2 id="h" style="margin: 0; font-size: 20px; font-weight: 700">Export an unprotected key file?</h2><span style="font-size: 14px; line-height: 1.45; color: #5B6472">This saves your private key as plain text (keys.txt). Only do this for SOPS or the age command line.</span></div>
+<button type="button" class="x" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 10px; background: #FFF6E5; border: 1px solid #F0C36D; font-size: 14px; line-height: 1.5; color: #5C3900"><strong>Anyone who copies this file can open every file locked for you.</strong><span>It won't be protected by your vault passphrase. Keep it off shared drives, USB sticks and cloud sync.</span></div>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px">Save to<select style="height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid #C9CED6; font-family: inherit; font-size: 13px; background: #FFFFFF"><option>Add to SOPS keys.txt (append)</option><option>Choose a location…</option></select></label>
+<div style="display: flex; flex-direction: column; gap: 8px"><label for="vp" style="font-size: 14px; font-weight: 600">Vault passphrase to confirm</label><input id="vp" type="password" class="in" value="••••••••••••••••"></div>
+<div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px"><button type="button" class="b2">Cancel</button><button type="button" class="b1">I understand, export</button></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

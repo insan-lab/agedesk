@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk first run: vault passphrase</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#14181F}
+a{color:#0B6650}a:hover{color:#08503F}
+.b1{height:44px;padding:0 18px;border-radius:10px;border:0;background:#0B7A5F;color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.b2{height:44px;padding:0 18px;border-radius:10px;border:1px solid #C9CED6;background:#FFFFFF;color:#1A1F29;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.card{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:14px;background:#FFFFFF;border:1px solid #E3E6EB}
+.mono{font-family:'JetBrains Mono',monospace}
+.in{height:46px;padding:0 14px;border-radius:10px;border:1px solid #C9CED6;font-family:inherit;font-size:15px;color:#1A1F29}
+</style>
+</helmet>
+<div style="min-height: 820px; box-sizing: border-box; padding: 40px 24px; background: #14181F; font-family: Inter, system-ui, sans-serif; color: #1A1F29; display: flex; flex-direction: column; align-items: center; gap: 28px">
+<ol aria-label="Setup steps" style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; font-size: 13px; font-weight: 600"><li style="display: flex; align-items: center; gap: 8px; color: #AEB5C1"><span style="width: 22px; height: 22px; border-radius: 50%; background: #0B7A5F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px">✓</span>Create key</li><li aria-current="step" style="display: flex; align-items: center; gap: 8px; color: #FFFFFF"><span style="width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; color: #14181F; display: flex; align-items: center; justify-content: center; font-size: 12px">2</span>Vault passphrase</li><li style="display: flex; align-items: center; gap: 8px; color: #8A93A1"><span style="width: 22px; height: 22px; border-radius: 50%; border: 1px solid #4A5361; display: flex; align-items: center; justify-content: center; font-size: 12px">3</span>Back up key</li><li style="display: flex; align-items: center; gap: 8px; color: #8A93A1"><span style="width: 22px; height: 22px; border-radius: 50%; border: 1px solid #4A5361; display: flex; align-items: center; justify-content: center; font-size: 12px">4</span>Share public key</li><li style="display: flex; align-items: center; gap: 8px; color: #8A93A1"><span style="width: 22px; height: 22px; border-radius: 50%; border: 1px solid #4A5361; display: flex; align-items: center; justify-content: center; font-size: 12px">5</span>Done</li></ol>
+<div style="width: 100%; max-width: 760px; box-sizing: border-box; padding: 36px; border-radius: 18px; background: #FFFFFF; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Choose a vault passphrase</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4552">Your vault keeps your private key locked on this computer. You'll type this passphrase when you open AgeDesk, so pick something you can remember.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="v1" style="font-size: 14px; font-weight: 600">Vault passphrase</label>
+<input id="v1" type="password" class="in" value="••••••••••••••••••••">
+<div role="meter" aria-label="Passphrase strength" aria-valuenow="3" aria-valuemin="0" aria-valuemax="4" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px"><span style="height: 6px; border-radius: 3px; background: #0B7A5F"></span><span style="height: 6px; border-radius: 3px; background: #0B7A5F"></span><span style="height: 6px; border-radius: 3px; background: #0B7A5F"></span><span style="height: 6px; border-radius: 3px; background: #E3E6EB"></span></div>
+<span style="font-size: 13px; color: #0B6650; font-weight: 600">Strong. Longer is better: four or more words works well.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="v2" style="font-size: 14px; font-weight: 600">Type it again</label>
+<input id="v2" type="password" class="in" value="••••••••••••••••••••">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #0B6650; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B6650" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M5 12l5 5 9-10"></path></svg>They match</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 10px; background: #F6F7F9; font-size: 14px; line-height: 1.5; color: #3D4552">
+<span><strong style="color: #1A1F29">Different from your backup passphrase.</strong> The vault passphrase opens AgeDesk on this computer. The backup passphrase opens your key backup anywhere.</span>
+<span>Forgot it later? Restore your key from its backup and set a new one.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 18px; border-top: 1px solid #E3E6EB">
+<a href="Welcome.dc.html" style="display: inline-flex; align-items: center; height: 46px; padding: 0 18px; color: #3D4552; font-size: 14px; font-weight: 600; text-decoration: none">Back</a>
+<a href="Backup.dc.html" class="b1" style="height: 46px; padding: 0 22px; font-size: 15px; font-weight: 700">Continue</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

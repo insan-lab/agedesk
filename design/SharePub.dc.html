@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk first run: share your public key</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#14181F}
+a{color:#0B6650}a:hover{color:#08503F}
+</style>
+</helmet>
+<div style="min-height: 820px; box-sizing: border-box; padding: 40px 24px; background: #14181F; font-family: Inter, system-ui, sans-serif; color: #1A1F29; display: flex; flex-direction: column; align-items: center; gap: 28px">
+<ol aria-label="Setup steps" style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; font-size: 13px; font-weight: 600">
+<li style="display: flex; align-items: center; gap: 8px; color: #AEB5C1"><span style="width: 22px; height: 22px; border-radius: 50%; background: #0B7A5F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px">✓</span>Create key</li>
+<li style="display: flex; align-items: center; gap: 8px; color: #AEB5C1"><span style="width: 22px; height: 22px; border-radius: 50%; background: #0B7A5F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px">✓</span>Vault passphrase</li>
+<li style="display: flex; align-items: center; gap: 8px; color: #AEB5C1"><span style="width: 22px; height: 22px; border-radius: 50%; background: #0B7A5F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px">✓</span>Back up key</li>
+<li aria-current="step" style="display: flex; align-items: center; gap: 8px; color: #FFFFFF"><span style="width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; color: #14181F; display: flex; align-items: center; justify-content: center; font-size: 12px">4</span>Share public key</li>
+<li style="display: flex; align-items: center; gap: 8px; color: #8A93A1"><span style="width: 22px; height: 22px; border-radius: 50%; border: 1px solid #4A5361; display: flex; align-items: center; justify-content: center; font-size: 12px">5</span>Done</li>
+</ol>
+<div style="width: 100%; max-width: 760px; box-sizing: border-box; padding: 36px; border-radius: 18px; background: #FFFFFF; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Share your public key with IT</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4552">IT adds it to the team list, so your colleagues can lock files for you. It's safe to send by email or chat.</p>
+</div>
+<div style="padding: 14px 16px; border-radius: 10px; background: #F6F7F9; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6; word-break: break-all">age1pq1qz7mrx4n0wd9k2hx6c8yv5lf3jt7… <span style="color: #5B6472; white-space: nowrap">1,950 more characters</span> …u4ks0g8pv2ehk3d9</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<button type="button" style="height: 48px; border-radius: 10px; border: 0; background: #0B7A5F; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Copy</button>
+<button type="button" style="height: 48px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Save to Desktop</button>
+<button type="button" style="height: 48px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Show QR</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 12px; border: 1px solid #E3E6EB">
+<strong style="font-size: 15px">Got a team list from IT?</strong>
+<span style="font-size: 14px; color: #3D4552">Import the recipients.txt file IT sent you, so you can lock files for the whole team.</span>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; background: #F2FAF7">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6650" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+<span style="flex-grow: 1; font-size: 14px"><strong>recipients.txt</strong> · IT team · 8 post-quantum keys checked</span>
+<button type="button" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9CED6; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Change</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 18px; border-top: 1px solid #E3E6EB">
+<a href="Backup.dc.html" style="display: inline-flex; align-items: center; height: 46px; padding: 0 18px; color: #3D4552; font-size: 14px; font-weight: 600; text-decoration: none">Back</a>
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border-radius: 10px; background: #0B7A5F; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">Finish setup</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

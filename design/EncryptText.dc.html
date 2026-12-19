@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk encrypt text</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0B6650}a:hover{color:#08503F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 820px; background: #F6F7F9; font-family: Inter, system-ui, sans-serif; color: #1A1F29">
+<dc-import name="Sidebar" active="encrypt" hint-size="240px,820px"></dc-import>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 44px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">Lock text</h1>
+<p style="margin: 0; font-size: 15px; color: #5B6472">Paste a message, lock it, and send the result by chat or email.</p>
+</div>
+<div role="tablist" aria-label="What to encrypt" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #E9ECF0">
+<a href="Encrypt.dc.html" role="tab" aria-selected="false" style="display: flex; align-items: center; height: 36px; padding: 0 18px; border-radius: 7px; color: #5B6472; font-size: 14px; font-weight: 600; text-decoration: none">Files &amp; folders</a>
+<button type="button" role="tab" aria-selected="true" style="height: 36px; padding: 0 18px; border-radius: 7px; border: 0; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 14px; font-weight: 600">Text</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+<section aria-labelledby="m1" style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<label id="m1" for="msg" style="font-size: 15px; font-weight: 700">Your message</label>
+<textarea id="msg" style="height: 170px; padding: 14px; border-radius: 10px; border: 1px solid #C9CED6; font-family: inherit; font-size: 14px; line-height: 1.5; color: #1A1F29; resize: vertical">Server room door code changes on Monday. New code: [CODE]
+Please don't write it down.</textarea>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+<span style="font-size: 14px; font-weight: 600">Lock with</span>
+<div role="radiogroup" aria-label="Lock with" style="display: flex; gap: 4px; padding: 3px; border-radius: 8px; background: #E9ECF0">
+<button type="button" role="radio" aria-checked="false" style="height: 32px; padding: 0 12px; border-radius: 6px; border: 0; background: transparent; color: #5B6472; font-family: inherit; font-size: 13px; font-weight: 600">People</button>
+<button type="button" role="radio" aria-checked="true" style="height: 32px; padding: 0 12px; border-radius: 6px; border: 0; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 13px; font-weight: 600">Passphrase</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="pp" style="font-size: 13px; font-weight: 600; color: #5B6472">Passphrase (share it separately, by phone or in person)</label>
+<div style="display: flex; gap: 8px">
+<input id="pp" type="text" value="maple-orbit-tunic-cobalt-ferry" style="flex-grow: 1; min-width: 0; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #C9CED6; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #1A1F29">
+<button type="button" style="height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">New words</button>
+</div>
+<div role="meter" aria-label="Passphrase strength" aria-valuenow="3" aria-valuemin="0" aria-valuemax="4" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px"><span style="height: 5px; border-radius: 3px; background: #0B7A5F"></span><span style="height: 5px; border-radius: 3px; background: #0B7A5F"></span><span style="height: 5px; border-radius: 3px; background: #0B7A5F"></span><span style="height: 5px; border-radius: 3px; background: #E3E6EB"></span></div>
+</div>
+<p style="margin: 0; padding: 10px 12px; border-radius: 8px; background: #FFF6E5; font-size: 13px; color: #5C3900">Anyone with the passphrase can open this, so never send it in the same chat as the locked text.</p>
+</section>
+<section aria-labelledby="m2" style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 14px; background: #14181F; color: #E6E8EC">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><h2 id="m2" style="margin: 0; font-size: 15px; font-weight: 700; color: #FFFFFF">Locked text</h2><span style="padding: 2px 8px; border-radius: 999px; background: #232A35; color: #C3C9D2; font-size: 12px; font-weight: 600">Armored · 612 characters</span></div>
+<pre style="margin: 0; flex-grow: 1; padding: 14px; border-radius: 10px; background: #0D1117; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6; color: #C3C9D2; white-space: pre-wrap; word-break: break-all">-----BEGIN AGE ENCRYPTED FILE-----
+YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IHNjcnlwdCBQa3Rh
+R0V6UmtYcE1UQjlrN0hNdGJ3IDE4CmJJcHNwTlhKeklPV3Bk
+…
+TWV4Z0p0cDBiUFFVMnd0aHpmOHp0b2FtRmtPN0pHcw==
+-----END AGE ENCRYPTED FILE-----</pre>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #0B7A5F; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Copy</button>
+<button type="button" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #3A4352; background: transparent; color: #E6E8EC; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Save as .age</button>
+</div>
+<span style="font-size: 12px; color: #AEB5C1">Copied text is cleared from the clipboard after 45 seconds. Your original message isn't saved anywhere.</span>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

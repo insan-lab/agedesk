@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Windows right-click menu with AgeDesk</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#2B313B}
+a{color:#0B6650}a:hover{color:#08503F}
+.b1{height:44px;padding:0 18px;border-radius:10px;border:0;background:#0B7A5F;color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.b2{height:44px;padding:0 18px;border-radius:10px;border:1px solid #C9CED6;background:#FFFFFF;color:#1A1F29;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.card{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:14px;background:#FFFFFF;border:1px solid #E3E6EB}
+.mono{font-family:'JetBrains Mono',monospace}
+.in{height:46px;padding:0 14px;border-radius:10px;border:1px solid #C9CED6;font-family:inherit;font-size:15px;color:#1A1F29}
+</style>
+</helmet>
+<div style="min-height: 820px; box-sizing: border-box; padding: 48px; background: #2B313B; font-family: Inter, system-ui, sans-serif; color: #1A1F29; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-size: 14px; color: #C3C9D2">Right-click in File Explorer. AgeDesk adds one submenu, so people don't have to open the app at all.</p>
+<div style="position: relative; flex-grow: 1; min-height: 640px; border-radius: 10px; background: #FFFFFF; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.35)">
+<div style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; background: #F3F4F6; border-bottom: 1px solid #E3E6EB; font-size: 13px; color: #3D4552"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M3 6h7l2 2h9v11H3z"></path></svg>Documents › Finance</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; width: 620px">
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); padding: 0 12px 6px; font-size: 12px; color: #5B6472"><span style="grid-column: span 6">Name</span><span style="grid-column: span 3">Modified</span><span style="grid-column: span 3; text-align: right">Size</span></div>
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; height: 34px; padding: 0 12px; border-radius: 4px;  font-size: 13px"><span style="grid-column: span 6; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B88A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M3 6h7l2 2h9v11H3z"></path></svg>contracts</span><span style="grid-column: span 3; color: #5B6472">Today</span><span style="grid-column: span 3; color: #5B6472; text-align: right">—</span></div>
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; height: 34px; padding: 0 12px; border-radius: 4px; background: #DCEBFA; font-size: 13px"><span style="grid-column: span 6; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 3h8l4 4v14H6zM14 3v4h4"></path></svg>Q4-budget.xlsx</span><span style="grid-column: span 3; color: #5B6472">Today</span><span style="grid-column: span 3; color: #5B6472; text-align: right">2.4 MB</span></div>
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; height: 34px; padding: 0 12px; border-radius: 4px;  font-size: 13px"><span style="grid-column: span 6; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B6650" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"></path></svg>salary-sheet.xlsx.age</span><span style="grid-column: span 3; color: #5B6472">Yesterday</span><span style="grid-column: span 3; color: #5B6472; text-align: right">118 KB</span></div>
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; height: 34px; padding: 0 12px; border-radius: 4px;  font-size: 13px"><span style="grid-column: span 6; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B6650" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"></path></svg>board-minutes.pdf.age</span><span style="grid-column: span 3; color: #5B6472">12 Dec</span><span style="grid-column: span 3; color: #5B6472; text-align: right">2.4 MB</span></div>
+</div>
+<div role="menu" aria-label="File menu" style="position: absolute; left: 230px; top: 128px; width: 280px; box-sizing: border-box; padding: 6px; border-radius: 10px; background: #FFFFFF; border: 1px solid #D5D9DF; box-shadow: 0 10px 30px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 2px">
+<div role="menuitem" style="display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 12px; border-radius: 6px; font-size: 13px; color: #1A1F29">Open</div>
+<div role="menuitem" style="display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 12px; border-radius: 6px; font-size: 13px; color: #1A1F29">Open with…</div>
+<div role="menuitem" style="display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 12px; border-radius: 6px; font-size: 13px; color: #1A1F29">Copy as path</div>
+<div style="height: 1px; margin: 4px 6px; background: #E3E6EB"></div>
+<div role="menuitem" aria-haspopup="true" aria-expanded="true" style="display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 12px; border-radius: 6px; font-size: 13px; color: #1A1F29; background: #E9F5F0; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B6650" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"></path></svg><span style="flex-grow: 1">AgeDesk</span>›</div>
+<div style="height: 1px; margin: 4px 6px; background: #E3E6EB"></div>
+<div role="menuitem" style="display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 12px; border-radius: 6px; font-size: 13px; color: #1A1F29">Properties</div>
+</div>
+<div role="menu" aria-label="AgeDesk" style="position: absolute; left: 514px; top: 236px; width: 300px; box-sizing: border-box; padding: 6px; border-radius: 10px; background: #FFFFFF; border: 1px solid #D5D9DF; box-shadow: 0 10px 30px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 2px">
+<div role="menuitem" style="display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 12px; border-radius: 6px; font-size: 13px; color: #1A1F29; background: #0B7A5F; color: #FFFFFF; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"></path></svg>Lock for IT team</div>
+<div role="menuitem" style="display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 12px; border-radius: 6px; font-size: 13px; color: #1A1F29"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8M2 21c0-4 3-6 7-6s7 2 7 6"></path></svg>Lock for…</div>
+<div role="menuitem" style="display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 12px; border-radius: 6px; font-size: 13px; color: #1A1F29"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 7h16M4 12h10M4 17h7"></path></svg>Lock with a passphrase</div>
+<div role="menuitem" style="display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 12px; border-radius: 6px; font-size: 13px; color: #1A1F29"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-5-5"></path></svg>Check file</div>
+<div style="padding: 6px 12px 4px; font-size: 11px; color: #5B6472">On .age files this menu shows Unlock first.</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

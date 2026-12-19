@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk advanced key details</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0B6650}a:hover{color:#08503F}
+.b1{height:44px;padding:0 18px;border-radius:10px;border:0;background:#0B7A5F;color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.b2{height:44px;padding:0 18px;border-radius:10px;border:1px solid #C9CED6;background:#FFFFFF;color:#1A1F29;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.card{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:14px;background:#FFFFFF;border:1px solid #E3E6EB}
+.mono{font-family:'JetBrains Mono',monospace}
+.in{height:46px;padding:0 14px;border-radius:10px;border:1px solid #C9CED6;font-family:inherit;font-size:15px;color:#1A1F29}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 820px; background: #F6F7F9; font-family: Inter, system-ui, sans-serif; color: #1A1F29">
+<dc-import name="Sidebar" active="keys" advanced="{{ true }}" hint-size="240px,820px"></dc-import>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 44px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">Work key</h1>
+<p style="margin: 0; font-size: 15px; color: #5B6472">Advanced details. Your secret key stays hidden unless you ask for it.</p>
+</div>
+
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section class="card" aria-labelledby="k1" style="flex: 999 1 520px; min-width: 0; gap: 0">
+<h2 id="k1" style="margin: 0 0 6px; font-size: 15px; font-weight: 700">Key</h2>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #E3E6EB; font-size: 14px"><span style="color: #5B6472; white-space: nowrap">Type</span><span style="text-align: right">Hybrid ML-KEM-768 + X25519</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #E3E6EB; font-size: 14px"><span style="color: #5B6472; white-space: nowrap">Recipient</span><span class="mono" style="font-size: 12px; text-align: right; word-break: break-all">age1pq1qz7mrx4n0wd9k2hx6c8yv5lf3jt7…u4ks0g8pv2ehk3d9</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #E3E6EB; font-size: 14px"><span style="color: #5B6472; white-space: nowrap">Identity prefix</span><span class="mono" style="font-size: 12px; text-align: right; word-break: break-all">AGE-SECRET-KEY-PQ-1</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #E3E6EB; font-size: 14px"><span style="color: #5B6472; white-space: nowrap">Created</span><span style="text-align: right">19 Dec 2026, 13:10</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #E3E6EB; font-size: 14px"><span style="color: #5B6472; white-space: nowrap">Stored</span><span style="text-align: right">Vault, scrypt passphrase</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #E3E6EB; font-size: 14px"><span style="color: #5B6472; white-space: nowrap">In groups</span><span style="text-align: right">IT team, Board</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 16px">
+<span style="font-size: 14px; font-weight: 600">Secret key</span>
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #F6F7F9"><span class="mono" style="flex-grow: 1; font-size: 13px; letter-spacing: .1em; color: #5B6472">AGE-SECRET-KEY-PQ-1 ••••••••••••</span><button type="button" class="b2" style="height: 36px; padding: 0 12px; font-size: 13px; white-space: nowrap; flex-shrink: 0">Reveal for 30 s</button></div>
+<span style="font-size: 12px; color: #5B6472">Asks for your vault passphrase. Screen capture is blocked while it's shown.</span>
+</div>
+</section>
+<section class="card" aria-labelledby="k2" style="flex: 1 1 320px; min-width: 0">
+<h2 id="k2" style="margin: 0; font-size: 15px; font-weight: 700">Actions</h2>
+<button type="button" class="b2" style="justify-content: flex-start">Export recipient (age-keygen -y)</button>
+<button type="button" class="b2" style="justify-content: flex-start">Export identity, passphrase-protected</button>
+<button type="button" class="b2" style="justify-content: flex-start">Add to SOPS keys.txt</button>
+<button type="button" class="b2" style="justify-content: flex-start">Rename</button>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 10px; background: #FFF6E5">
+<strong style="font-size: 14px; color: #5C3900">Replace this key</strong>
+<span style="font-size: 13px; line-height: 1.5; color: #5C3900">Makes a new key, then helps you lock your files again for it. Keep this one until that's finished.</span>
+<button type="button" class="b2" style="align-self: flex-start; height: 38px; font-size: 13px">Start key rotation</button>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

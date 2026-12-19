@@ -77,6 +77,146 @@
       "w": 240,
       "h": 820,
       "title": "Sidebar component"
+    },
+    {
+      "file": "Unlock.dc.html",
+      "x": 0,
+      "y": 3140,
+      "w": 1280,
+      "h": 820,
+      "title": "Unlock vault (app start)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "EncryptText.dc.html",
+      "x": 1360,
+      "y": 3140,
+      "w": 1280,
+      "h": 820,
+      "title": "Encrypt text with a passphrase",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Settings.dc.html",
+      "x": 2720,
+      "y": 3140,
+      "w": 1280,
+      "h": 820,
+      "title": "Settings",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Welcome.dc.html",
+      "x": 0,
+      "y": 4080,
+      "w": 1280,
+      "h": 820,
+      "title": "First run: create your key",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "SharePub.dc.html",
+      "x": 1360,
+      "y": 4080,
+      "w": 1280,
+      "h": 820,
+      "title": "First run: share your public key",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PaperBackup.dc.html",
+      "x": 2720,
+      "y": 4080,
+      "w": 794,
+      "h": 1123,
+      "title": "Paper backup (print, A4)",
+      "paper": "a4"
+    },
+    {
+      "file": "DlgPassphrase.dc.html",
+      "x": 0,
+      "y": 5606,
+      "w": 640,
+      "h": 620,
+      "title": "Dialog: passphrase needed",
+      "is_interactive": true
+    },
+    {
+      "file": "DlgNewKey.dc.html",
+      "x": 720,
+      "y": 5606,
+      "w": 640,
+      "h": 620,
+      "title": "Dialog: new key",
+      "is_interactive": true
+    },
+    {
+      "file": "DlgImport.dc.html",
+      "x": 1440,
+      "y": 5606,
+      "w": 640,
+      "h": 620,
+      "title": "Dialog: import key",
+      "is_interactive": true
+    },
+    {
+      "file": "DlgAddContact.dc.html",
+      "x": 2160,
+      "y": 5606,
+      "w": 640,
+      "h": 620,
+      "title": "Dialog: add contact",
+      "is_interactive": true
+    },
+    {
+      "file": "DlgQR.dc.html",
+      "x": 2880,
+      "y": 5606,
+      "w": 640,
+      "h": 620,
+      "title": "Dialog: public key QR",
+      "is_interactive": true
+    },
+    {
+      "file": "DlgPlugin.dc.html",
+      "x": 0,
+      "y": 6346,
+      "w": 640,
+      "h": 620,
+      "title": "Dialog: hardware key prompt",
+      "is_interactive": true
+    },
+    {
+      "file": "DlgProgress.dc.html",
+      "x": 720,
+      "y": 6346,
+      "w": 640,
+      "h": 620,
+      "title": "Dialog: large file progress",
+      "is_interactive": true
+    },
+    {
+      "file": "DlgExportPlain.dc.html",
+      "x": 1440,
+      "y": 6346,
+      "w": 640,
+      "h": 620,
+      "title": "Dialog: export unprotected key",
+      "is_interactive": true
+    },
+    {
+      "file": "DlgDelete.dc.html",
+      "x": 2160,
+      "y": 6346,
+      "w": 640,
+      "h": 620,
+      "title": "Dialog: delete key",
+      "is_interactive": true
     }
   ],
   "annotations": [
@@ -96,6 +236,24 @@
       "w": 420,
       "text": "Sidebar is one shared component. Change it here and every screen updates. Its active item is a prop on each screen.",
       "fill": "blue"
+    },
+    {
+      "id": "t2",
+      "x": 0,
+      "y": 2840,
+      "w": 240,
+      "maxW": 4000,
+      "text": "Missing screens: app start, text, settings, first run, paper backup",
+      "kind": "title1"
+    },
+    {
+      "id": "t3",
+      "x": 0,
+      "y": 5306,
+      "w": 240,
+      "maxW": 3520,
+      "text": "Dialogs",
+      "kind": "title1"
     }
   ],
   "launch": {

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk home, new user</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0B6650}a:hover{color:#08503F}
+.b1{height:44px;padding:0 18px;border-radius:10px;border:0;background:#0B7A5F;color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.b2{height:44px;padding:0 18px;border-radius:10px;border:1px solid #C9CED6;background:#FFFFFF;color:#1A1F29;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.card{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:14px;background:#FFFFFF;border:1px solid #E3E6EB}
+.mono{font-family:'JetBrains Mono',monospace}
+.in{height:46px;padding:0 14px;border-radius:10px;border:1px solid #C9CED6;font-family:inherit;font-size:15px;color:#1A1F29}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 820px; background: #F6F7F9; font-family: Inter, system-ui, sans-serif; color: #1A1F29">
+<dc-import name="Sidebar" active="home" hint-size="240px,820px"></dc-import>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 44px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">Welcome, let's lock your first file</h1>
+<p style="margin: 0; font-size: 15px; color: #5B6472">Everything happens on this computer. Nothing is uploaded, ever.</p>
+</div>
+
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<a href="Encrypt.dc.html" class="card" style="text-decoration: none; color: #1A1F29"><div style="width: 44px; height: 44px; border-radius: 10px; background: #0B7A5F; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"></path></svg></div><span style="font-size: 18px; font-weight: 700">Lock a file</span></a>
+<a href="Decrypt.dc.html" class="card" style="text-decoration: none; color: #1A1F29"><div style="width: 44px; height: 44px; border-radius: 10px; background: #1F2A37; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 7.5-2"></path></svg></div><span style="font-size: 18px; font-weight: 700">Unlock a file</span></a>
+<a href="Inspect.dc.html" class="card" style="text-decoration: none; color: #1A1F29"><div style="width: 44px; height: 44px; border-radius: 10px; background: #EEF0F3; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1F29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-5-5"></path></svg></div><span style="font-size: 18px; font-weight: 700">Check a file</span></a>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section class="card" aria-labelledby="ra" style="flex: 999 1 480px; min-width: 0; align-items: center; text-align: center; padding: 40px 28px">
+<div style="width: 64px; height: 64px; border-radius: 16px; background: #F2FAF7; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B6650" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h4"></path></svg></div>
+<h2 id="ra" style="margin: 0; font-size: 18px; font-weight: 700">Nothing locked yet</h2>
+<p style="margin: 0; max-width: 380px; font-size: 14px; line-height: 1.5; color: #5B6472">Files you lock and unlock show up here. Only names and dates are kept, never contents.</p>
+<a href="Encrypt.dc.html" class="b1">Lock your first file</a>
+</section>
+<section aria-labelledby="gs" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 id="gs" style="margin: 0; font-size: 16px; font-weight: 700">Finish setting up · 2 of 4</h2>
+<div style="display: flex; flex-direction: column; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #E3E6EB; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B6650" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M5 12l5 5 9-10"></path></svg><span style="color: #5B6472; text-decoration: line-through">Create your key</span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #E3E6EB; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B6650" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M5 12l5 5 9-10"></path></svg><span style="color: #5B6472; text-decoration: line-through">Back up your key</span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #E3E6EB; font-size: 14px"><span style="width: 18px; height: 18px; border-radius: 50%; border: 2px solid #C9CED6; box-sizing: border-box"></span><span style="flex-grow: 1">Send your public key to IT</span><a href="SharePub.dc.html" style="font-weight: 600">Do it</a></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; font-size: 14px"><span style="width: 18px; height: 18px; border-radius: 50%; border: 2px solid #C9CED6; box-sizing: border-box"></span><span style="flex-grow: 1">Import the team list</span><a href="Contacts.dc.html" style="font-weight: 600">Import</a></div>
+</div>
+<p style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #FFF6E5; font-size: 13px; line-height: 1.5; color: #5C3900">Until the team list is in, you can only lock files for yourself or with a passphrase.</p>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

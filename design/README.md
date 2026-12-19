@@ -5,14 +5,38 @@ Anything left out is listed below.
 
 ## Contents
 
+- `AdvEncrypt.dc.html`
+- `AdvKey.dc.html`
+- `AdvTools.dc.html`
 - `Backup.dc.html`
 - `Contacts.dc.html`
 - `Decrypt.dc.html`
+- `DecryptText.dc.html`
+- `DlgAddContact.dc.html`
+- `DlgDelete.dc.html`
+- `DlgExportPlain.dc.html`
+- `DlgImport.dc.html`
+- `DlgNewKey.dc.html`
+- `DlgPassphrase.dc.html`
+- `DlgPlugin.dc.html`
+- `DlgProgress.dc.html`
+- `DlgQR.dc.html`
+- `EmptyHome.dc.html`
 - `Encrypt.dc.html`
+- `EncryptText.dc.html`
+- `Errors.dc.html`
+- `Explorer.dc.html`
 - `Inspect.dc.html`
 - `Keys.dc.html`
 - `Main.dc.html`
+- `PaperBackup.dc.html`
+- `Settings.dc.html`
+- `SetupDone.dc.html`
+- `SharePub.dc.html`
 - `Sidebar.dc.html`
+- `Unlock.dc.html`
+- `VaultPass.dc.html`
+- `Welcome.dc.html`
 - `canvas.json` — the canvas: its pages, where each artboard sits, its notes and shapes
 - `_runtime/` — what runs the pages in a browser; not part of the design
 

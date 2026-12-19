@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk advanced encrypt</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0B6650}a:hover{color:#08503F}
+.b1{height:44px;padding:0 18px;border-radius:10px;border:0;background:#0B7A5F;color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.b2{height:44px;padding:0 18px;border-radius:10px;border:1px solid #C9CED6;background:#FFFFFF;color:#1A1F29;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.card{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:14px;background:#FFFFFF;border:1px solid #E3E6EB}
+.mono{font-family:'JetBrains Mono',monospace}
+.in{height:46px;padding:0 14px;border-radius:10px;border:1px solid #C9CED6;font-family:inherit;font-size:15px;color:#1A1F29}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 820px; background: #F6F7F9; font-family: Inter, system-ui, sans-serif; color: #1A1F29">
+<dc-import name="Sidebar" active="encrypt" advanced="{{ true }}" hint-size="240px,820px"></dc-import>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 44px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">Lock files · Advanced</h1>
+<p style="margin: 0; font-size: 15px; color: #5B6472">Every recipient type, recipients files and the matching age command.</p>
+</div>
+
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section class="card" aria-labelledby="r1" style="flex: 999 1 520px; min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><h2 id="r1" style="margin: 0; font-size: 15px; font-weight: 700">Recipients</h2><div style="display: flex; gap: 8px"><button type="button" class="b2" style="height: 36px; padding: 0 12px; font-size: 13px">+ Add file (-R)</button><button type="button" class="b2" style="height: 36px; padding: 0 12px; font-size: 13px">+ Paste</button></div></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid #E3E6EB; background: #FFFFFF;"><span style="padding: 2px 8px; border-radius: 6px; background: #14181F; color: #FFFFFF; font-size: 11px; font-weight: 700; white-space: nowrap">-R FILE</span><span class="mono" style="flex-grow: 1; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">C:\IT\team-recipients.txt</span><span style="font-size: 12px; color: #5B6472">8 PQ keys</span><button type="button" aria-label="Remove" style="width: 32px; height: 32px; border: 0; background: transparent; color: #5B6472; cursor: pointer">×</button></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid #E3E6EB; background: #FFFFFF;"><span style="padding: 2px 8px; border-radius: 6px; background: #E3F3EE; color: #0B6650; font-size: 11px; font-weight: 700; white-space: nowrap">age1pq1</span><span class="mono" style="flex-grow: 1; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">age1pq1qz7mrx4n0wd9k2hx6c8yv5lf3jt7…k3d9</span><span style="font-size: 12px; color: #5B6472">Me</span><button type="button" aria-label="Remove" style="width: 32px; height: 32px; border: 0; background: transparent; color: #5B6472; cursor: pointer">×</button></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid #E3E6EB; background: #FFFFFF;"><span style="padding: 2px 8px; border-radius: 6px; background: #E3F3EE; color: #0B6650; font-size: 11px; font-weight: 700; white-space: nowrap">age1pq1</span><span class="mono" style="flex-grow: 1; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">age1pq1v8hd2k0r9w…0m2a</span><span style="font-size: 12px; color: #5B6472">Recovery</span><button type="button" aria-label="Remove" style="width: 32px; height: 32px; border: 0; background: transparent; color: #5B6472; cursor: pointer">×</button></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid #F0C36D; background: #FFF6E5;"><span style="padding: 2px 8px; border-radius: 6px; background: #FFF6E5; color: #7A4B00; font-size: 11px; font-weight: 700; white-space: nowrap">ssh-ed25519</span><span class="mono" style="flex-grow: 1; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI…hQ2</span><span style="font-size: 12px; color: #7A4B00; white-space: nowrap">Can’t mix with PQ</span><button type="button" aria-label="Remove" style="width: 32px; height: 32px; border: 0; background: transparent; color: #5B6472; cursor: pointer">×</button></div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5C3900">age won't lock one file for both post-quantum and classic/SSH recipients. Remove the SSH key, or switch every recipient to classic in a separate file.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; padding-top: 12px; border-top: 1px solid #E3E6EB">
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; font-size: 14px">Armor (-a)<input type="checkbox" style="width: 18px; height: 18px; accent-color: #0B7A5F"></label>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; font-size: 14px">Pack folders as<select style="height: 34px; padding: 0 8px; border-radius: 8px; border: 1px solid #C9CED6; font-family: inherit; font-size: 13px; background: #FFFFFF"><option>tar</option><option>zip</option></select></label>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; font-size: 14px">Output name<input type="text" value="[name].age" readonly class="mono" style="width: 140px; height: 34px; padding: 0 8px; border-radius: 8px; border: 1px solid #C9CED6; font-size: 12px"></label>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; font-size: 14px">Overwrite existing<input type="checkbox" style="width: 18px; height: 18px; accent-color: #0B7A5F"></label>
+</div>
+</section>
+<section aria-labelledby="c1" style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 22px; border-radius: 14px; background: #14181F; color: #E6E8EC">
+<h2 id="c1" style="margin: 0; font-size: 15px; font-weight: 700; color: #FFFFFF">Same thing on the command line</h2>
+<pre class="mono" style="margin: 0; padding: 14px; border-radius: 10px; background: #0D1117; font-size: 12px; line-height: 1.7; color: #C3C9D2; white-space: pre-wrap; word-break: break-all">age \
+  -R C:\IT\team-recipients.txt \
+  -r age1pq1qz7m…k3d9 \
+  -r age1pq1v8hd…0m2a \
+  -o Q4-budget.xlsx.age \
+  Q4-budget.xlsx</pre>
+<button type="button" class="b1" style="align-self: flex-start">Copy command</button>
+<span style="font-size: 12px; line-height: 1.5; color: #AEB5C1">Long post-quantum keys are shortened here. The copied command has them in full.</span>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

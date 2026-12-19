@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk first run: create your key</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#14181F}
+a{color:#0B6650}a:hover{color:#08503F}
+</style>
+</helmet>
+<div style="min-height: 820px; box-sizing: border-box; padding: 40px 24px; background: #14181F; font-family: Inter, system-ui, sans-serif; color: #1A1F29; display: flex; flex-direction: column; align-items: center; gap: 28px">
+<ol aria-label="Setup steps" style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; font-size: 13px; font-weight: 600">
+<li aria-current="step" style="display: flex; align-items: center; gap: 8px; color: #FFFFFF"><span style="width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; color: #14181F; display: flex; align-items: center; justify-content: center; font-size: 12px">1</span>Create key</li>
+<li style="display: flex; align-items: center; gap: 8px; color: #8A93A1"><span style="width: 22px; height: 22px; border-radius: 50%; border: 1px solid #4A5361; display: flex; align-items: center; justify-content: center; font-size: 12px">2</span>Vault passphrase</li>
+<li style="display: flex; align-items: center; gap: 8px; color: #8A93A1"><span style="width: 22px; height: 22px; border-radius: 50%; border: 1px solid #4A5361; display: flex; align-items: center; justify-content: center; font-size: 12px">3</span>Back up key</li>
+<li style="display: flex; align-items: center; gap: 8px; color: #8A93A1"><span style="width: 22px; height: 22px; border-radius: 50%; border: 1px solid #4A5361; display: flex; align-items: center; justify-content: center; font-size: 12px">4</span>Share public key</li>
+<li style="display: flex; align-items: center; gap: 8px; color: #8A93A1"><span style="width: 22px; height: 22px; border-radius: 50%; border: 1px solid #4A5361; display: flex; align-items: center; justify-content: center; font-size: 12px">5</span>Done</li>
+</ol>
+<div style="width: 100%; max-width: 760px; box-sizing: border-box; padding: 36px; border-radius: 18px; background: #FFFFFF; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Welcome to AgeDesk</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4552">First, you need your own key. It works like a lock and key pair: you share the <strong style="color: #1A1F29">lock</strong> (public key) so people can lock files for you, and keep the <strong style="color: #1A1F29">key</strong> (private key) to open them.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; gap: 12px; padding: 16px; border-radius: 12px; background: #F2FAF7">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B6650" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 14px">Public key: share it</strong><span style="font-size: 13px; color: #3D4552">Send it to IT and your team. It can only lock.</span></div>
+</div>
+<div style="display: flex; gap: 12px; padding: 16px; border-radius: 12px; background: #FDF1F0">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M8 10a6 6 0 1 0 12 0a6 6 0 1 0-12 0M9.5 14.5L3 21M5 19l2 2"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 14px">Private key: never share</strong><span style="font-size: 13px; color: #3D4552">It stays on this computer, locked in your vault.</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="kn" style="font-size: 14px; font-weight: 600">Name this key</label>
+<input id="kn" type="text" value="Work key" style="height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9CED6; font-family: inherit; font-size: 15px; color: #1A1F29">
+<span style="font-size: 12px; color: #5B6472">Only you see this name. It helps if you have more than one key.</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 2px solid #0B7A5F">
+<span style="padding: 3px 10px; border-radius: 999px; background: #0B7A5F; color: #FFFFFF; font-size: 12px; font-weight: 700">Post-quantum</span>
+<span style="font-size: 14px; color: #3D4552">Protected against future quantum computers. This is the safest choice.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 18px; border-top: 1px solid #E3E6EB">
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<button type="button" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: #0B6650; font-family: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer">I already have a key backup</button>
+<button type="button" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: #0B6650; font-family: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer">Use a YubiKey</button>
+</div>
+<a href="Backup.dc.html" style="display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border-radius: 10px; background: #0B7A5F; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">Create my key</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

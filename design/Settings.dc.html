@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk settings</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0B6650}a:hover{color:#08503F}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:0 18px;border-bottom:1px solid #E3E6EB;font-size:14px}
+.row:last-child{border-bottom:0}
+.sel{height:36px;padding:0 10px;border-radius:8px;border:1px solid #C9CED6;font-family:inherit;font-size:13px;background:#FFFFFF;color:#1A1F29}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 820px; background: #F6F7F9; font-family: Inter, system-ui, sans-serif; color: #1A1F29">
+<dc-import name="Sidebar" active="settings" hint-size="240px,820px"></dc-import>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 44px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">Settings</h1>
+<p style="margin: 0; font-size: 15px; color: #5B6472">AgeDesk never connects to the internet. These settings stay on this computer.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<section aria-labelledby="g1" style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<h2 id="g1" style="margin: 0; padding: 16px 18px 6px; font-size: 15px; font-weight: 700">Security</h2>
+<label class="row"><span>Lock the vault after</span><select class="sel"><option>10 minutes idle</option></select></label>
+<label class="row"><span>Clear copied secrets after</span><select class="sel"><option>45 seconds</option></select></label>
+<label class="row"><span>Ask for vault passphrase before any key export</span><input type="checkbox" checked="" style="width: 18px; height: 18px; accent-color: #0B7A5F"></label>
+<button type="button" class="row" style="width: 100%; border-left: 0; border-right: 0; border-top: 0; background: transparent; font-family: inherit; color: #1A1F29; cursor: pointer"><span>Change vault passphrase</span><span style="color: #5B6472">›</span></button>
+</section>
+<section aria-labelledby="g2" style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<h2 id="g2" style="margin: 0; padding: 16px 18px 6px; font-size: 15px; font-weight: 700">Defaults</h2>
+<label class="row"><span>New keys are</span><select class="sel"><option>Post-quantum (recommended)</option></select></label>
+<label class="row"><span>Lock files for</span><select class="sel"><option>IT team + me</option></select></label>
+<label class="row"><span>Text-safe output (armor) for files</span><input type="checkbox" style="width: 18px; height: 18px; accent-color: #0B7A5F"></label>
+<label class="row"><span>Language</span><select class="sel"><option>English</option><option>বাংলা</option></select></label>
+</section>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<section aria-labelledby="g3" style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<h2 id="g3" style="margin: 0; padding: 16px 18px 6px; font-size: 15px; font-weight: 700">This computer</h2>
+<label class="row"><span>Right-click menu in File Explorer</span><input type="checkbox" checked="" style="width: 18px; height: 18px; accent-color: #0B7A5F"></label>
+<label class="row"><span>Open .age files with AgeDesk</span><input type="checkbox" checked="" style="width: 18px; height: 18px; accent-color: #0B7A5F"></label>
+<div class="row"><span>SOPS key file</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6472">%AppData%\sops\age\keys.txt</span></div>
+</section>
+<section aria-labelledby="g4" style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<h2 id="g4" style="margin: 0; padding: 16px 18px 6px; font-size: 15px; font-weight: 700">Hardware &amp; plugins</h2>
+<div class="row"><span>age-plugin-yubikey</span><span style="font-size: 13px; font-weight: 600; color: #0B6650">Found · v0.5.0</span></div>
+<div class="row"><span>age-plugin-tpm</span><span style="font-size: 13px; color: #5B6472">Not installed</span></div>
+<div class="row"><span>age-plugin-pq</span><span style="font-size: 13px; color: #5B6472">Not needed, built in</span></div>
+</section>
+<section aria-labelledby="g5" style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<h2 id="g5" style="margin: 0; padding: 16px 18px 6px; font-size: 15px; font-weight: 700">About</h2>
+<div class="row"><span>AgeDesk 0.1.0 · age library 1.4.0</span><a href="#" style="font-size: 13px; font-weight: 600">Licenses</a></div>
+<div class="row"><span>Network access</span><span style="font-size: 13px; font-weight: 600; color: #0B6650">None. No telemetry, no updates.</span></div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
