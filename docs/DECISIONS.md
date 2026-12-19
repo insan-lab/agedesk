@@ -458,3 +458,56 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
 - Verified: wizard end to end against the real Go backend (`wails dev`, driven from headless Firefox at :34115): vault + key
   created, Remind me later, Copy, Finish, Home; Add to SOPS keys.txt → `age-keygen -y` + `age -r … | age -d -i keys.txt` with
   the official CLI decrypts. Paper backup, QR and contacts/groups (incl. EnsureMe) also exercised against the real backend.
+
+## D-054 (M4-A) Jobs model and encrypt services (`internal/app/crypto.go`)
+- `Crypto.StartEncrypt(req)` validates everything first (mode, mixing rule, PQ policy, plugin trust, delete-original rules, output
+  folder) and returns a job id, or fails with a typed `*Error` before any file is touched. One goroutine and one context per job;
+  `Cancel(id)` cancels the context (and any pending plugin prompt). Events: `job:progress {id, bytes, total, speed, eta, item, items,
+  name}` (every ≤50 ms from `crypt`, speed smoothed, ETA -1 if unknown), `job:done {id, results[], ok, failed}`, `job:error {id,
+  error, results[]}` (cancelled, or nothing succeeded). `StartDecrypt` stays M4-B; the model is shared.
+- A batch is **one job, files processed in order, each into its own output** (not one job per file): aggregate progress over all
+  bytes, `item/items` for the row in progress. A file that fails doesn't stop the rest; its `JobResult.error` says why. Cancel stops
+  everything and removes the partial output (earlier finished outputs stay). `Plan(paths, outDir, pack, overwrite)` names outputs
+  (`name.ext.age`, `folder.tar.age`/`.zip.age`, `name (2).ext.age` when taken, never a silent overwrite, OQ-20); `StartEncrypt`
+  re-plans itself and never trusts UI-supplied output paths.
+- `CheckRecipients(sel)` resolves contacts + groups + pasted keys + include-myself, de-duplicates, applies `recipients.CheckMix`,
+  and returns items with class and key count, `offenders` (the classic entries when PQ and classic meet), tag count, plugins needing
+  approval, `needsClassicConfirm`. It never fails; problems are in `error`. Include-myself is skipped while the selection is itself
+  mixed (fix that first). Counts are unique keys (E-05).
+- PQ policy (OQ-09): `allow-only-decrypt` and `yes` both refuse classic recipients on encrypt (`classic-blocked`); with
+  `allow-insecure` Simple mode requires `acceptClassic` (`classic-confirm`), Advanced doesn't. Passphrase mode isn't affected.
+- Passphrase mode: exclusive with recipients (`passphrase-not-alone`); Simple mode requires strength ≥ policy (same estimator as
+  the meter, `weak-passphrase`), Advanced only warns. The passphrase must travel as a Go `string` into `age.NewScryptRecipient`, so it
+  can't be zeroed (the vault/backup paths keep `[]byte`).
+- Advanced-only (`advanced-only` otherwise): zip, overwrite, work factor. Overwrite still goes through temp file + rename (OQ-30);
+  `Plan` flags `replaces` and the UI confirms; the output can't be one of the batch's own inputs.
+- **Delete original (OQ-16, D-018)**: allowed only with "include myself", never with a passphrase, and only with the vault unlocked.
+  After each output is committed it's fully decrypted and authenticated with the identities of the user's keys that were in the
+  recipient list (`verify-failed` otherwise); only then the original is removed (`os.Remove`, or `RemoveAll` for a folder). A
+  failed check or delete leaves the original and reports `deleteError`. It's a plain delete, the copy says so (not "secure").
+  A long job with delete counts as vault activity (OQ-53).
+- Text: `EncryptText` returns armored ciphertext (not secret; copy doesn't auto-clear, OQ-31); `SaveText` writes it without clobbering.
+  History records `encrypt` with name (empty for text; Home shows "Text message") and protection (`pq`, `classic`, `passphrase`).
+- Plugin recipients: `trust.Require(name)` before the job (`plugin-not-trusted` / `plugin-changed` with name, path, SHA-256 for
+  DlgTrustPlugin). Plugin prompts during a job use the shared bridge (`plugin:prompt`); their dialogs are M4-B.
+- `Crypto.ReadRecipientsFile(path)` reads a recipients file for one-off use (Advanced "Add file (-R)"); nothing is saved.
+
+## D-055 (M4-A) Encrypt screens
+- `pages/Encrypt.svelte` = tabs Files & folders / Text. Simple and Advanced share the screens; Advanced adds recipient type tags,
+  "+ Add file (-R)", an Options card (pack tar|zip, output name, overwrite, PQ-policy line, scrypt work factor in passphrase mode) and
+  the "Same thing on the command line" panel (`lib/command.ts`, shell-specific continuation and quoting, `-R recipients.txt` when
+  the shell's line limit would be hit, E-08/D-024). Groups appear as `-R <group>-recipients.txt` (export from Contacts first).
+- `WhoCanOpen.svelte` is the shared "Who can open it?": People (combobox over contacts/groups, pasted key validated in Go before it
+  becomes a chip, chips, mixing warning with "Ask X for a new key" (copies a ready-made message, nothing is sent) and "Remove for
+  now", count line, tag/plugin/classic notes) or Passphrase (10-word generator, strength, warning). Default selection is "Me" when the
+  vault has a key. The button says why it's disabled (`lockBlocker`, unit-tested).
+- Jobs live in `lib/jobs.svelte.ts` (module state + one set of event listeners), so progress survives navigation. `DlgProgress` is
+  mounted in `App.svelte`: bytes, speed, ETA, one row per output (E-28), Run in background (banner on the page + toast when done),
+  Cancel, then a per-file result list with kept originals and why. After success the locked files leave the list and the passphrase
+  is forgotten when the dialog closes; failed files stay.
+- File drop: Home routes dropped paths by content (`lib/drop.ts`: all `.age` → Decrypt, otherwise Encrypt with the `.age` files left
+  out and a note); the paths travel through `lib/incoming.svelte.ts`. Encrypt itself takes `System.TakeOpenPaths()` on mount and on
+  every `app:open-paths`. Paths only, never content, reach JS.
+- Skipped backup check (OQ-59, owner review item 3): a file backup with no passed test is "Backed up, not tested" in My keys, and
+  Home keeps the setup step ("Test your key backup") and the Protection row ("Saved, not tested. Test it") until a check passes.
+  Paper, restored and "I backed it up" backups can't be tested and count as done.

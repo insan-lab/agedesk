@@ -4,7 +4,7 @@ This file is the only thing you need to resume work. Each `### Task` block below
 self-contained brief for a sub-agent. Run them in the order given; two tasks in the same
 milestone run one after another, not in parallel, because the second builds on the first.
 
-Current position: **M3 done; M3 review pending** (see §1). Overall status: `docs/STATUS.md`.
+Current position: **M4-A done** (crypto jobs service + Encrypt screens); next: M4-B. M3 review items in §1 are still pending. Overall status: `docs/STATUS.md`.
 
 ---
 

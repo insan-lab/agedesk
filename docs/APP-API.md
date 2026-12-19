@@ -25,6 +25,9 @@ JS: `frontend/src/lib/api.ts` → `api.<Service>.<Method>()`; generated bindings
 | `plugin:prompt` | `plugins.Prompt {id, kind, plugin, text, yes, no, ref}` | plugin ClientUI callback; kinds `message` `secret` `public` `confirm` `waiting` `error` |
 | `app:open-paths` | `string[]` | file drop on the window, second instance with paths |
 | `clipboard:cleared` | – | a copied secret was cleared |
+| `job:progress` | `{id, bytes, total, speed, eta, item, items, name}` | while a job runs (≤ 20/s); `total` -1 unknown, `eta` -1 unknown |
+| `job:done` | `{id, results[{input, output, bytes, deleted, error, deleteError}], ok, failed}` | job finished (some items may have failed) |
+| `job:error` | `{id, error, results[]}` | cancelled (`kind: canceled`) or nothing succeeded |
 
 ## Services
 - **System**: `Info()`, `TakeOpenPaths()`, `ClassifyPaths(paths)` (age by content), `OpenFileDialog/OpenFilesDialog/OpenDirDialog/SaveFileDialog(FileDialog)` ("" = cancelled; Save defaults to Desktop).
@@ -52,7 +55,13 @@ JS: `frontend/src/lib/api.ts` → `api.<Service>.<Method>()`; generated bindings
   `Respond(promptId, {value, yes, cancel})`, `Cancel(promptId)`, `CancelAll()`.
 - **Pass**: `Policy()` (8 vault / 10 backup / 10 file words, min score 3), `Generate(words)`, `Estimate(pass)`.
 - **Clipboard**: `CopyPublic(text)` (no clear), `CopySecret(text)` (cleared after 30–60 s if unchanged).
-- **Crypto**: `Encrypt/Decrypt/Inspect` → `not-implemented` until M4 (Go side: `App.Bridge().ClientUI()` for plugins).
+- **Crypto** (M4-A, D-054): `CheckRecipients(RecipientSel)` → `RecipientsCheck {keys, class, items, offenders, tags, plugins,
+  needsClassicConfirm, error}`; `Plan(paths, outDir, pack, overwrite)` → `PlanItem[] {path, name, isDir, size, files, output, outName,
+  renamed, replaces, error}`; `StartEncrypt(EncryptRequest)` → job id (see Events); `Cancel(jobId)`; `EncryptText(TextRequest)` →
+  `{armored, chars, keys}`; `SaveText(armored, path, overwrite)`; `ReadRecipientsFile(path)` → `{keys, skipped}`.
+  `Decrypt/Inspect` → `not-implemented` until M4-B. `RecipientSel = {contacts, groups, keys, includeMyself}`.
+  `EncryptRequest = {paths, recipients, passphrase, workFactor, armor, outDir, pack, overwrite, deleteOriginal, acceptClassic}`.
+  Error kinds added: `classic-blocked`, `classic-confirm`, `delete-needs-myself`, `verify-failed`, `output-not-folder`, `empty-text`, `not-locked-text`.
 
 ## Frontend building blocks (M3-A)
 `components/`: Button, Dialog (focus trap, Esc, inert shell), Toaster (+ `lib/toasts.svelte.ts`), Badge (+ `badgeFor`),
@@ -70,3 +79,10 @@ DlgReveal, DlgText (rename / new group), DlgTrustPlugin, DlgAddContact, DlgImpor
 `pages/`: Setup (+ `setup/*Step`), Keys (+ KeyDetails, Advanced), Contacts, Settings. `lib/`: `keys.ts`, `mixing.ts`,
 `wizard.ts` (pure, vitest), `files.ts`, `dev.ts` (`?open=…&step=…` screenshot switches, mock builds only).
 Screenshots: `scripts/screenshots.sh [outdir] [filter]` with the job list in `scripts/shot-list.mjs`.
+
+## Frontend building blocks (M4-A)
+`components/WhoCanOpen.svelte` (People/Passphrase picker, live `CheckRecipients`), `dialogs/DlgProgress.svelte` (mounted in `App.svelte`).
+`pages/Encrypt.svelte` + `pages/encrypt/FilesTab.svelte`, `TextTab.svelte`. `lib/`: `encrypt.ts` (chips, picker options, lock blocker,
+names), `command.ts` (age command per shell), `drop.ts` (Home drop routing), `jobs.svelte.ts` (job store + events), `incoming.svelte.ts`
+(paths handed between screens), `format.ts` (`formatBytes`, `etaParts`). Mock: `lib/mock.ts` simulates jobs (`?freeze=1` pins the dialog
+mid-way, `?drop=<paths>` pre-fills Encrypt, `?pick=<names>`, `?mode=pass`, `?delete=1`, `?text=`).

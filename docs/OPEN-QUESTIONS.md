@@ -422,3 +422,37 @@ keep (include myself must work for classic groups too); revisit once "retired" k
 During `wails dev` the log showed `Dev server request rejected: Host "wails.localhost:34115" is not an allowed host`; the smoke test
 was driven through the browser URL instead. Recommendation: check the dev window on the next `make dev` and, if needed, document
 `WAILS_DEV_ALLOWED_HOSTS=wails.localhost:34115` in the Makefile (dev only; production uses the embedded asset server).
+
+---
+
+# M4-A additions (encrypt services and screens)
+
+## OQ-62 [SEC] File passphrases can't be zeroed
+`age.NewScryptRecipient` takes a Go `string`, so the file passphrase (and the pre-filled generated words) stay in memory until GC, on the
+Go side, and in the JS variable until the job's dialog is closed. Vault/backup passphrases stay `[]byte`. Recommendation: accept (same as
+the CLI); the UI forgets the passphrase when the job dialog closes and when the mode changes.
+
+## OQ-63 Weak file passphrases in Simple mode
+Simple mode refuses a passphrase below the policy score (≥ 3, ≈ 55 bits). The CLI accepts anything. Recommendation: keep in Simple (the
+generator is one click away), warn only in Advanced.
+
+## OQ-64 "Show in folder" after locking
+The result list shows the output names but has no "Show in folder" button: opening a file manager needs a per-OS call (xdg-open /
+explorer /select / open -R) that belongs with the M5 OS integration. Recommendation: add it in M5 together with E-10's "Show in folder".
+
+## OQ-65 Plugin prompts while locking
+Plugin recipients are trusted-checked and encrypted through the shared prompt bridge, but the PIN/touch dialogs (DlgPlugin) are M4-B, so a
+plugin recipient that asks for input during a job will wait until M4-B ships (Cancel releases it). Tag recipients (age1tag1…) need no
+plugin binary and work now. Recommendation: confirm the M4-B scope.
+
+## OQ-66 Packing aborts instead of skipping unreadable files
+Unchanged from OQ-41: an unreadable file inside a folder fails that folder's item (the job continues with the other items) and, with
+"delete originals", the folder is never deleted. Advanced "skip unreadable files" is still open.
+
+## OQ-67 Deleting a folder original
+"Delete originals after checking the locked copy" also removes whole folders (`RemoveAll`) once the `.tar.age` has been fully verified.
+Recommendation: keep, with the explicit confirmation dialog ("N originals will be deleted"). Alternative: files only.
+
+## OQ-68 Recipients files in the Advanced picker become single key chips
+"+ Add file (-R)" reads the keys of the file and adds each as a pasted-key chip (a 60-key file gives 60 chips) instead of one "file"
+chip. Recommendation: acceptable for M4-A; a grouped chip is a later polish.

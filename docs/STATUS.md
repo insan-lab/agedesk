@@ -1,6 +1,6 @@
 # AgeDesk — Project Status
 
-_Last updated: end of M3 (awaiting owner review)._
+_Last updated: end of M4-A (Encrypt screens done; M4-B Decrypt/Inspect next)._
 
 ## Milestones
 
@@ -9,7 +9,7 @@ _Last updated: end of M3 (awaiting owner review)._
 | M1 | Discovery: feature matrix, sitemap, open questions | ✅ Done, approved | `7271df7`, `7fd0061` |
 | M2 | Backend + CLI interop tests | ✅ Done, approved | `8a0ca74` … `70f3d87` |
 | M3 | Keys + Recipients UI (app shell, wizard, My keys, Contacts, Settings) | ✅ Done, **awaiting review** | `965848f` … `cbd8e8c` |
-| M4 | Encrypt / Decrypt / Inspect UI | ⏳ Next | — |
+| M4 | Encrypt / Decrypt / Inspect UI | 🔶 M4-A done (crypto jobs service + Encrypt screens); M4-B (Decrypt, Inspect, plugin dialogs) next | `e8a0966` … see `git log` |
 | M5 | OS integration + installers + CI | ⏳ Pending | — |
 | M6 | Security review + docs | ⏳ Pending | — |
 
@@ -29,17 +29,26 @@ _Last updated: end of M3 (awaiting owner review)._
 - `plugins`: discovery, trust on first use with a hash check, ClientUI bridge.
 - `passgen`: word passphrases, strength meter.
 - `app`: Wails-bound API layer. Secrets never reach JS; secret clipboard auto-clears after 45 s.
+  **M4-A:** `Crypto` jobs service: `CheckRecipients`, `Plan`, `StartEncrypt`/`Cancel` with `job:*` events, batch, text, delete-original
+  after a full verify (only with "include myself"), PQ policy, plugin trust check, history (D-054).
 
 **Frontend (Wails v2 + Svelte 5 + TS)**
 - Shared sidebar, light/dark themes, strict CSP, i18n (`en` + `bn` skeleton, 875 keys), a11y basics.
 - Screens: Unlock, Home, first-run wizard, My keys (+ Advanced details and every dialog),
-  Contacts & groups, Settings. Encrypt/Decrypt/Inspect are placeholders (M4).
+  Contacts & groups, Settings, **Encrypt** (files & folders, text, Advanced: options + age command, passphrase mode, recipient
+  picker with the mixing warning, progress dialog with cancel / run in background, drop routing from Home).
+  Decrypt/Inspect are still placeholders (M4-B).
 
 **Tests** (all passing)
-- `go test ./...`; `make vet` for linux, windows and darwin; svelte-check 0 errors; vitest 33 passed.
-- Interop with the official `age` CLI in both directions (13 cases × binary/armored).
+- `go test ./...` (incl. cancel mid-stream, mixing rejection, batch, delete-original rules); `make vet` for linux, windows and darwin; svelte-check 0 errors; vitest 61 passed.
+- Interop with the official `age` CLI in both directions (13 cases × binary/armored), plus files made by the app's Crypto service
+  (binary, armor, folder → `age -d | tar -t`, passphrase, text).
 - All 147 C2SP CCTV vectors; 41 negative tests.
 - Large-file run at 2 GiB: ~280/330 MiB/s, ~14 MiB RSS. The 10 GiB run is still pending.
+
+**M4-A not verified:** the real Wails window (native file dialogs, OS file drop, events) — checked only with the mock backend in
+headless Firefox (light + dark screenshots in `/tmp/agedesk-shots/`) and Go tests. Plugin PIN/touch dialogs (DlgPlugin) are M4-B.
+**Open items from M4-A:** OQ-62 … OQ-68 (file passphrases can't be zeroed, "Show in folder" → M5, folder deletion, `-R` file chips).
 
 Run it: `make dev` (or `wails dev -tags webkit2_41`). Screenshots: `/tmp/agedesk-shots/`.
 
@@ -55,7 +64,7 @@ Provisional items D-041 … D-053 and OQ-45 … OQ-61. Lead recommendations:
 
 | Step | Scope | Sub-agents | Est. |
 |---|---|---|---|
-| M4 | Encrypt (files/folders/text, recipients or passphrase, armor, progress/ETA/cancel, delete original after verify); Decrypt (tries all keys, plugin PIN/touch dialogs, errors, extract, in-memory preview); Inspect; Advanced encrypt/tools | 2 | ~3 h |
+| M4 | ~~Encrypt (files/folders/text, recipients or passphrase, armor, progress/ETA/cancel, delete original after verify)~~ done in M4-A; Decrypt (tries all keys, plugin PIN/touch dialogs, errors, extract, in-memory preview); Inspect; Advanced encrypt/tools | 2 | ~3 h |
 | M5 | `agedesk encrypt/decrypt` CLI mode; Windows Explorer menu, `.age` association, per-user NSIS; Linux .desktop, MIME type, Nautilus/Dolphin scripts, AppImage, .deb; GitHub Actions CI, checksums, reproducible builds, signing docs | 2 | ~2.5 h |
 | M6 | Independent security audit and fixes; SECURITY.md threat model; README, CHANGELOG, one-page user guide; full 10 GiB test | 2 | ~2 h |
 
