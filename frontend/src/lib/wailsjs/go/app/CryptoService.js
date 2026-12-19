@@ -26,6 +26,10 @@ export function Plan(arg1, arg2, arg3, arg4) {
   return window['go']['app']['CryptoService']['Plan'](arg1, arg2, arg3, arg4);
 }
 
+export function ReadRecipientsFile(arg1) {
+  return window['go']['app']['CryptoService']['ReadRecipientsFile'](arg1);
+}
+
 export function SaveText(arg1, arg2, arg3) {
   return window['go']['app']['CryptoService']['SaveText'](arg1, arg2, arg3);
 }

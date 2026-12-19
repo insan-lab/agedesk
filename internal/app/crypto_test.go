@@ -555,6 +555,19 @@ func TestEncryptText(t *testing.T) {
 	}
 }
 
+func TestReadRecipientsFile(t *testing.T) {
+	a, _ := newApp(t)
+	pq, classic := pqPub(t), x25519Pub(t)
+	p := write(t, t.TempDir(), "team.txt", "# team\n"+pq+"\n\n"+classic+" \nnot a key\n"+pq+"\n")
+	r, err := a.Crypto.ReadRecipientsFile(p)
+	if err != nil || len(r.Keys) != 2 || r.Skipped != 2 || r.Keys[0] != pq {
+		t.Fatalf("%+v %v", r, err)
+	}
+	if _, err := a.Crypto.ReadRecipientsFile(write(t, t.TempDir(), "empty.txt", "# nothing\n")); err == nil {
+		t.Fatal("empty file")
+	}
+}
+
 func TestEncryptWorksWhileLocked(t *testing.T) {
 	a, rt := newUnlocked(t)
 	myKey(t, a)
@@ -593,5 +606,12 @@ func TestEncryptSameFileAndOverwrite(t *testing.T) {
 	items, _ := a.Crypto.Plan([]string{f, f + ".age", in2}, "", "", true)
 	if items[0].Error == nil || items[0].Output != f+".age" {
 		t.Fatalf("input also an output: %+v", items[0])
+	}
+	if items[2].Replaces {
+		t.Fatalf("nothing to replace: %+v", items[2])
+	}
+	one, _ := a.Crypto.Plan([]string{f}, "", "", true)
+	if !one[0].Replaces {
+		t.Fatalf("f.age exists: %+v", one[0])
 	}
 }

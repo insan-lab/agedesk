@@ -689,6 +689,7 @@ export namespace app {
 	    output: string;
 	    outName: string;
 	    renamed: boolean;
+	    replaces: boolean;
 	    error?: Error;
 	
 	    static createFrom(source: any = {}) {
@@ -705,6 +706,7 @@ export namespace app {
 	        this.output = source["output"];
 	        this.outName = source["outName"];
 	        this.renamed = source["renamed"];
+	        this.replaces = source["replaces"];
 	        this.error = this.convertValues(source["error"], Error);
 	    }
 	
@@ -845,6 +847,20 @@ export namespace app {
 		    }
 		    return a;
 		}
+	}
+	export class RecipientsFile {
+	    keys: string[];
+	    skipped: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new RecipientsFile(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.keys = source["keys"];
+	        this.skipped = source["skipped"];
+	    }
 	}
 	export class Reveal {
 	    keyImage: string;

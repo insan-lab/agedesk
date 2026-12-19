@@ -226,8 +226,10 @@ type PlanItem struct {
 	Output  string `json:"output"`
 	OutName string `json:"outName"`
 	// Renamed: the natural name was taken, a free one was chosen (OQ-20).
-	Renamed bool   `json:"renamed"`
-	Error   *Error `json:"error,omitempty"`
+	Renamed bool `json:"renamed"`
+	// Replaces: Overwrite is on and the output exists (the UI confirms, OQ-30).
+	Replaces bool   `json:"replaces"`
+	Error    *Error `json:"error,omitempty"`
 }
 
 func packFormat(s string) (pack.Format, error) {
@@ -299,6 +301,7 @@ func plan(paths []string, outDir string, f pack.Format, overwrite bool) []PlanIt
 			if inputs[filepath.Clean(want)] || used[want] {
 				it.Error = ToError(crypt.ErrSameFile)
 			}
+			it.Replaces = it.Error == nil && exists(want)
 		} else {
 			for n := 2; used[it.Output] || exists(it.Output); n++ {
 				if n > 9999 {
@@ -754,6 +757,30 @@ func (s *CryptoService) SaveText(armored, path string, overwrite bool) error {
 }
 
 var errNotAgeText = errors.New("that isn't locked text")
+
+// RecipientsFile is the result of reading a recipients file (age -R).
+type RecipientsFile struct {
+	Keys    []string `json:"keys"`
+	Skipped int      `json:"skipped"` // lines that weren't usable keys
+}
+
+// ReadRecipientsFile reads the public keys of a recipients file for one-off
+// use (Advanced "Add file (-R)"); nothing is saved to the address book.
+func (s *CryptoService) ReadRecipientsFile(path string) (RecipientsFile, error) {
+	data, err := readLimited(path, recipients.FileSizeLimit)
+	if err != nil {
+		return RecipientsFile{}, wrap(err)
+	}
+	res, err := recipients.ParseFile(data)
+	if err != nil {
+		return RecipientsFile{}, wrap(err)
+	}
+	out := RecipientsFile{Keys: []string{}, Skipped: len(res.Skipped)}
+	for _, e := range res.Entries {
+		out.Keys = append(out.Keys, e.Recipient.Text)
+	}
+	return out, nil
+}
 
 // Decrypt (M4-B).
 func (s *CryptoService) Decrypt() error { return wrap(errNotImplemented) }

@@ -14,6 +14,8 @@ export function Inspect():Promise<void>;
 
 export function Plan(arg1:Array<string>,arg2:string,arg3:string,arg4:boolean):Promise<Array<app.PlanItem>>;
 
+export function ReadRecipientsFile(arg1:string):Promise<app.RecipientsFile>;
+
 export function SaveText(arg1:string,arg2:string,arg3:boolean):Promise<void>;
 
 export function StartEncrypt(arg1:app.EncryptRequest):Promise<string>;
