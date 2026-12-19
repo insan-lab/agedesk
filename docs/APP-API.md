@@ -30,7 +30,7 @@ JS: `frontend/src/lib/api.ts` → `api.<Service>.<Method>()`; generated bindings
 | `job:error` | `{id, error, results[]}` | cancelled (`kind: canceled`) or nothing succeeded |
 
 ## Services
-- **System**: `Info()`, `TakeOpenPaths()`, `ClassifyPaths(paths)` (age by content), `OpenFileDialog/OpenFilesDialog/OpenDirDialog/SaveFileDialog(FileDialog)` ("" = cancelled; Save defaults to Desktop).
+- **System**: `Info()`, `TakeOpenPaths()`, `TakeOpenMode()` ("encrypt" / "decrypt" / "" from the `--encrypt` / `--decrypt` launch flags, D-058), `ClassifyPaths(paths)` (age by content), `OpenFileDialog/OpenFilesDialog/OpenDirDialog/SaveFileDialog(FileDialog)` ("" = cancelled; Save defaults to Desktop).
 - **Vault**: `Status()`, `Create(pass, confirm)` (score ≥ 3), `Unlock(pass)`, `Lock()`, `Touch()` (activity ping),
   `ChangePassphrase(old, new, confirm)`, `History()` (newest first), `ClearHistory()`, `SetHistoryEnabled(on)`,
   `StartOver()` (M3-B, OQ-45: moves the vault files to `old-vault-<date>-<time>/` in the data dir, returns that path).

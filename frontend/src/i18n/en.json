@@ -1262,6 +1262,8 @@
   "wizard.done.sendNow": "Send it now",
   "wizard.done.shared": "Public key copied or saved for IT",
   "wizard.done.team": "Team list imported",
+  "wizard.done.tipExplorer": "Tip: in File Explorer, right-click any file or folder and choose “Encrypt with AgeDesk”. For a .age file, choose “Decrypt with AgeDesk”.",
+  "wizard.done.tipFiles": "Tip: in your file manager, right-click a file and choose “Encrypt with AgeDesk” (in Files: Scripts). For a .age file, choose “Decrypt with AgeDesk”.",
   "wizard.done.title": "You're all set",
   "wizard.restore.createInstead": "Create a new key instead",
   "wizard.restore.intro": "Your new vault is ready. Now bring in the key from your backup file or paper backup.",

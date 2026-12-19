@@ -494,3 +494,24 @@ Recommendation: accept.
 
 ## OQ-76 Decrypting a file twice names the second copy "(2)"
 Unlocking a file whose output already exists never replaces it (Advanced can ask to overwrite, with a confirmation). Recommendation: keep.
+
+## OQ-77 Plugin keys in CLI mode
+`agedesk encrypt/decrypt` refuse plugin recipients and skip plugin keys in the vault: the trust approval (D-010) and the PIN/touch prompts live in the GUI. A terminal
+version (approve by hash on the TTY, prompts on the TTY) is possible but is new security surface. Recommendation: not in v0.1; use the app or `age` with the plugin.
+
+## OQ-78 appimagetool is not installed here; AppImage not built
+`make package-linux` produced the `.deb` and an AppDir, but no `.AppImage`: `appimagetool` isn't on this machine and there is no sudo; fetching its release binary from
+GitHub without a checksum to compare against was judged not acceptable unattended. Owner: install it (or approve a pinned download with SHA-256 in CI, which M5-B does anyway)
+and run `make package-linux`; set `PACKAGES_REQUIRED=1` in CI. Also decide whether an AppImage that needs the host's webkit2gtk-4.1 is acceptable (D-060). Recommendation: yes, with the
+.deb as the main Linux download.
+
+## OQ-79 Linux file-manager entries are per-user for Nautilus
+Nautilus has no system-wide scripts folder, so "Encrypt with AgeDesk" appears only after `install-user.sh` (also shipped in `/usr/share/agedesk/integration/`). Dolphin entries are
+system-wide through the .deb. A native Nautilus extension (Python or C) would avoid the Scripts submenu but needs `python3-nautilus`. Recommendation: scripts are enough for v0.1.
+
+## OQ-80 `--decrypt` / `--encrypt` on a folder or mixed selection
+`--encrypt` sends everything (folders included) to Encrypt; `--decrypt` sends everything to Decrypt, where a non-age file shows the normal "not an age file" result. Nothing is
+filtered by extension. Recommendation: keep.
+
+## OQ-81 "Open folder" / "Show in folder" (OQ-64, OQ-74) not done in M5-A
+Left for M5-B with the Windows `explorer /select` call so both OSes land together (Linux: `xdg-open` on the folder; the FileManager1 DBus call to select a file isn't universal).

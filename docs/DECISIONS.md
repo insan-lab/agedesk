@@ -563,3 +563,47 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
 - `pages/Inspect.svelte` follows Inspect.dc.html with the corrected copy (E-03: "Hidden" only for anonymous recipients; ~1.6 KB per PQ recipient;
   "Header only, contents aren't checked", OQ-17); Advanced adds the JSON view + copy. "Try to unlock" hands the path to Decrypt.
 - `pages/Tools.svelte` (Advanced) implements check / build recipients file, armored ↔ binary, header JSON and links to plugins; the rest is disabled.
+
+## D-058 (M5-A) CLI mode and open-with launch flags
+- `main.go` checks `cli.IsCLI(os.Args[1:])` before touching Wails: `encrypt | decrypt | inspect | keygen | help | --help | -h | --version` run `internal/cli`
+  and exit with its code; no window, no webkit init. Everything else starts the GUI as before. Code: `internal/cli` (flags, commands, TTY prompts, exit codes),
+  user documentation in `docs/CLI.md`.
+- Flags mirror age: `-r`, `-R`, `-i`, `-p`, `-a`, `-o` (+ `--force`, `--vault`, `--vault-dir`, `--json`, keygen `--pq=false` / `-y`). Input is a file or stdin, output
+  `-o` (atomic, never replaces without `--force`, `Private` perms for plaintext) or stdout. Stdout decryption streams like age (damage is only detected at the end: exit 4;
+  `-o` is all-or-nothing). Binary output to a terminal is refused. Folders aren't packed in CLI mode (use the app or `tar`).
+- **Secrets**: passphrases (`-p`, passphrase files, identity-file and SSH-key passphrases, the vault passphrase) are read only from the controlling terminal (`/dev/tty`,
+  `CONIN$`), never from an argument, stdin or an environment variable; with no terminal the command fails with exit 1 and says why. `--vault` on `decrypt` asks the vault
+  passphrase, unlocks, decrypts, locks again. On `encrypt` it adds the vault's public keys (works while locked, no prompt).
+- Plugin recipients/identities (including plugin keys in the vault) are **not** supported in CLI mode: the trust-on-first-use approval (D-010) lives in the app. Plugin
+  keys in the vault are skipped by `--vault`. (OQ-77)
+- Exit codes: 0 ok · 1 failure · 2 usage (also the mixing-rule errors) · 3 no matching key / wrong or missing passphrase · 4 not an age file or damaged ·
+  5 output exists · 6 vault missing/locked/wrong passphrase · 130 interrupted.
+- **Open with**: `agedesk --encrypt <paths…>` / `--decrypt <paths…>` (also on a second launch, through the single-instance lock) set a one-shot mode,
+  `SystemService.TakeOpenMode()`; Home's `route()` sends the queued paths to that page instead of classifying them. `agedesk <file.age>` keeps working through the
+  existing content-based routing (`.age` → Decrypt, anything else → Encrypt). The paths still travel through `TakeOpenPaths` / `app:open-paths`.
+
+## D-059 (M5-A) Windows console for CLI mode: a separate `agedesk-cli.exe`
+- The Windows GUI exe is linked as a windows-subsystem program (no console), so `agedesk.exe encrypt …` from `cmd` would print nothing and can't prompt. Options:
+  attach to the parent console (`AttachConsole`) or ship a second console-subsystem exe. **Chosen: `agedesk-cli.exe`**, built from `cmd/agedesk-cli` (the same
+  `internal/cli`, no Wails, no CGO, ~5 MB). Reasons: pipes and redirects behave like any console program (AttachConsole breaks `> file` and `| age`), the shell waits for
+  it, the passphrase prompt on `CONIN$` works, and there's nothing to get wrong with handle inheritance. The GUI exe still dispatches to the same code if given a subcommand
+  (output is lost there; docs say to use `agedesk-cli`). M5-B ships `agedesk-cli.exe` next to `agedesk.exe` in the installer and the portable zip (and on PATH if the
+  user ticks that box). On Linux `agedesk encrypt …` works directly in the one binary; `go build ./cmd/agedesk-cli` gives a GUI-less build.
+
+## D-060 (M5-A) Linux packaging
+- `make package-linux` = `make build-linux` + `build/linux/package-linux.sh VERSION`: a `.deb` through nfpm (`build/linux/nfpm.yaml`; Debian version `0.1.0~dev`;
+  `Depends: libwebkit2gtk-4.1-0, libgtk-3-0`) and an AppDir for appimagetool. The binary needs glibc ≥ 2.34 (built on Debian 13), so older distros are out of scope.
+- The .deb installs `/usr/bin/agedesk`, the `.desktop` (with Encrypt/Decrypt actions), `/usr/share/mime/packages/agedesk.xml` (dpkg triggers refresh the databases),
+  hicolor icons 16–512 + SVG, KDE service menus system-wide, and the per-user pieces (Nautilus scripts, `install-user.sh`) under `/usr/share/agedesk/integration/`
+  because Nautilus only reads scripts from `~/.local/share/nautilus/scripts`.
+- AppImage: **host libraries model**. WebKitGTK's helper processes and sandbox paths are compiled in and its dependency tree is huge, so the AppDir does not bundle
+  webkit2gtk/GTK; `AppRun` checks for `libwebkit2gtk-4.1.so.0` / `libgtk-3.so.0` and shows a clear message (zenity/kdialog/stderr) if missing. The AppImage is built with
+  `appimagetool` only if it is on PATH (or `APPIMAGETOOL=`); otherwise the script warns loudly and leaves the AppDir (fails with `PACKAGES_REQUIRED=1`, for CI).
+  appimagetool was not available here and downloading an unverified binary was not done (OQ-78). Versions used: nfpm v2.41.3, Go 1.26.0, Wails v2.17.3.
+- Per-user install without a package: `build/linux/install-user.sh [--bin PATH]` (and `--uninstall`) writes only under `~/.local`, using the absolute path of the binary
+  in the `.desktop`, Nautilus scripts and Dolphin menus because file managers often lack `~/.local/bin` on PATH. Keys and settings are never touched.
+
+## D-061 (M5-A) File-manager tip on the last wizard screen
+- `DoneStep` shows one info line under the checklist, chosen by `System.Info().os`: Windows → "right-click in File Explorer: Encrypt with AgeDesk / Decrypt with AgeDesk"
+  (the entries M5-B's installer registers), Linux → the same for "your file manager" (Files: Scripts). Other OSes show nothing. Keys `wizard.done.tipExplorer` and
+  `wizard.done.tipFiles` exist in `en.json`; `bn.json` has them empty like every other key until the Bengali pass.

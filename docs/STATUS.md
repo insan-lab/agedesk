@@ -1,6 +1,6 @@
 # AgeDesk — Project Status
 
-_Last updated: end of M4-B (Decrypt, Inspect, plugin dialogs, Advanced tools). M4 is complete and awaits owner review._
+_Last updated: end of M5-A (CLI mode, open-with, Linux integration and packaging). M5-B (Windows, CI, reproducible builds) is next._
 
 ## Milestones
 
@@ -10,7 +10,7 @@ _Last updated: end of M4-B (Decrypt, Inspect, plugin dialogs, Advanced tools). M
 | M2 | Backend + CLI interop tests | ✅ Done, approved | `8a0ca74` … `70f3d87` |
 | M3 | Keys + Recipients UI (app shell, wizard, My keys, Contacts, Settings) | ✅ Done, **awaiting review** | `965848f` … `cbd8e8c` |
 | M4 | Encrypt / Decrypt / Inspect UI | ✅ Done, **awaiting review** (M4-A: crypto jobs + Encrypt; M4-B: Decrypt, Inspect, plugin dialogs, tools) | `e8a0966` … see `git log` |
-| M5 | OS integration + installers + CI | ⏳ Pending | — |
+| M5 | OS integration + installers + CI | 🔶 M5-A done (CLI mode, open-with, Linux integration, .deb); M5-B pending | see `git log` |
 | M6 | Security review + docs | ⏳ Pending | — |
 
 ## What exists today
@@ -54,6 +54,16 @@ cancel), no partial output left behind, preview limits (1 MiB / 10 MiB, type sni
 service, StripRoot, the fake plugin PIN / confirm / message prompt round trip (respond, cancel, cancel-the-job), and files made by the official `age` CLI
 (`-r`, `-a`, `-p`, `tar | age`) decrypting through the services (`TestCLIToAppServices`). vitest: 79 passed. Against `wails dev` (real Go backend, driven through
 the browser URL) the new bindings returned the expected shapes and events; decrypt + extract produced 0600/0700 outputs.
+
+**M5-A done** (D-058 … D-061, OQ-77 … OQ-81, `docs/CLI.md`): `agedesk encrypt|decrypt|inspect|keygen` in the same binary (and `cmd/agedesk-cli` for Windows), exit codes
+0-6/130, `--vault` asks the vault passphrase on the TTY only; interop with age v1.4.0 for PQ, X25519, SSH ed25519/RSA, passphrase (pseudo-terminal) and armor, both directions
+(`test/interop/cli_test.go`); `--encrypt` / `--decrypt` launch flags route to the right page (`TakeOpenMode`); `build/linux/` has the .desktop, shared-mime-info XML, icons,
+Nautilus scripts, Dolphin menus and `install-user.sh`; `make package-linux` builds `dist/agedesk_0.1.0~dev_amd64.deb` (nfpm v2.41.3, layout checked with `dpkg -x`; the XML
+detects binary, armored and `*.age` files with `gio`); File Explorer / file-manager tip on the last wizard screen (`en.json`, empty in `bn.json`).
+**M5-A not verified:** the `.AppImage` was **not built** (`appimagetool` missing, OQ-78); only the AppDir exists, and the AppRun host-library check was not run. Not run on any real
+desktop: Nautilus Scripts menu, Dolphin service menus, the launcher's Encrypt/Decrypt actions, double-clicking a `.age` file, installing the .deb with apt on a clean machine
+(only `dpkg -x`), and the `--encrypt` window routing in a real Wails window (Home logic only type-checked; Go side unit-tested). The CLI passphrase prompts were tested through a
+pseudo-terminal, not on a Windows console. "Show in folder" (OQ-64/74) is still open (OQ-81).
 
 **M4-B not verified:** the real Wails window: native file dialogs, OS file drop into Decrypt / Inspect, and the PIN/touch dialogs with a real YubiKey (only the fake
 plugin ran). The Decrypt page itself was only clicked through with the mock backend in headless Firefox (light + dark screenshots in `/tmp/agedesk-shots/`) because a

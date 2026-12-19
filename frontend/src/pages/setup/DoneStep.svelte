@@ -1,7 +1,7 @@
 <script lang="ts">
   // Step 5 (SetupDone.dc.html) from real data (D-026, E-31: keys, not
-  // people). The Explorer tip is left out until the M5 context menu
-  // exists; the button says "Go to Home" (E-26).
+  // people). The file-manager tip (D-061) names the right-click entry the
+  // installer / install-user.sh adds; the button says "Go to Home" (E-26).
   import { onMount } from 'svelte';
   import { api, call, type app } from '../../lib/api';
   import { t } from '../../lib/i18n.svelte';
@@ -18,7 +18,13 @@
   }
   let { keyInfo, team, tested, onhome, onlock }: Props = $props();
   let shared = $state(false);
+  let os = $state('');
   onMount(async () => {
+    try {
+      os = (await call(api.System.Info())).os;
+    } catch {
+      // The tip is optional.
+    }
     try {
       shared = (await call(api.Settings.Get())).setup.publicShared;
     } catch {
@@ -58,6 +64,9 @@
     <span class="aside">{team ? t('home.teamListValue', { name: team.name, count: team.keys }) : t('wizard.done.inContacts')}</span>
   </li>
 </ul>
+{#if os === 'windows' || os === 'linux'}
+  <p class="tip"><Icon name="info" size={16} stroke={2} /> {t(os === 'windows' ? 'wizard.done.tipExplorer' : 'wizard.done.tipFiles')}</p>
+{/if}
 <div class="acts">
   <Button size="lg" onclick={onlock}>{t('wizard.done.lockTest')}</Button>
   <Button variant="primary" size="lg" onclick={onhome}>{t('wizard.done.home')}</Button>
@@ -123,6 +132,14 @@
     color: var(--text-muted);
     font-size: var(--fs-md);
     text-align: right;
+  }
+  .tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    font-size: var(--fs-md);
+    color: var(--text-2);
   }
   .acts {
     display: flex;
