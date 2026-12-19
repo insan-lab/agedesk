@@ -1,0 +1,74 @@
+# AgeDesk — Project Status
+
+_Last updated: end of M3 (awaiting owner review)._
+
+## Milestones
+
+| # | Milestone | State | Key commits |
+|---|---|---|---|
+| M1 | Discovery: feature matrix, sitemap, open questions | ✅ Done, approved | `7271df7`, `7fd0061` |
+| M2 | Backend + CLI interop tests | ✅ Done, approved | `8a0ca74` … `70f3d87` |
+| M3 | Keys + Recipients UI (app shell, wizard, My keys, Contacts, Settings) | ✅ Done, **awaiting review** | `965848f` … `cbd8e8c` |
+| M4 | Encrypt / Decrypt / Inspect UI | ⏳ Next | — |
+| M5 | OS integration + installers + CI | ⏳ Pending | — |
+| M6 | Security review + docs | ⏳ Pending | — |
+
+## What exists today
+
+**Backend (`internal/`, Go + `filippo.io/age` v1.4.0)**
+- `secure`: atomic writes, 0600 / owner+SYSTEM DACL, best-effort zeroing.
+- `keys`, `vault`: PQ (default) and X25519 keys; import of text, files, encrypted identity files,
+  SSH and plugin keys. Passphrase-encrypted vault with auto-lock (10 min), a `.bak` copy and
+  activity history; the decrypted vault is a valid `age -i` file. Backup, backup check and
+  SOPS append.
+- `recipients`: parsing and validation, the PQ/classic mixing rule, contacts and groups.
+- `crypt`: streaming encrypt/decrypt, armor detection, progress and cancel, partial output
+  removed on failure, human-readable error kinds.
+- `pack`: streaming tar (default) and zip, safe extraction.
+- `inspect`: output identical to `age-inspect --json`; "which of my keys can open this".
+- `plugins`: discovery, trust on first use with a hash check, ClientUI bridge.
+- `passgen`: word passphrases, strength meter.
+- `app`: Wails-bound API layer. Secrets never reach JS; secret clipboard auto-clears after 45 s.
+
+**Frontend (Wails v2 + Svelte 5 + TS)**
+- Shared sidebar, light/dark themes, strict CSP, i18n (`en` + `bn` skeleton, 875 keys), a11y basics.
+- Screens: Unlock, Home, first-run wizard, My keys (+ Advanced details and every dialog),
+  Contacts & groups, Settings. Encrypt/Decrypt/Inspect are placeholders (M4).
+
+**Tests** (all passing)
+- `go test ./...`; `make vet` for linux, windows and darwin; svelte-check 0 errors; vitest 33 passed.
+- Interop with the official `age` CLI in both directions (13 cases × binary/armored).
+- All 147 C2SP CCTV vectors; 41 negative tests.
+- Large-file run at 2 GiB: ~280/330 MiB/s, ~14 MiB RSS. The 10 GiB run is still pending.
+
+Run it: `make dev` (or `wails dev -tags webkit2_41`). Screenshots: `/tmp/agedesk-shots/`.
+
+## Awaiting owner confirmation (M3 review)
+Provisional items D-041 … D-053 and OQ-45 … OQ-61. Lead recommendations:
+1. Keep "Continue without unlocking" (OQ-46): encrypting to contacts only needs public keys.
+2. "Start over" moves only the vault files and keeps contacts and settings (OQ-45).
+3. Tighten: if the backup check is skipped, keep the key "not tested" and keep the Home reminder.
+4. Approve dependencies: Wails, skip2/go-qrcode, golang.org/x/image, gozxing (Apache-2.0).
+5. File Explorer tip on the last wizard screen: add in M5.
+
+## Remaining work
+
+| Step | Scope | Sub-agents | Est. |
+|---|---|---|---|
+| M4 | Encrypt (files/folders/text, recipients or passphrase, armor, progress/ETA/cancel, delete original after verify); Decrypt (tries all keys, plugin PIN/touch dialogs, errors, extract, in-memory preview); Inspect; Advanced encrypt/tools | 2 | ~3 h |
+| M5 | `agedesk encrypt/decrypt` CLI mode; Windows Explorer menu, `.age` association, per-user NSIS; Linux .desktop, MIME type, Nautilus/Dolphin scripts, AppImage, .deb; GitHub Actions CI, checksums, reproducible builds, signing docs | 2 | ~2.5 h |
+| M6 | Independent security audit and fixes; SECURITY.md threat model; README, CHANGELOG, one-page user guide; full 10 GiB test | 2 | ~2 h |
+
+**Manual checks the owner must do** (can't be done in this environment)
+- Windows 10/11: installer, Explorer menu, ACLs, plugin console windows.
+- A real YubiKey (hardware tag recipients, OQ-44).
+- Phone scanning of the PQ public-key QR and the paper-backup QR.
+- Windows code-signing certificate.
+- A GitHub remote (`rafidalhaque/agedesk`?) so CI can run.
+
+**Deferred until after M6:** GitHub SSH key fetch, key rotation and re-locking files, live camera QR scanning, Bengali translation.
+
+## Process
+- Sub-agents run as `systemd-run --user --unit=agedesk-<task>` (see D-020/D-037); logs are in `/tmp/agedesk-logs/`.
+- Task briefs: `docs/tasks/`. Decisions: `docs/DECISIONS.md`. Questions/errata: `docs/OPEN-QUESTIONS.md`.
+  API: `docs/APP-API.md`. Features: `docs/FEATURE-MATRIX.md`. Screens: `docs/SITEMAP.md`.
