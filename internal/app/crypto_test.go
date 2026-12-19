@@ -323,11 +323,11 @@ func TestEncryptPassphrase(t *testing.T) {
 	}
 	ident, _ := crypt.PassphraseIdentity(pw)
 	in, _ := os.Open(f + ".age")
-	defer in.Close()
 	var buf bytes.Buffer
 	if _, err := crypt.Decrypt(context.Background(), &buf, in, []age.Identity{ident}, crypt.DecryptOptions{}); err != nil || buf.String() != "top secret" {
 		t.Fatalf("%v %q", err, buf.String())
 	}
+	in.Close() // Windows can't replace an open file
 	// Advanced: a custom work factor is applied.
 	a.Settings.SetMode("advanced")
 	id, err = a.Crypto.StartEncrypt(EncryptRequest{Paths: []string{f}, Passphrase: pw, WorkFactor: 16, Overwrite: true})

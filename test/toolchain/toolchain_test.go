@@ -13,7 +13,7 @@ func TestToolchainPatched(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m := regexp.MustCompile(`(?m)^toolchain go1\.26\.(\d+)$`).FindSubmatch(b)
+	m := regexp.MustCompile(`(?m)^toolchain go1\.26\.(\d+)\r?$`).FindSubmatch(b)
 	if m == nil {
 		t.Fatal("go.mod has no `toolchain go1.26.N` line")
 	}

@@ -465,8 +465,8 @@ func TestFolderPackPipe(t *testing.T) {
 			if rep.Files != len(files) {
 				t.Fatalf("packed %d files", rep.Files)
 			}
-			list := testutil.MustRun(t, []string{"KEY=" + keyPath, "IN=" + out}, nil, "sh", "-c",
-				`set -o pipefail 2>/dev/null; age -d -i "$KEY" "$IN" | tar -t`)
+			list := testutil.MustRun(t, []string{"KEY=" + keyPath, "IN=" + out}, nil, "bash", "-c",
+				`set -o pipefail; age -d -i "$KEY" "$IN" | tar -t`)
 			for name := range files {
 				want := "Project Files/" + name
 				if !strings.Contains(string(list), want+"\n") {

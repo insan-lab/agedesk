@@ -26,6 +26,7 @@ func TestSweepRemovesLeftovers(t *testing.T) {
 	if n := Sweep(); n != 0 || !fileExists(tmp) { // our own pid is alive
 		t.Fatalf("swept a live temp file (%d)", n)
 	}
+	af.f.Close() // Windows can't delete an open file; a crashed process holds none
 	es[0].Pid = 1 << 30
 	writeJournal(es)
 	if n := Sweep(); n != 1 || fileExists(tmp) {
