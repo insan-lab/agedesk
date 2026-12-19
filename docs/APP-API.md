@@ -1,4 +1,4 @@
-# AgeDesk Go ↔ UI API (M3-A)
+# AgeDesk Go ↔ UI API (M3-A, extended in M3-B)
 
 Go: `internal/app` (one service per area, bound to Wails in `main.go`).
 JS: `frontend/src/lib/api.ts` → `api.<Service>.<Method>()`; generated bindings in
@@ -29,16 +29,23 @@ JS: `frontend/src/lib/api.ts` → `api.<Service>.<Method>()`; generated bindings
 ## Services
 - **System**: `Info()`, `TakeOpenPaths()`, `ClassifyPaths(paths)` (age by content), `OpenFileDialog/OpenFilesDialog/OpenDirDialog/SaveFileDialog(FileDialog)` ("" = cancelled; Save defaults to Desktop).
 - **Vault**: `Status()`, `Create(pass, confirm)` (score ≥ 3), `Unlock(pass)`, `Lock()`, `Touch()` (activity ping),
-  `ChangePassphrase(old, new, confirm)`, `History()` (newest first), `ClearHistory()`, `SetHistoryEnabled(on)`.
+  `ChangePassphrase(old, new, confirm)`, `History()` (newest first), `ClearHistory()`, `SetHistoryEnabled(on)`,
+  `StartOver()` (M3-B, OQ-45: moves the vault files to `old-vault-<date>-<time>/` in the data dir, returns that path).
 - **Keys**: `List()`, `Generate(label, "pq"|"x25519")` (x25519 Advanced only), `Rename(id, label)`,
   `Delete(id, typedLabel)`, `SetBackedUp(id, bool)`, `CopyPublic(id)`, `SavePublic(id, path, overwrite)`,
   `PublicQR(id)` (level M), `ExportBackup(ids, pass, confirm, path, armored)` (strong, ≠ vault passphrase; marks backed up),
   `CheckBackup(id, path, pass)`, `PaperBackup(id, vaultPass)`, `ExportPlain(ids, vaultPass, path)`,
   `SOPSPath()`, `AddToSOPS(ids, vaultPass)`, `ImportText(text, ImportOptions)`, `ImportFile(path, ImportOptions)`.
+  M3-B: `KeyDTO.backup {timeMs, kind: file|paper|restored|confirmed, testedMs}` (OQ-49); `ConfirmPaperBackup(id)`;
+  `SavePublicQR(id, path, overwrite)` (PNG, level M); `Reveal(id, vaultPass)` (Advanced only, image, 30 s, OQ-27);
+  `ImportQRImage(path, ImportOptions)` (paper-backup QR photo decoded in Go); `ImportOptions.fromBackup` marks imported
+  keys "restored"; `ImportResult.plugins` lists plugins the added keys need that aren't approved (`trust: missing` if not installed).
 - **Contacts**: `List()`, `Validate(text)` (live check; secret keys rejected, never echoed), `Add(name, key, note)`,
   `Update(id, name, note)`, `Remove(id)`, `ImportFile(path, namePrefix, groupName)` (per-line results),
   `AddGroup(name, members)`, `UpdateGroup(id, name, members)`, `RemoveGroup(id)`, `CanAddToGroup(group, contact)`,
   `ExportGroup(id, path, overwrite)`, `GroupCommaList(id)` (SOPS), `Me()` (own public keys, works locked), `CheckMix(keys)`.
+  M3-B: `ContactDTO.mine`; `ValidateFile(path)` (one public key from a file; `several-keys` if it's a list);
+  `EnsureMe(public, name)` (contact for one of your own keys, so "Me" can be a group member).
 - **Settings**: `Get()`, `Save(Settings)`, `SetMode`, `SetTheme`, `SetLanguage`, `SetAutoLock(minutes)` (0 = on close),
   `MarkPublicShared()`, `DismissSetup()`.
 - **Plugins**: `List()` (name, path, SHA-256, trust), `Approve(name, sha256)`, `Revoke(name)`,
@@ -53,3 +60,13 @@ KeyText, PassphraseInput (show/hide, Caps Lock, strength, generator, copy-with-c
 `lib/`: `session.svelte.ts` (vault/settings/route state, `navigate`), `routes.ts`, `i18n.svelte.ts` (`t`), `format.ts`,
 `focus.ts`, `theme.ts`, `mock.ts` (dev/mock builds only). Dev: `npm run dev` (mock backend at `?mock=full|new|locked|setup`),
 `make dev` (real backend), `#/gallery` in mock builds, `scripts/screenshots.sh`, `scripts/a11y-check.sh`.
+
+## Frontend building blocks (M3-B)
+`components/`: Stepper, Alert (incl. AppError with technical line), TextField, Tabs (WAI-ARIA tabs), ChoiceCard,
+Checkbox, KeyBox, ConfirmDialog, FilePick (drop zone via `app:open-paths` + browse), ShareActions (copy/save/QR),
+BackupFileForm (10-word backup + optional check), ImportPanel (backup/paste/SSH/paper-QR/hardware tabs), PaperSheet.
+`dialogs/`: DlgNewKey, DlgImport, DlgQR, DlgDelete, DlgExportPlain (file or SOPS), DlgBackupFile, DlgTestBackup, DlgPaper,
+DlgReveal, DlgText (rename / new group), DlgTrustPlugin, DlgAddContact, DlgImportRecipients, DlgAddMember, DlgChangePass.
+`pages/`: Setup (+ `setup/*Step`), Keys (+ KeyDetails, Advanced), Contacts, Settings. `lib/`: `keys.ts`, `mixing.ts`,
+`wizard.ts` (pure, vitest), `files.ts`, `dev.ts` (`?open=…&step=…` screenshot switches, mock builds only).
+Screenshots: `scripts/screenshots.sh [outdir] [filter]` with the job list in `scripts/shot-list.mjs`.

@@ -383,3 +383,42 @@ before handing them over.
 ## OQ-53 What counts as activity for auto-lock
 Only input inside the AgeDesk window (pointer, keys, wheel, touch) restarts the countdown, throttled to one ping per 10 s; background work
 (a long encryption) doesn't. Recommendation: M4 also touches the vault while a job that uses vault keys is running.
+
+---
+
+# M3-B additions (wizard, My keys, Contacts & groups, Settings)
+
+## OQ-54 Explorer tip on SetupDone
+The tip "right-click any file … AgeDesk › Lock for …" describes the M5 context menu, which doesn't exist yet. M3-B leaves the tip
+out (D-044). Recommendation: show it again in M5 once the menu ships, worded per OS ("File Explorer" / "your file manager").
+
+## OQ-55 [SEC] "I've printed it" is self-reported
+A paper backup is recorded when the user presses "I've printed it"; there's no reliable print-success signal from the webview.
+Recommendation: accept; "Test a backup" only works for files, so the Home reminder stays satisfied by the user's word.
+
+## OQ-56 Removing a contact from a group isn't confirmed
+It's not destructive (the contact stays, it can be re-added). Deleting a contact or a group is confirmed. Recommendation: keep.
+
+## OQ-57 Start over moves only the vault files (narrower than OQ-45)
+OQ-45 said "move the data dir aside". M3-B moves only `vault.age`, `.bak`, `index.json`, `ssh-*.age` into `old-vault-<date>/`
+inside the data dir, keeping contacts, settings and plugin approvals (D-046). Recommendation: confirm — contacts are public data the
+user would otherwise lose.
+
+## OQ-58 [SEC] QR picture decoding: new dependency, phone photos untested
+`gozxing` (Apache-2.0) decodes paper-backup QR pictures in Go (D-047). Generated/clean images decode; real phone photos of a printed
+page haven't been tested, and the library's detector misreads some large codes. Alternatives: no picture import (typing only), or a
+different decoder. Recommendation: keep, and add "photo of printed paper backup" to the M5 manual test list.
+
+## OQ-59 [SEC] Skipping the backup check after the words were cleared
+After "Save backup file", the generated words are cleared from the screen and the check asks the user to type what they wrote
+down. "Skip the check" leaves a backup whose passphrase the user may not have recorded. Recommendation: keep (it nudges writing the
+words down); optionally show the key as "Backed up · not tested" more prominently on Home in M4.
+
+## OQ-60 "Me" rows for every own key
+All contacts lists a "Me (<key>)" row for each own key not yet in Contacts, including classic, SSH and hardware keys. Recommendation:
+keep (include myself must work for classic groups too); revisit once "retired" keys exist (OQ-24).
+
+## OQ-61 Wails dev window and allowed hosts
+During `wails dev` the log showed `Dev server request rejected: Host "wails.localhost:34115" is not an allowed host`; the smoke test
+was driven through the browser URL instead. Recommendation: check the dev window on the next `make dev` and, if needed, document
+`WAILS_DEV_ALLOWED_HOSTS=wails.localhost:34115` in the Makefile (dev only; production uses the embedded asset server).

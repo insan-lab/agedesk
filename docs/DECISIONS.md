@@ -375,3 +375,86 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
 - Home follows Main.dc.html when there is history and EmptyHome.dc.html otherwise; the right column is the setup checklist (D-025, with a
   "Hide this list" dismiss) until done, then "Your protection". The Unlock screen has no YubiKey button (OQ-25) and adds
   "Continue without unlocking" (OQ-46).
+
+## D-044 (M3-B) First-run wizard flow
+- The vault is created at step 2 (VaultPass) and the post-quantum key is generated right after it; between steps 1 and 2 only
+  the label lives in the UI. A failed key generation can be retried (the vault stays). While the wizard runs, the router keeps
+  `#/setup` although the vault now exists (`resolve(…, wizard)`); an auto-lock mid-wizard ends it and Home's checklist takes over.
+- Step 1 has no "Use a YubiKey" (OQ-26: first key is always PQ). "I already have a key backup" → step 2 (new vault) →
+  a Restore step (backup file / paper typed or QR picture / pasted text); restored keys are recorded as backed up ("restored")
+  and the wizard skips to step 4. "Create a new key instead" falls back to the normal path.
+- Step 2 offers an 8-word generator (OQ-10, E-23) but doesn't prefill it; "They match" is live; the backup-passphrase rule is
+  static guidance here and enforced in Go at step 3.
+- Step 3: the 10-word backup passphrase is prefilled (generated in Go) and shown; a "Type it again" field appears only if the
+  user types their own. After saving, the optional check clears the words from the screen and asks the user to type what they
+  wrote down (`CheckBackup`), so the test also proves the words were recorded. Paper backup opens DlgPaper. "Remind me later"
+  goes on to step 4 and leaves the Home reminder (D-025).
+- Step 5 (SetupDone) is built from real data (key, backup kind/test, public key shared, team group with key count, E-31).
+  The Explorer tip is left out until the M5 context menu exists (OQ-54); the button is "Go to Home" (E-26).
+
+## D-045 (M3-B) Backup details in the vault (implements OQ-49)
+- `keyMeta.backup = {time, kind, tested_at}` with kinds `file` (ExportBackup), `paper` (user confirms "I've printed it"),
+  `restored` (imported with `ImportOptions.fromBackup`), `confirmed` (legacy `SetBackedUp(true)`). `CheckBackup` sets
+  `tested_at` (a test without an earlier record counts as `file`). `SetBackedUp(false)` clears the details.
+- My keys shows "Last backup: <date>, encrypted file. Test passed (<date>)." etc.; Backup column "On the device" for plugin keys
+  that have no backup record.
+
+## D-046 (M3-B) Start over from a backup (implements OQ-45, narrowed)
+- `Vault.StartOver()` locks and moves only the vault files (`vault.age`, `.bak`, `index.json`, `ssh-*.age`) into
+  `old-vault-<YYYYMMDD-HHMMSS>/` inside the data dir (vault.age last, so a failed move can be repeated). Contacts, settings and
+  plugin approvals stay; the setup checklist is reset. Nothing is deleted; the old folder still opens with the old passphrase.
+- Unlock → "Restore from your key backup" asks for confirmation with an "I have a backup of my key" checkbox, then runs the wizard.
+
+## D-047 (M3-B) QR codes: save and import
+- `Keys.SavePublicQR` writes the level-M QR as PNG ("Save as image"). DlgQR shows the dense-code note and the ".txt" fallback
+  (OQ-05) and says "Scan it with a phone or save it as a file" (OQ-33).
+- Paper-backup import from a picture: `Keys.ImportQRImage(path)` decodes in Go with `github.com/makiuchi-d/gozxing` v0.1.1
+  (Apache-2.0, pure Go; pulls `golang.org/x/xerrors`). Limits: 32 MiB file, 50 MP, PNG/JPEG/GIF/WebP. The finder-pattern
+  detector is tried first (photos), then pure-barcode mode (clean images), because the detector misreads some large generated
+  codes (seen with versions 26 and 37). The decoded secret stays in Go (zeroed best effort); errors `not-image` / `qr-unreadable`.
+  Phone-photo decoding is untested (OQ-58).
+
+## D-048 (M3-B) Reveal for 30 s (implements OQ-27)
+- Advanced only, vault passphrase every time, native one-line keys only. Go renders the secret as an image (`Reveal`), the UI
+  shows it for 30 s (countdown, "Hide now") and drops it; no text, no copy. `captureBlocked` is always false until a Windows
+  `SetWindowDisplayAffinity` call exists (M5), so the dialog says "Make sure nobody can see your screen."
+
+## D-049 (M3-B) Plugin / hardware keys in the UI
+- Import has a "Hardware" tab in Simple and Advanced (OQ-26 A): detected plugins (name, path, trust) are listed, the user pastes
+  the identity printed by the plugin (with its `Recipient:` line) or picks its identity file. Importing never runs the plugin.
+- DlgNewKey offers "Hardware key (YubiKey)" only when a PQ key already exists (OQ-26 C); it opens the Hardware tab.
+- `ImportResult.plugins` lists the needed plugins that aren't approved; DlgTrustPlugin shows name, full path and SHA-256 and
+  approves exactly that hash (OQ-14). "Not now" leaves it for first use (M4). A plugin that isn't installed only gets an explanation.
+- Settings → Hardware & plugins: path, SHA-256, trust state, "Review and allow…" / "Stop allowing"; age-plugin-pq "Not needed, built in".
+
+## D-050 (M3-B) Contacts & groups UI
+- Contacts opens the biggest group (Contacts.dc.html opens the team list); "All contacts" lists every contact plus "Me (<key>)"
+  rows for own keys that aren't contacts yet. Adding "Me" to a group calls `EnsureMe`, which creates/reuses a contact for one of
+  the user's own public keys (marked `mine`, "You").
+- The mixing rule is applied in the UI before the backend (`lib/mixing.ts`, unit-tested): Add member disables keys that would mix
+  PQ and classic with the reason; Add contact disables such groups in "Add to group"; unknown plugins are allowed with a warning.
+  Group chips: "All post-quantum" / "All classic" (E-29); counts are keys (D-026).
+- Group actions: Export as recipients.txt, Copy for SOPS (Advanced, E-16), Add member, Rename, Delete group (confirmed). Row
+  actions: Rename; Remove (from the group, not confirmed: the contact stays) or Delete (confirmed). recipients.txt import shows
+  added / already present / skipped lines with reasons and the group result (a mixed file can't become a group).
+
+## D-051 (M3-B) Paper backup page and printing
+- PaperSheet follows PaperBackup.dc.html, but the secret is printed full width: first line exactly as typed (one line, E-11),
+  then the same key in groups of four as a reading aid; QR + "AgeDesk can read this code" beside it. Rules text: no photos/scans
+  kept, shred only after the key is deleted and no files need it (E-12); restore wording uses "Paper / QR" (E-34).
+- Printing is `window.print()` with print CSS that hides everything except the sheet (A4, no margins). "I've printed it" is the
+  user's confirmation and records a paper backup (AgeDesk can't tell whether printing worked).
+
+## D-052 (M3-B) Settings scope in M3
+- Implemented: auto-lock (1/5/10/15/30/60/on close), clipboard clear 30/45/60 s, change vault passphrase, recent activity on/off +
+  clear (confirmed), armor default, theme, language, mode, SOPS path (+ env note), data folder, plugins, About, network "None".
+  Advanced: classic-key policy (OQ-09 values) and owner-only decrypted files (D-039). "New keys are" is read-only (always PQ).
+- Not shown: "Ask for vault passphrase before export" (removed, D-039), Explorer menu / .age association (M5), "Lock files for"
+  default (M4). বাংলা is listed but disabled "(coming soon)" until bn.json is translated (OQ-50).
+
+## D-053 (M3-B) Dev switches and verification
+- `lib/dev.ts devParam()` reads `?open=<dialog>&step=<wizard step>&key=&group=` only in dev/mock builds (null in production; the
+  production bundle was checked to contain neither the mock nor these switches). The mock backend covers every M3 call.
+- Verified: wizard end to end against the real Go backend (`wails dev`, driven from headless Firefox at :34115): vault + key
+  created, Remind me later, Copy, Finish, Home; Add to SOPS keys.txt → `age-keygen -y` + `age -r … | age -d -i keys.txt` with
+  the official CLI decrypts. Paper backup, QR and contacts/groups (incl. EnsureMe) also exercised against the real backend.
