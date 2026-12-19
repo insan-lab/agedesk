@@ -1,0 +1,89 @@
+name: Release
+# Tag v* -> Linux .deb + AppImage, Windows installer + portable zip, SHA256SUMS, draft GitHub release. No telemetry.
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+# Pins: see the note at the top of ci.yml (SHAs read from each action's own tag).
+env:
+  WAILS_VERSION: v2.17.3
+  NFPM_VERSION: v2.41.3
+  # appimagetool 1.9.1, sha256 from the GitHub release asset digest and re-checked by downloading it.
+  APPIMAGETOOL_URL: https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+  APPIMAGETOOL_SHA256: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version-file: go.mod, cache: true }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+      - name: Tools (wails, nfpm, appimagetool)
+        run: |
+          go install github.com/wailsapp/wails/v2/cmd/wails@${WAILS_VERSION}
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@${NFPM_VERSION}
+          curl -fsSL -o appimagetool "$APPIMAGETOOL_URL"
+          echo "${APPIMAGETOOL_SHA256}  appimagetool" | sha256sum -c -
+          chmod +x appimagetool
+      - name: Build and package
+        run: |
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          ver="${GITHUB_REF_NAME#v}"
+          make build-linux VERSION="$ver"
+          PACKAGES_REQUIRED=1 APPIMAGETOOL="$PWD/appimagetool" build/linux/package-linux.sh "$ver"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: linux, path: "dist/*", if-no-files-found: error }
+  windows:
+    runs-on: ubuntu-24.04    # cross-built: the GUI needs no CGO, so no Windows runner is needed (D-062)
+    env:
+      # Signing is skipped unless these exist (docs/SIGNING.md).
+      WIN_SIGN_PFX_B64: ${{ secrets.WIN_SIGN_PFX_B64 }}
+      WIN_SIGN_PASSWORD: ${{ secrets.WIN_SIGN_PASSWORD }}
+      WIN_SIGN_TIMESTAMP: ${{ vars.WIN_SIGN_TIMESTAMP }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version-file: go.mod, cache: true }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: sudo apt-get update && sudo apt-get install -y nsis zip osslsigncode
+      - run: go install github.com/wailsapp/wails/v2/cmd/wails@${WAILS_VERSION}
+      - run: make frontend-build
+      - name: Prepare signing
+        if: env.WIN_SIGN_PFX_B64 != '' && env.WIN_SIGN_PASSWORD != ''
+        run: |
+          echo "$WIN_SIGN_PFX_B64" | base64 -d > "$RUNNER_TEMP/sign.pfx"
+          echo "WIN_SIGN_PFX=$RUNNER_TEMP/sign.pfx" >> "$GITHUB_ENV"
+          echo "SIGN_HOOK=$PWD/build/windows/sign.sh" >> "$GITHUB_ENV"
+      - name: Report signing state
+        run: |
+          if [ -n "${SIGN_HOOK:-}" ]; then echo "Authenticode signing: ON"; else echo "::warning::Authenticode signing skipped (no WIN_SIGN_* secrets): the installer will trigger SmartScreen"; fi
+      - name: Build, package, sign
+        run: |
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          PACKAGES_REQUIRED=1 make package-windows VERSION="${GITHUB_REF_NAME#v}"
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sign.pfx"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: windows, path: "dist/*", if-no-files-found: error }
+  publish:
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write        # only this job can create the release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { path: out, merge-multiple: true }
+      - name: SHA256SUMS
+        run: cd out && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --draft \
+            --title "AgeDesk $GITHUB_REF_NAME" --notes "Verify downloads with: sha256sum -c SHA256SUMS"
