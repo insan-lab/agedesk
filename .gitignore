@@ -6,3 +6,6 @@ frontend/dist/*
 /tmp/
 .DS_Store
 /.large-tmp/
+frontend/dist-mock/
+/.tmp-seed/
+frontend/package.json.md5

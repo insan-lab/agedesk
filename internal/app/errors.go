@@ -206,9 +206,11 @@ func (e *Error) param(k string, v any) {
 	e.Params[k] = v
 }
 
-// FormatError is the Wails options.App.ErrorFormatter: bound methods that
-// fail reject their JS promise with an *Error object.
-func FormatError(err error) any { return ToError(err) }
+// FormatError is the Wails options.App.ErrorFormatter. Wails v2.17's JS
+// runtime wraps the formatter's result in `new Error(x)`, which would turn
+// an object into "[object Object]", so the *Error travels as its JSON text
+// in Error.message; the frontend parses it back (lib/errors.ts).
+func FormatError(err error) any { return ToError(err).Error() }
 
 // wrap returns ToError(err) as an error (nil stays nil). Every bound method
 // returns its error through wrap so the shape is the same even when the

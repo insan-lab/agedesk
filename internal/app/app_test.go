@@ -162,8 +162,9 @@ func TestErrors(t *testing.T) {
 	if err := json.Unmarshal([]byte(wrap(vault.ErrNoVault).Error()), &back); err != nil || back.Kind != KindNoVault {
 		t.Fatalf("json %v %+v", err, back)
 	}
-	if FormatError(vault.ErrNoVault).(*Error).Kind != KindNoVault {
-		t.Fatal("formatter")
+	var viaFormatter Error
+	if err := json.Unmarshal([]byte(FormatError(vault.ErrNoVault).(string)), &viaFormatter); err != nil || viaFormatter.Kind != KindNoVault {
+		t.Fatal("formatter", err)
 	}
 	// Re-wrapping keeps the kind.
 	if ToError(wrap(vault.ErrCorrupt)).Kind != KindVaultCorrupt {

@@ -5,6 +5,10 @@
 #                      (fails if age / age-keygen / age-inspect are missing)
 #   make test-large    streaming tests with huge files (default 10 GiB, see LARGE_SIZE)
 #   make vet           go vet for linux, windows and darwin
+#   make dev           run the app with live reload (wails dev)
+#   make build-linux   production build -> build/bin/agedesk (webkit2gtk-4.1)
+#   make frontend-check  svelte-check + i18n key check + vitest
+#   make screenshots   UI screenshots with the mock backend -> /tmp/agedesk-shots
 
 GO         ?= go
 LARGE_SIZE ?= 10GiB
@@ -12,7 +16,12 @@ LARGE_SIZE ?= 10GiB
 LARGE_DIR  ?= $(CURDIR)/.large-tmp
 AGE_TOOLS  := age age-keygen age-inspect
 
-.PHONY: test test-interop test-large vet
+WAILS      ?= $(shell command -v wails 2>/dev/null || echo $(HOME)/go/bin/wails)
+# Linux systems with webkit2gtk-4.1 only (D-040); override with WAILS_TAGS=.
+WAILS_TAGS ?= webkit2_41
+VERSION    ?= 0.1.0-dev
+
+.PHONY: test test-interop test-large vet dev build-linux frontend-install frontend-check frontend-build screenshots
 
 test:
 	$(GO) test ./...
@@ -32,3 +41,25 @@ vet:
 	$(GO) vet ./...
 	GOOS=windows $(GO) vet ./...
 	GOOS=darwin $(GO) vet ./...
+
+frontend/node_modules: frontend/package-lock.json
+	cd frontend && npm ci
+	touch $@
+
+frontend-install: frontend/node_modules
+
+frontend-check: frontend/node_modules
+	cd frontend && npm run check && npm test
+
+frontend-build: frontend/node_modules
+	cd frontend && npm run build
+
+dev: frontend/node_modules
+	$(WAILS) dev -tags "$(WAILS_TAGS)"
+
+build-linux: frontend/node_modules
+	$(WAILS) build -platform linux/amd64 -tags "$(WAILS_TAGS)" -trimpath -clean \
+		-ldflags "-X main.version=$(VERSION)"
+
+screenshots: frontend/node_modules
+	cd frontend && ./scripts/screenshots.sh
