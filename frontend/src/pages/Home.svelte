@@ -7,6 +7,8 @@
   import { t, lang } from '../lib/i18n.svelte';
   import { relativeTime, type When } from '../lib/format';
   import { navigate, session } from '../lib/session.svelte';
+  import { dropTarget } from '../lib/drop';
+  import { incoming } from '../lib/incoming.svelte';
   import { toast, toastError } from '../lib/toasts.svelte';
   import type { AppError } from '../lib/errors';
   import { needsBackupTest } from '../lib/keys';
@@ -37,14 +39,22 @@
   onMount(() => {
     load();
     const iv = setInterval(() => (now = Date.now()), 30_000);
-    const off = on<string[]>(events.openPaths, async (paths) => {
+    // Paths from a drop or a launch with files: .age → Decrypt, the rest → Encrypt.
+    const route = async () => {
       try {
-        const info = await call(api.System.ClassifyPaths(paths));
-        toast('info', 'home.dropped', { count: info.length });
+        const paths = await call(api.System.TakeOpenPaths());
+        if (!paths?.length) return;
+        const target = dropTarget(await call(api.System.ClassifyPaths(paths)));
+        if (!target) return;
+        if (target.ignored) toast('info', 'home.dropIgnored', { count: target.ignored });
+        incoming.paths = target.paths;
+        navigate(target.route);
       } catch (e) {
         toastError(e as AppError);
       }
-    });
+    };
+    route();
+    const off = on<string[]>(events.openPaths, route);
     return () => {
       clearInterval(iv);
       off();
@@ -177,7 +187,7 @@
               <tbody>
                 {#each history.slice(0, 8) as h, i (i)}
                   <tr>
-                    <td class="file">{h.name}</td>
+                    <td class="file">{h.name || t('home.textMessage')}</td>
                     <td>{t(h.action === 'decrypt' ? 'home.action.decrypt' : 'home.action.encrypt')}</td>
                     <td><Badge kind={protectionBadge(h.protection)} label={protectionLabel(h.protection)} /></td>
                     <td class="muted">{when(h.timeMs)}</td>

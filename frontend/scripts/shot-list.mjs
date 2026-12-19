@@ -24,6 +24,9 @@ const typeKey = `(async () => {
   await new Promise(r => setTimeout(r, 700));
 })()`;
 
+const DROP = encodeURIComponent('/home/you/Documents/Q4-budget.xlsx,/home/you/Documents/contracts/');
+const seq = (...xs) => `(async () => { ${xs.map((x) => `await ${x};`).join(' ')} })()`;
+const wait = (ms) => `new Promise(r => setTimeout(r, ${ms}))`;
 const specs = [
   ['home', 'mock=full', 'home'],
   ['home-new', 'mock=new', 'home'],
@@ -65,7 +68,18 @@ const specs = [
   ['settings', 'mock=full', 'settings'],
   ['settings-adv', 'mock=full&advanced=1', 'settings'],
   ['dlg-changepass', 'mock=full&open=pass', 'settings'],
-  ['placeholder', 'mock=full', 'encrypt'],
+  ['encrypt-empty', 'mock=full', 'encrypt'],
+  ['encrypt', `mock=full&pick=IT team&drop=${DROP}`, 'encrypt'],
+  ['encrypt-mixed', `mock=full&pick=IT team,Nadia&drop=${DROP}`, 'encrypt'],
+  ['encrypt-pass', `mock=full&mode=pass&drop=${DROP}`, 'encrypt'],
+  ['encrypt-delete', `mock=full&pick=IT team&delete=1&drop=${DROP}`, 'encrypt', click('Lock 2 items')],
+  ['dlg-progress', `mock=full&pick=IT team&freeze=1&drop=${DROP}`, 'encrypt', click('Lock 2 items')],
+  ['dlg-progress-done', `mock=full&pick=IT team&drop=${DROP}`, 'encrypt', seq(click('Lock 2 items'), wait(6500))],
+  ['encrypt-adv', `mock=full&advanced=1&pick=IT team&drop=${DROP}`, 'encrypt'],
+  ['encrypt-text', 'mock=full&text=Server room door code changes on Monday.&pick=IT team', 'encrypt', click('Text')],
+  ['encrypt-text-result', 'mock=full&text=Server room door code changes on Monday.', 'encrypt', seq(click('Text'), click('Lock text'))],
+  ['encrypt-text-pass', 'mock=full&mode=pass&text=Server room door code changes on Monday.', 'encrypt', click('Text')],
+  ['home-drop', 'mock=full&drop=/home/you/a.txt', 'home'],
 ];
 
 const jobs = [];

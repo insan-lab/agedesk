@@ -25,6 +25,9 @@ export const events = {
   pluginPrompt: 'plugin:prompt',
   openPaths: 'app:open-paths',
   clipboardCleared: 'clipboard:cleared',
+  jobProgress: 'job:progress',
+  jobDone: 'job:done',
+  jobError: 'job:error',
 } as const;
 
 /** on subscribes to a backend event; returns the unsubscribe function. */

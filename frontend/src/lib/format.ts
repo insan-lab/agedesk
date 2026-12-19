@@ -48,3 +48,25 @@ export function lockCountdown(secondsLeft: number): { unit: 'minutes' | 'seconds
   if (secondsLeft >= 60) return { unit: 'minutes', count: Math.ceil(secondsLeft / 60) };
   return { unit: 'seconds', count: Math.max(0, Math.ceil(secondsLeft)) };
 }
+
+/** formatBytes: 1536 → "1.5 KB" (decimal units like the mockups: "2.4 MB"). */
+export function formatBytes(n: number): string {
+  if (!Number.isFinite(n) || n < 0) return '–';
+  if (n < 1000) return `${Math.round(n)} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let v = n / 1000;
+  let i = 0;
+  while (v >= 1000 && i < units.length - 1) {
+    v /= 1000;
+    i++;
+  }
+  return `${v >= 100 || Number.isInteger(v) ? Math.round(v) : v.toFixed(1)} ${units[i]}`;
+}
+
+/** etaParts turns seconds left into a unit for "About 4 seconds left"; null = unknown. */
+export function etaParts(seconds: number): { unit: 'seconds' | 'minutes' | 'hours'; count: number } | null {
+  if (!(seconds >= 0)) return null;
+  if (seconds < 60) return { unit: 'seconds', count: Math.max(1, Math.round(seconds)) };
+  if (seconds < 3600) return { unit: 'minutes', count: Math.round(seconds / 60) };
+  return { unit: 'hours', count: Math.round(seconds / 3600) };
+}

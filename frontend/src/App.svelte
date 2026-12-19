@@ -17,8 +17,12 @@
   import Keys from './pages/Keys.svelte';
   import Contacts from './pages/Contacts.svelte';
   import Settings from './pages/Settings.svelte';
+  import Encrypt from './pages/Encrypt.svelte';
+  import DlgProgress from './dialogs/DlgProgress.svelte';
+  import { listenJobs } from './lib/jobs.svelte';
 
   let locking = $state(false);
+  listenJobs();
 
   // Component gallery: development / mock builds only (tree-shaken otherwise).
   const devTools = import.meta.env.DEV || import.meta.env.VITE_MOCK === '1';
@@ -98,6 +102,8 @@
             <Contacts />
           {:else if session.route === 'settings'}
             <Settings />
+          {:else if session.route === 'encrypt'}
+            <Encrypt />
           {:else}
             <Placeholder title={t(`page.${session.route}.title`)} />
           {/if}
@@ -105,6 +111,7 @@
       </div>
     {/if}
   </div>
+  <DlgProgress />
   <Toaster />
 {/if}
 

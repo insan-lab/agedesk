@@ -182,14 +182,98 @@ export function installMock(params: URLSearchParams) {
   };
   const delay = <T>(v: T, ms = 300) => new Promise<T>((r) => setTimeout(() => r(v), ms));
 
+
+  // ---- Encrypt (M4-A) ----
+  const jobs = new Map<string, { timer: any; cancel: () => void }>();
+  let jobSeq = 0;
+  const klass = (cs: string[]) => (cs.includes('pq') && cs.includes('classic') ? 'mixed' : cs.includes('pq') ? 'pq' : cs.includes('classic') ? 'classic' : '');
+  const crypto: Record<string, Handler> = {
+    CheckRecipients: (sel: any) => {
+      const items: any[] = [];
+      const texts = new Set<string>();
+      (sel.contacts ?? []).forEach((id: string) => {
+        const c = contacts.find((x) => x.id === id);
+        if (c) (items.push({ ref: `c:${id}`, kind: 'contact', name: c.name, class: c.recipient.class, keys: 1 }), texts.add(c.recipient.text));
+      });
+      (sel.groups ?? []).forEach((id: string) => {
+        const g = groups.find((x) => x.id === id);
+        if (!g) return;
+        const d = groupDTO(g);
+        g.members.forEach((m: string) => texts.add(contacts.find((c) => c.id === m)?.recipient.text ?? m));
+        items.push({ ref: `g:${id}`, kind: 'group', name: g.name, class: d.class, keys: d.keys });
+      });
+      (sel.keys ?? []).forEach((k: string, i: number) => {
+        texts.add(k);
+        items.push({ ref: `k:${i}`, kind: 'key', text: k, class: k.startsWith('age1pq1') ? 'pq' : 'classic', keys: 1 });
+      });
+      const k = klass(items.map((i) => i.class));
+      if (sel.includeMyself && k !== 'mixed') {
+        texts.add(pq);
+        items.push({ ref: 'me', kind: 'me', class: 'pq', keys: 1 });
+      }
+      const cls = klass(items.map((i) => i.class));
+      const out: any = { keys: texts.size, class: cls === 'mixed' ? '' : cls, items, offenders: [], tags: 0, plugins: [], needsClassicConfirm: cls === 'classic' && settings.mode === 'simple' };
+      if (cls === 'mixed') {
+        out.offenders = items.filter((i) => i.class === 'classic').map((i) => i.ref);
+        out.error = { kind: 'mixed-pq-classic', message: 'errors.mixed-pq-classic.message', next: 'errors.mixed-pq-classic.next', technical: 'mock' };
+      } else if (!items.length) {
+        out.error = { kind: 'no-recipients', message: 'errors.no-recipients.message', next: 'errors.no-recipients.next', technical: 'mock' };
+      }
+      return out;
+    },
+    Plan: (paths: string[], outDir: string, pack: string) =>
+      paths.map((p) => {
+        const isDir = p.endsWith('/');
+        const name = p.replace(/\/$/, '').split('/').pop() ?? p;
+        const outName = isDir ? `${name}.${pack || 'tar'}.age` : `${name}.age`;
+        return { path: p, name, isDir, size: isDir ? 41_600_000 : name.includes('big') ? 4_100_000_000 : 2_400_000, files: isDir ? 38 : 0, output: `${outDir || '/home/you/Documents'}/${outName}`, outName, renamed: false, replaces: false };
+      }),
+    StartEncrypt: (req: any) => {
+      const id = `job-${++jobSeq}`;
+      const total = (req.paths as string[]).reduce((a, p) => a + (p.endsWith('/') ? 41_600_000 : p.includes('big') ? 4_100_000_000 : 2_400_000), 0);
+      let bytes = 0;
+      const stop = () => clearInterval(timer);
+      const timer = setInterval(() => {
+        bytes = Math.min(total, bytes + total / 40);
+        const item = Math.min(req.paths.length, Math.floor((bytes / total) * req.paths.length) + 1);
+        emit('job:progress', { id, bytes, total, speed: 412_000_000, eta: Math.round(((total - bytes) / 412_000_000) * 10), item, items: req.paths.length, name: (req.paths[item - 1] ?? '').replace(/\/$/, '').split('/').pop() + '.age' });
+        if (bytes >= total) {
+          stop();
+          emit('job:done', { id, ok: req.paths.length, failed: 0, results: req.paths.map((p: string) => ({ input: p, output: p.replace(/\/$/, '') + (p.endsWith('/') ? '.tar.age' : '.age'), bytes: 1000, deleted: req.deleteOriginal })) });
+        }
+      }, params.get('freeze') ? 1_000_000 : 120);
+      jobs.set(id, { timer, cancel: stop });
+      if (params.get('freeze')) {
+        // Screenshots: show the dialog mid-way.
+        setTimeout(() => emit('job:progress', { id, bytes: total * 0.68, total, speed: 412_000_000, eta: 4, item: req.paths.length, items: req.paths.length, name: 'contracts.tar.age' }), 50);
+      }
+      return id;
+    },
+    Cancel: (id: string) => {
+      jobs.get(id)?.cancel();
+      emit('job:error', { id, error: { kind: 'canceled', message: 'errors.canceled.message', next: 'errors.canceled.next' }, results: [] });
+    },
+    EncryptText: (req: any) => {
+      const armored = '-----BEGIN AGE ENCRYPTED FILE-----\n' + 'YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IHNjcnlwdCBQa3JhRh'.repeat(3).match(/.{1,64}/g)!.join('\n') + '\n-----END AGE ENCRYPTED FILE-----\n';
+      return { armored, chars: armored.length, keys: 1 };
+    },
+    SaveText: () => undefined,
+    ReadRecipientsFile: () => ({ keys: [fakeKey('age1pq1', 1959, 61)], skipped: 0 }),
+  };
+
   const services: Record<string, Record<string, Handler>> = {
+    CryptoService: crypto,
     SystemService: {
       Info: () => ({ version: '0.1.0-dev', ageVersion: 'v1.4.0', os: 'linux', dataDir: '/home/you/.config/AgeDesk', network: 'none' }),
-      TakeOpenPaths: () => [],
+      TakeOpenPaths: () => {
+        const d = (params.get('drop') ?? '').split(',').filter(Boolean);
+        params.delete('drop');
+        return d;
+      },
       ClassifyPaths: (ps: string[]) => ps.map((p) => ({ path: p, name: p, isDir: false, isAge: p.endsWith('.age') })),
       OpenFileDialog: (d: any) => `/home/you/Desktop/${d?.title?.includes('QR') ? 'paper-key.png' : 'file.txt'}`,
       SaveFileDialog: (d: any) => `/home/you/Desktop/${d?.defaultName ?? 'file'}`,
-      OpenFilesDialog: () => [],
+      OpenFilesDialog: () => ['/home/you/Documents/Q4-budget.xlsx'],
       OpenDirDialog: () => '/home/you/Desktop',
     },
     SettingsService: {
@@ -401,9 +485,6 @@ export function installMock(params: URLSearchParams) {
         };
       },
     });
-  }
-  for (const svc of ['CryptoService']) {
-    app[svc] = new Proxy({}, { get: () => () => err('not-implemented') });
   }
   (window as any).go = { app };
   (window as any).runtime = {
