@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk decrypt</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0B6650}a:hover{color:#08503F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 820px; background: #F6F7F9; font-family: Inter, system-ui, sans-serif; color: #1A1F29">
+<dc-import name="Sidebar" active="decrypt" hint-size="240px,820px"></dc-import>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 44px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">Unlock files</h1>
+<p style="margin: 0; font-size: 15px; color: #5B6472">AgeDesk tries all your keys automatically. If a passphrase is needed, it asks.</p>
+</div>
+<div role="tablist" aria-label="What to decrypt" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #E9ECF0">
+<button type="button" role="tab" aria-selected="true" style="height: 36px; padding: 0 18px; border-radius: 7px; border: 0; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 14px; font-weight: 600">Files</button>
+<button type="button" role="tab" aria-selected="false" style="height: 36px; padding: 0 18px; border-radius: 7px; border: 0; background: transparent; color: #5B6472; font-family: inherit; font-size: 14px; font-weight: 600">Text</button>
+</div>
+</div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 76px; border-radius: 14px; border: 2px dashed #C9CED6; background: #FFFFFF; color: #5B6472; font-size: 14px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 15v5h16v-5"></path></svg>
+<span>Drop .age files here, or <a href="#" style="font-weight: 600">browse</a></span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<section aria-label="contracts.tar.age unlocked" style="display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 40px; height: 40px; border-radius: 50%; background: #0B7A5F; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; font-weight: 700">contracts.tar.age</span><span style="font-size: 13px; color: #0B6650; font-weight: 600">Unlocked · 41.8 MB in 1.2 s</span></div>
+</div>
+<div role="progressbar" aria-label="Done" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="height: 6px; border-radius: 999px; background: #0B7A5F"></div>
+<div style="display: flex; flex-direction: column; border-radius: 10px; background: #F6F7F9">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #E3E6EB; font-size: 14px"><span style="color: #5B6472">Opened with</span><span style="font-weight: 600">Work key · post-quantum</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #E3E6EB; font-size: 14px"><span style="color: #5B6472">Inside</span><span style="font-weight: 600">A packed folder · 38 files</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; font-size: 14px"><span style="color: #5B6472">Saved to</span><span style="font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 13px">Documents\contracts\</span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #0B7A5F; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Open folder</button>
+<button type="button" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Keep as .tar instead</button>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5B6472">Unpacked straight to disk. No plain copy was left in a temp folder.</p>
+</section>
+<section aria-label="board-minutes.pdf.age could not be unlocked" style="display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 40px; height: 40px; border-radius: 50%; background: #FDECEA; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; font-weight: 700">board-minutes.pdf.age</span><span style="font-size: 13px; color: #B42318; font-weight: 600">Not locked for you</span></div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5">None of your 3 keys can open this file. It was locked for <strong>3 people</strong> with post-quantum keys, and you're not one of them.</p>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 10px; background: #F6F7F9; font-size: 14px">
+<strong>What you can do</strong>
+<span>1. Send the sender your public key.</span>
+<span>2. Ask them to lock the file again with you added.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #0B7A5F; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Copy my public key</button>
+<a href="Inspect.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-size: 14px; font-weight: 600; text-decoration: none">Check this file</a>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5B6472">age error: no identity matched any of the recipients</p>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

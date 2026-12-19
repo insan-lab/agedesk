@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk inspect</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0B6650}a:hover{color:#08503F}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:#FFFFFF;border:1px solid #E3E6EB;border-radius:12px;font-size:14px}
+.t th,.t td{padding:13px 16px;text-align:left;border-bottom:1px solid #E3E6EB;vertical-align:middle}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 820px; background: #F6F7F9; font-family: Inter, system-ui, sans-serif; color: #1A1F29">
+<dc-import name="Sidebar" active="inspect" hint-size="240px,820px"></dc-import>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 44px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">Check a file</h1>
+<p style="margin: 0; font-size: 15px; color: #5B6472">Reads only the file's header. Nothing is decrypted.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 18px 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<div style="width: 44px; height: 44px; border-radius: 10px; background: #14181F; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 700">board-minutes.pdf.age</span><span style="font-size: 13px; color: #5B6472">2.41 MB · Downloads</span></div>
+<span style="padding: 6px 12px; border-radius: 999px; background: #0B7A5F; color: #FFFFFF; font-size: 13px; font-weight: 700">Quantum-safe</span>
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Check another</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 999 1 460px; min-width: 0; overflow-x: auto">
+<table class="t">
+<tbody>
+<tr><th scope="row" style="width: 36%; font-weight: 500; color: #5B6472">Format</th><td style="font-family: 'JetBrains Mono', monospace; font-size: 13px">age-encryption.org/v1</td></tr>
+<tr><th scope="row" style="font-weight: 500; color: #5B6472">Encoding</th><td>Binary (not armored)</td></tr>
+<tr><th scope="row" style="font-weight: 500; color: #5B6472">Locked for</th><td>3 recipients</td></tr>
+<tr><th scope="row" style="font-weight: 500; color: #5B6472">Recipient type</th><td><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">mlkem768x25519</span> <span style="color: #5B6472">× 3</span></td></tr>
+<tr><th scope="row" style="font-weight: 500; color: #5B6472">Post-quantum</th><td style="color: #0B6650; font-weight: 600">Yes. ML-KEM-768 + X25519 hybrid</td></tr>
+<tr><th scope="row" style="font-weight: 500; color: #5B6472">Passphrase</th><td>No</td></tr>
+<tr><th scope="row" style="font-weight: 500; color: #5B6472">Who are they?</th><td>Hidden. age recipients are anonymous by design.</td></tr>
+</tbody>
+</table>
+</div>
+<section aria-labelledby="sz" style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<h2 id="sz" style="margin: 0; font-size: 15px; font-weight: 700">Size breakdown</h2>
+<div role="img" aria-label="Payload 2.39 MB, encryption overhead 18.7 KB, header 3.4 KB" style="display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: #E9ECF0">
+<div style="width: 94%; background: #0B7A5F"></div><div style="width: 4%; background: #14181F"></div><div style="width: 2%; background: #E3A23B"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<div style="display: flex; justify-content: space-between; gap: 10px"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #0B7A5F"></span>Your data</span><strong>2.39 MB</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 10px"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #14181F"></span>Encryption overhead</span><strong>18.7 KB</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 10px"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #E3A23B"></span>Header (3 PQ recipients)</span><strong>3.4 KB</strong></div>
+</div>
+<p style="margin: 0; padding-top: 12px; border-top: 1px solid #E3E6EB; font-size: 13px; color: #5B6472">Post-quantum recipients make the header bigger: about 1.1 KB each, against about 0.1 KB for a classic key. Bar widths aren't to scale for the small parts.</p>
+<a href="Decrypt.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 44px; border-radius: 10px; background: #0B7A5F; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Try to unlock</a>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 820,
+      "title": "Home",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Encrypt.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 820,
+      "title": "Encrypt",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Decrypt.dc.html",
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 820,
+      "title": "Decrypt",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Keys.dc.html",
+      "x": 0,
+      "y": 940,
+      "w": 1280,
+      "h": 820,
+      "title": "My keys",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Contacts.dc.html",
+      "x": 1360,
+      "y": 940,
+      "w": 1280,
+      "h": 820,
+      "title": "Contacts & groups",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Inspect.dc.html",
+      "x": 2720,
+      "y": 940,
+      "w": 1280,
+      "h": 820,
+      "title": "Inspect",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Backup.dc.html",
+      "x": 0,
+      "y": 1880,
+      "w": 1280,
+      "h": 820,
+      "title": "First run: back up your key",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Sidebar.dc.html",
+      "x": 1360,
+      "y": 1880,
+      "w": 240,
+      "h": 820,
+      "title": "Sidebar component"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "title",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 4000,
+      "text": "AgeDesk: desktop screens (Simple mode)",
+      "kind": "title1"
+    },
+    {
+      "id": "n1",
+      "x": 1680,
+      "y": 1880,
+      "w": 420,
+      "text": "Sidebar is one shared component. Change it here and every screen updates. Its active item is a prop on each screen.",
+      "fill": "blue"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

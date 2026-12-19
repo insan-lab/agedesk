@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk sidebar</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<nav aria-label="Main" style="width: 240px; min-height: 820px; height: 100%; box-sizing: border-box; background: #14181F; color: #E6E8EC; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px; padding: 22px 14px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<div style="width: 32px; height: 32px; border-radius: 8px; background: #0B7A5F; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-size: 16px; font-weight: 700; color: #FFFFFF">AgeDesk</span>
+<span style="font-size: 11px; color: #9AA3B0">age v1.4.0 · offline</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{items}}" as="item" hint-placeholder-count="7">
+<a href="{{item.href}}" aria-current="{{item.current}}" style="{{item.style}}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{item.icon}}"></path></svg>
+<span>{{item.label}}</span>
+</a>
+</sc-for>
+</div>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px; background: #1C222C">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #FFFFFF">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: #3DD68C"></span>Vault unlocked
+</div>
+<span style="font-size: 12px; color: #AEB5C1">Locks itself in 9 min</span>
+<button type="button" style="height: 36px; border-radius: 8px; border: 1px solid #3A4352; background: transparent; color: #E6E8EC; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Lock now</button>
+</div>
+<div role="group" aria-label="Mode" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 10px; background: #1C222C">
+<button type="button" aria-pressed="true" style="height: 32px; border-radius: 7px; border: 0; background: #E6E8EC; color: #14181F; font-family: inherit; font-size: 12px; font-weight: 600">Simple</button>
+<button type="button" aria-pressed="false" style="height: 32px; border-radius: 7px; border: 0; background: transparent; color: #AEB5C1; font-family: inherit; font-size: 12px; font-weight: 600">Advanced</button>
+</div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","encrypt","decrypt","inspect","keys","contacts","settings"],"default":"home"},"$preview":{"width":240,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'home';
+    const base = 'display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:8px;font-size:14px;text-decoration:none;';
+    const nav = [
+      { id: 'home', label: 'Home', href: 'Main.dc.html', icon: 'M3 11l9-8 9 8M5 10v10h14V10' },
+      { id: 'encrypt', label: 'Encrypt', href: 'Encrypt.dc.html', icon: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4' },
+      { id: 'decrypt', label: 'Decrypt', href: 'Decrypt.dc.html', icon: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 7.5-2' },
+      { id: 'inspect', label: 'Inspect', href: 'Inspect.dc.html', icon: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-5-5' },
+      { id: 'keys', label: 'My keys', href: 'Keys.dc.html', icon: 'M8 10a6 6 0 1 0 12 0a6 6 0 1 0-12 0M9.5 14.5L3 21M5 19l2 2' },
+      { id: 'contacts', label: 'Contacts', href: 'Contacts.dc.html', icon: 'M9 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5' },
+      { id: 'settings', label: 'Settings', href: 'Main.dc.html', icon: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2' }
+    ];
+    return {
+      items: nav.map((n) => ({
+        ...n,
+        current: n.id === active ? 'page' : undefined,
+        style: base + (n.id === active ? 'background:#232A35;color:#FFFFFF;font-weight:600' : 'color:#AEB5C1;font-weight:500')
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

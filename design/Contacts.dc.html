@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk contacts</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0B6650}a:hover{color:#08503F}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:#FFFFFF;border:1px solid #E3E6EB;border-radius:12px;font-size:14px}
+.t th,.t td{padding:12px 16px;text-align:left;border-bottom:1px solid #E3E6EB;vertical-align:middle}
+.t thead th{font-size:12px;font-weight:600;color:#5B6472;text-transform:uppercase;letter-spacing:.04em;background:#FAFBFC}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t span{white-space:nowrap}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 820px; background: #F6F7F9; font-family: Inter, system-ui, sans-serif; color: #1A1F29">
+<dc-import name="Sidebar" active="contacts" hint-size="240px,820px"></dc-import>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 44px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">Contacts &amp; groups</h1>
+<p style="margin: 0; font-size: 15px; color: #5B6472">Public keys of the people you lock files for.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Import recipients.txt</button>
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: #0B7A5F; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Add contact</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<nav aria-label="Groups" style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<span style="padding: 8px 10px; font-size: 12px; font-weight: 600; color: #5B6472; text-transform: uppercase; letter-spacing: .04em">Groups</span>
+<a href="#" aria-current="true" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; background: #E3F3EE; color: #0B6650; font-size: 14px; font-weight: 600; text-decoration: none"><span>IT team</span><span>8</span></a>
+<a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #1A1F29; font-size: 14px; font-weight: 500; text-decoration: none"><span>Board</span><span style="display: flex; align-items: center; gap: 8px"><span style="padding: 1px 7px; border-radius: 999px; background: #FFF6E5; color: #7A4B00; font-size: 11px; font-weight: 700">1 classic</span>3</span></a>
+<a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #1A1F29; font-size: 14px; font-weight: 500; text-decoration: none"><span>IT recovery</span><span>1</span></a>
+<a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #1A1F29; font-size: 14px; font-weight: 500; text-decoration: none"><span>All contacts</span><span>14</span></a>
+<button type="button" style="min-height: 44px; margin-top: 4px; padding: 0 12px; border-radius: 8px; border: 1px dashed #C9CED6; background: transparent; color: #5B6472; font-family: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer">+ New group</button>
+</nav>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px"><h2 style="margin: 0; font-size: 18px; font-weight: 700">IT team</h2><span style="padding: 2px 8px; border-radius: 999px; background: #E3F3EE; color: #0B6650; font-size: 12px; font-weight: 600">All post-quantum</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Export as recipients.txt</button>
+<button type="button" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Add member</button>
+</div>
+</div>
+<div style="overflow-x: auto">
+<table class="t">
+<thead><tr><th scope="col" style="width: 26%">Name</th><th scope="col" style="width: 18%">Key type</th><th scope="col" style="width: 36%">Public key</th><th scope="col" style="width: 20%">Added</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 600">Me (work key)</th><td><span style="padding: 2px 8px; border-radius: 999px; background: #E3F3EE; color: #0B6650; font-size: 12px; font-weight: 600">Post-quantum</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 13px">age1pq1qz7m…k3d9</td><td style="color: #5B6472">19 Dec 2026</td></tr>
+<tr><th scope="row" style="font-weight: 600">IT recovery key</th><td><span style="padding: 2px 8px; border-radius: 999px; background: #E3F3EE; color: #0B6650; font-size: 12px; font-weight: 600">Post-quantum</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 13px">age1pq1v8hd…0m2a</td><td style="color: #5B6472">19 Dec 2026</td></tr>
+<tr><th scope="row" style="font-weight: 600">Tanvir</th><td><span style="padding: 2px 8px; border-radius: 999px; background: #E3F3EE; color: #0B6650; font-size: 12px; font-weight: 600">Post-quantum</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 13px">age1pq1x3ka…7rtp</td><td style="color: #5B6472">19 Dec 2026</td></tr>
+<tr><th scope="row" style="font-weight: 600">Mariam</th><td><span style="padding: 2px 8px; border-radius: 999px; background: #E3F3EE; color: #0B6650; font-size: 12px; font-weight: 600">Post-quantum</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 13px">age1pq1ff02…qq9c</td><td style="color: #5B6472">18 Dec 2026</td></tr>
+<tr><th scope="row" style="font-weight: 600">Imran</th><td><span style="padding: 2px 8px; border-radius: 999px; background: #E3F3EE; color: #0B6650; font-size: 12px; font-weight: 600">Post-quantum</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 13px">age1pq1m9we…z4lk</td><td style="color: #5B6472">18 Dec 2026</td></tr>
+<tr><th scope="row" style="font-weight: 600">Farhana</th><td><span style="padding: 2px 8px; border-radius: 999px; background: #E3F3EE; color: #0B6650; font-size: 12px; font-weight: 600">Post-quantum</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 13px">age1pq1r6tn…h8u3</td><td style="color: #5B6472">17 Dec 2026</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5B6472">Showing 6 of 8. Every key was checked when it was added. Groups can't mix post-quantum and classic keys.</p>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk my keys</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0B6650}a:hover{color:#08503F}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:#FFFFFF;border:1px solid #E3E6EB;border-radius:12px;font-size:14px}
+.t th,.t td{padding:12px 16px;text-align:left;border-bottom:1px solid #E3E6EB;vertical-align:middle}
+.t thead th{font-size:12px;font-weight:600;color:#5B6472;text-transform:uppercase;letter-spacing:.04em;background:#FAFBFC}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t span{white-space:nowrap}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 820px; background: #F6F7F9; font-family: Inter, system-ui, sans-serif; color: #1A1F29">
+<dc-import name="Sidebar" active="keys" hint-size="240px,820px"></dc-import>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 44px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">My keys</h1>
+<p style="margin: 0; font-size: 15px; color: #5B6472">Your private keys stay in the vault on this computer, encrypted with your vault passphrase.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Import key</button>
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: #0B7A5F; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ New key</button>
+</div>
+</div>
+<div style="overflow-x: auto">
+<table class="t">
+<thead><tr><th scope="col" style="width: 24%">Name</th><th scope="col" style="width: 16%">Type</th><th scope="col" style="width: 30%">Public key</th><th scope="col" style="width: 14%">Created</th><th scope="col" style="width: 16%">Backup</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 600; background: #F2FAF7">Work key <span style="font-size: 12px; color: #0B6650; font-weight: 600">· selected</span></th><td style="background: #F2FAF7"><span style="padding: 2px 8px; border-radius: 999px; background: #E3F3EE; color: #0B6650; font-size: 12px; font-weight: 600">Post-quantum</span></td><td style="background: #F2FAF7; font-family: 'JetBrains Mono', monospace; font-size: 13px">age1pq1qz7m…k3d9</td><td style="background: #F2FAF7; color: #5B6472">19 Dec 2026</td><td style="background: #F2FAF7; color: #0B6650; font-weight: 600">Backed up</td></tr>
+<tr><th scope="row" style="font-weight: 600">Old key</th><td><span style="padding: 2px 8px; border-radius: 999px; background: #FFF6E5; color: #7A4B00; font-size: 12px; font-weight: 600">Classic X25519</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 13px">age1lvyvwawk…dp2z</td><td style="color: #5B6472">2 Mar 2025</td><td style="color: #0B6650; font-weight: 600">Backed up</td></tr>
+<tr><th scope="row" style="font-weight: 600">YubiKey 5C</th><td><span style="padding: 2px 8px; border-radius: 999px; background: #EEF0F3; color: #444C59; font-size: 12px; font-weight: 600">Hardware</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 13px">age1yubikey1q…8xwe</td><td style="color: #5B6472">8 Nov 2026</td><td style="color: #5B6472">On the device</td></tr>
+<tr><th scope="row" style="font-weight: 600">Laptop SSH</th><td><span style="padding: 2px 8px; border-radius: 999px; background: #EEF0F3; color: #444C59; font-size: 12px; font-weight: 600">SSH ed25519</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 13px">ssh-ed25519 AAAAC3…hQ2</td><td style="color: #5B6472">Imported</td><td style="color: #B42318; font-weight: 600">Not backed up</td></tr>
+</tbody>
+</table>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<section aria-labelledby="pk" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><h2 id="pk" style="margin: 0; font-size: 15px; font-weight: 700">Share your public key</h2><span style="font-size: 12px; font-weight: 600; color: #0B6650">Safe to share</span></div>
+<p style="margin: 0; font-size: 13px; color: #5B6472">People use this to lock files for you. It can't unlock anything.</p>
+<div style="padding: 12px 14px; border-radius: 10px; background: #F6F7F9; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6; color: #1A1F29; word-break: break-all">age1pq1qz7mrx4n0wd9k2hx6c8yv5lf3jt7…<span style="color: #5B6472; white-space: nowrap"> 1,950 more characters </span>…u4ks0g8pv2ehk3d9</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: #0B7A5F; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Copy</button>
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Save as .txt</button>
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Show QR</button>
+</div>
+</section>
+<section aria-labelledby="bk" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><h2 id="bk" style="margin: 0; font-size: 15px; font-weight: 700">Backup &amp; private key</h2><span style="font-size: 12px; font-weight: 600; color: #B42318">Never share</span></div>
+<p style="margin: 0; font-size: 13px; color: #5B6472">Last backup: 12 Dec 2026, encrypted file. Test passed.</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<button type="button" style="height: 44px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Backup file</button>
+<button type="button" style="height: 44px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Paper backup</button>
+<button type="button" style="height: 44px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Test a backup</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 12px; border-top: 1px solid #E3E6EB">
+<button type="button" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: #7A4B00; font-family: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer">Export plain keys.txt</button>
+<button type="button" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: #7A4B00; font-family: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer">Add to SOPS keys.txt</button>
+<button type="button" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: #B42318; font-family: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer">Delete key…</button>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

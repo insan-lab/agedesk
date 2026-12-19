@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk first run: back up your key</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#14181F}
+a{color:#0B6650}a:hover{color:#08503F}
+</style>
+</helmet>
+<div style="min-height: 820px; box-sizing: border-box; padding: 40px 24px; background: #14181F; font-family: Inter, system-ui, sans-serif; color: #1A1F29; display: flex; flex-direction: column; align-items: center; gap: 28px">
+<ol aria-label="Setup steps" style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; font-size: 13px; font-weight: 600">
+<li style="display: flex; align-items: center; gap: 8px; color: #AEB5C1"><span style="width: 22px; height: 22px; border-radius: 50%; background: #0B7A5F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px">✓</span>Create key</li>
+<li style="display: flex; align-items: center; gap: 8px; color: #AEB5C1"><span style="width: 22px; height: 22px; border-radius: 50%; background: #0B7A5F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px">✓</span>Vault passphrase</li>
+<li aria-current="step" style="display: flex; align-items: center; gap: 8px; color: #FFFFFF"><span style="width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; color: #14181F; display: flex; align-items: center; justify-content: center; font-size: 12px">3</span>Back up key</li>
+<li style="display: flex; align-items: center; gap: 8px; color: #8A93A1"><span style="width: 22px; height: 22px; border-radius: 50%; border: 1px solid #4A5361; display: flex; align-items: center; justify-content: center; font-size: 12px">4</span>Share public key</li>
+<li style="display: flex; align-items: center; gap: 8px; color: #8A93A1"><span style="width: 22px; height: 22px; border-radius: 50%; border: 1px solid #4A5361; display: flex; align-items: center; justify-content: center; font-size: 12px">5</span>Done</li>
+</ol>
+<div style="width: 100%; max-width: 760px; box-sizing: border-box; padding: 36px; border-radius: 18px; background: #FFFFFF; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Back up your key</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4552">If this computer breaks or is lost, files locked for you can only be opened with a backup of your key. <strong style="color: #1A1F29">Nobody can recover it for you, not even IT.</strong></p>
+</div>
+<div role="radiogroup" aria-label="Backup method" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button type="button" role="radio" aria-checked="true" style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border-radius: 12px; border: 2px solid #0B7A5F; background: #F2FAF7; font-family: inherit; text-align: left; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #1A1F29">Encrypted backup file <span style="padding: 1px 7px; border-radius: 999px; background: #0B7A5F; color: #FFFFFF; font-size: 11px">Recommended</span></span>
+<span style="font-size: 13px; color: #3D4552">A small .age file, locked with a backup passphrase. Keep it on a USB stick or in your cloud storage.</span>
+</button>
+<button type="button" role="radio" aria-checked="false" style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border-radius: 12px; border: 1px solid #C9CED6; background: #FFFFFF; font-family: inherit; text-align: left; cursor: pointer">
+<span style="font-size: 15px; font-weight: 700; color: #1A1F29">Paper backup</span>
+<span style="font-size: 13px; color: #3D4552">Print your secret key as text and a QR code. Store it somewhere safe, like a locked drawer.</span>
+</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="bp" style="font-size: 14px; font-weight: 600">Backup passphrase</label>
+<div style="display: flex; gap: 8px">
+<input id="bp" type="text" value="river-lantern-copper-ankle-meadow-prism" style="flex-grow: 1; min-width: 0; height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9CED6; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #1A1F29">
+<button type="button" style="height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; color: #1A1F29; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">New words</button>
+</div>
+<div role="meter" aria-label="Passphrase strength" aria-valuenow="4" aria-valuemin="0" aria-valuemax="4" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+<span style="height: 6px; border-radius: 3px; background: #0B7A5F"></span><span style="height: 6px; border-radius: 3px; background: #0B7A5F"></span><span style="height: 6px; border-radius: 3px; background: #0B7A5F"></span><span style="height: 6px; border-radius: 3px; background: #0B7A5F"></span>
+</div>
+<span style="font-size: 13px; color: #0B6650; font-weight: 600">Very strong. Write these 6 words down. They're different from your vault passphrase.</span>
+</div>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #0B7A5F">After saving, check that the backup opens (recommended)</label>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 18px; border-top: 1px solid #E3E6EB">
+<button type="button" style="height: 46px; padding: 0 18px; border-radius: 10px; border: 0; background: transparent; color: #3D4552; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Back</button>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<button type="button" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: #7A4B00; font-family: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer">Remind me later</button>
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border-radius: 10px; background: #0B7A5F; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">Save backup file…</a>
+</div>
+</div>
+</div>
+<p style="margin: 0; max-width: 760px; text-align: center; font-size: 13px; color: #AEB5C1">Your secret key never leaves this computer unless you save a backup. AgeDesk has no servers.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

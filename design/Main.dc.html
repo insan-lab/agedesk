@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgeDesk home</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0B6650}a:hover{color:#08503F}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:#FFFFFF;border:1px solid #E3E6EB;border-radius:12px;font-size:14px}
+.t th,.t td{padding:12px 16px;text-align:left;border-bottom:1px solid #E3E6EB;vertical-align:middle}
+.t thead th{font-size:12px;font-weight:600;color:#5B6472;text-transform:uppercase;letter-spacing:.04em;background:#FAFBFC}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t span{white-space:nowrap}
+.act{text-decoration:none;color:#1A1F29}
+.act:hover{border-color:#0B7A5F !important;color:#1A1F29}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 820px; background: #F6F7F9; font-family: Inter, system-ui, sans-serif; color: #1A1F29">
+<dc-import name="Sidebar" active="home" hint-size="240px,820px"></dc-import>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 44px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">What do you want to do?</h1>
+<p style="margin: 0; font-size: 15px; color: #5B6472">Everything happens on this computer. Nothing is uploaded, ever.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<a class="act" href="Encrypt.dc.html" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<div style="width: 44px; height: 44px; border-radius: 10px; background: #0B7A5F; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 18px; font-weight: 700">Lock a file</span><span style="font-size: 13px; color: #5B6472">Encrypt files, folders or text so only chosen people can open them.</span></div>
+</a>
+<a class="act" href="Decrypt.dc.html" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<div style="width: 44px; height: 44px; border-radius: 10px; background: #1F2A37; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 7.5-2"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 18px; font-weight: 700">Unlock a file</span><span style="font-size: 13px; color: #5B6472">Decrypt a .age file or pasted text with your key or a passphrase.</span></div>
+</a>
+<a class="act" href="Inspect.dc.html" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<div style="width: 44px; height: 44px; border-radius: 10px; background: #EEF0F3; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1F29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-5-5"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 18px; font-weight: 700">Check a file</span><span style="font-size: 13px; color: #5B6472">See how a file is protected without opening it.</span></div>
+</a>
+</div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 14px; height: 96px; border-radius: 14px; border: 2px dashed #C9CED6; background: #FFFFFF; color: #5B6472; font-size: 15px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 15v5h16v-5"></path></svg>
+<span>Drop anything here. <strong style="color: #1A1F29">.age</strong> files get unlocked, everything else gets locked.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">Recent activity</h2>
+<div style="overflow-x: auto">
+<table class="t">
+<thead><tr><th scope="col" style="width: 44%">File</th><th scope="col" style="width: 18%">Action</th><th scope="col" style="width: 20%">Protection</th><th scope="col" style="width: 18%">When</th></tr></thead>
+<tbody>
+<tr><td style="font-weight: 500">Q4-budget.xlsx.age</td><td>Locked</td><td><span style="padding: 2px 8px; border-radius: 999px; background: #E3F3EE; color: #0B6650; font-size: 12px; font-weight: 600">Post-quantum</span></td><td style="color: #5B6472">2 min ago</td></tr>
+<tr><td style="font-weight: 500">contracts.tar.age</td><td>Unlocked</td><td><span style="padding: 2px 8px; border-radius: 999px; background: #E3F3EE; color: #0B6650; font-size: 12px; font-weight: 600">Post-quantum</span></td><td style="color: #5B6472">Today, 11:20</td></tr>
+<tr><td style="font-weight: 500">wifi-passwords.txt.age</td><td>Locked</td><td><span style="padding: 2px 8px; border-radius: 999px; background: #EEF0F3; color: #444C59; font-size: 12px; font-weight: 600">Passphrase</span></td><td style="color: #5B6472">Yesterday</td></tr>
+<tr><td style="font-weight: 500">old-backup.tar.gz.age</td><td>Unlocked</td><td><span style="padding: 2px 8px; border-radius: 999px; background: #FFF6E5; color: #7A4B00; font-size: 12px; font-weight: 600">Classic key</span></td><td style="color: #5B6472">12 Dec</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">Your protection</h2>
+<div style="display: flex; flex-direction: column; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E6EB">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #E3E6EB"><span style="font-size: 14px; color: #5B6472">Your key</span><span style="font-size: 14px; font-weight: 600">Work key · PQ</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #E3E6EB"><span style="font-size: 14px; color: #5B6472">Backup</span><span style="font-size: 14px; font-weight: 600; color: #0B6650">Backed up 12 Dec</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #E3E6EB"><span style="font-size: 14px; color: #5B6472">Team list</span><span style="font-size: 14px; font-weight: 600">IT team · 8 people</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px"><span style="font-size: 14px; color: #5B6472">Old classic key</span><a href="Keys.dc.html" style="font-size: 14px; font-weight: 600">Retire it</a></div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
