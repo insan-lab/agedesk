@@ -278,6 +278,8 @@ Recommendation: cache labels after the first successful wrap (M4), keep "warn, d
 ## OQ-35 SOPS and SSH recipients in the comma-list export (E-16)
 `recipients.CommaList` omits `ssh-*` keys because their encoding contains spaces. Whether SOPS 3.13 accepts SSH
 recipients in `--age` / `.sops.yaml` is **UNVERIFIED**. Recommendation: verify in the M2 interop tests; if supported, export them in `.sops.yaml` form instead.
+**Result (M3-A, D-041): supported.** sops 3.13.3 accepts `ssh-ed25519`/`ssh-rsa` in `--age` comma lists and `.sops.yaml`,
+mixed with PQ keys; `CommaList` now includes them (`test/interop/sops_test.go`).
 
 ## OQ-36 [SEC] Vault `.bak` purge semantics (D-031)
 The `.bak` is replaced by the current vault after key deletion, passphrase change and history clearing, which means

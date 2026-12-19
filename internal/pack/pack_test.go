@@ -488,3 +488,37 @@ func TestNamesAndDetect(t *testing.T) {
 		t.Fatal("Detect")
 	}
 }
+
+func TestExtractPrivate(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Unix modes only")
+	}
+	data := buildTar(t, []tarEntry{
+		{tar.Header{Name: "d/", Typeflag: tar.TypeDir, Mode: 0o755}, ""},
+		{tar.Header{Name: "d/f.txt", Typeflag: tar.TypeReg, Mode: 0o644}, "f"},
+		{tar.Header{Name: "d/x.sh", Typeflag: tar.TypeReg, Mode: 0o755}, "x"},
+		{tar.Header{Name: "e/g.txt", Typeflag: tar.TypeReg, Mode: 0o664}, "g"},
+	})
+	for _, private := range []bool{true, false} {
+		dest := t.TempDir()
+		rep, err := ExtractTar(context.Background(), bytes.NewReader(data), dest, "out", ExtractOptions{Private: private})
+		if err != nil {
+			t.Fatal(err)
+		}
+		mask := fs.FileMode(0o077)
+		filepath.WalkDir(rep.Dir, func(p string, d fs.DirEntry, err error) error {
+			fi, _ := os.Stat(p)
+			open := fi.Mode().Perm()&mask != 0
+			if private && open {
+				t.Errorf("private: %s has mode %v", p, fi.Mode())
+			}
+			if !private && !open {
+				t.Errorf("shared: %s has mode %v", p, fi.Mode())
+			}
+			return nil
+		})
+		if fi, _ := os.Stat(filepath.Join(rep.Dir, "d/x.sh")); fi.Mode().Perm()&0o100 == 0 {
+			t.Errorf("exec bit lost: %v", fi.Mode())
+		}
+	}
+}

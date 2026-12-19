@@ -54,6 +54,7 @@ const (
 	KindNotFound                       // input missing
 	KindTooLarge                       // input over an in-memory limit
 	KindNotSeekable                    // armored file opened for random access
+	KindUnsupportedVersion             // age-encryption.org/vN with N != 1 (OQ-43)
 )
 
 var kindNames = map[Kind]string{
@@ -89,6 +90,7 @@ var kindNames = map[Kind]string{
 	KindNotFound:           "not-found",
 	KindTooLarge:           "too-large",
 	KindNotSeekable:        "not-seekable",
+	KindUnsupportedVersion: "unsupported-version",
 }
 
 func (k Kind) String() string {
@@ -118,7 +120,16 @@ func Classify(err error) Kind { return Describe(err).Kind }
 var (
 	reWorkFactor   = regexp.MustCompile(`scrypt work factor too large: (\d+)`)
 	rePluginPrefix = regexp.MustCompile(`(?:^|: )([A-Za-z0-9+\-._]+) plugin: `)
+	// reOtherVersion matches age's quoted intro line when it names a format
+	// version other than v1, e.g. `unexpected intro: "age-encryption.org/v2\n"`
+	// (OQ-43: a file made by a newer age, not a random file).
+	reOtherVersion = regexp.MustCompile(`intro: "age-encryption\.org/v([0-9]+)`)
 )
+
+func isOtherVersion(msg string) bool {
+	m := reOtherVersion.FindStringSubmatch(msg)
+	return m != nil && m[1] != "1"
+}
 
 // Describe classifies err and extracts details. Error strings were verified
 // against filippo.io/age v1.4.0 (see errors_test.go).
@@ -199,6 +210,8 @@ func Describe(err error) Info {
 		}
 	case strings.Contains(msg, "header exceeds 2 MiB"), strings.Contains(msg, "header contains more than"):
 		info.Kind = KindHeaderTooLarge
+	case isOtherVersion(msg):
+		info.Kind = KindUnsupportedVersion
 	case strings.Contains(msg, "unexpected intro"), strings.Contains(msg, "file is empty"),
 		strings.Contains(msg, "unexpected EOF reading intro"), errors.Is(err, ErrNotAgeFile):
 		info.Kind = KindNotAgeFile

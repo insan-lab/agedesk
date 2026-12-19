@@ -170,13 +170,13 @@ func sanitizeComment(s string) string {
 }
 
 // CommaList renders recipients as a comma-separated list, the form SOPS
-// accepts (--age, SOPS_AGE_RECIPIENTS) (E-16). SSH keys are excluded since
-// their encoding contains spaces.
+// accepts (--age, SOPS_AGE_RECIPIENTS) (E-16). SSH keys are included in their
+// canonical "type base64" form (no comment): sops 3.13.3 accepts them there
+// and in .sops.yaml, verified in M3 (OQ-35). Passphrases are dropped.
 func CommaList(rs []*Recipient) string {
 	var parts []string
 	for _, r := range Dedupe(rs) {
-		switch r.Kind {
-		case KindPassphrase, KindSSHEd25519, KindSSHRSA:
+		if r.Kind == KindPassphrase {
 			continue
 		}
 		parts = append(parts, r.Text)

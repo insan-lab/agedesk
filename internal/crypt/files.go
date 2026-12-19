@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -44,7 +45,8 @@ type DecryptFileOptions struct {
 	DecryptOptions
 	// Overwrite replaces an existing output (still via temp file + rename).
 	Overwrite bool
-	// Private writes the plaintext with owner-only permissions.
+	// Private writes the plaintext with owner-only permissions. The GUI
+	// default is DefaultPrivateOutput (D-039).
 	Private bool
 }
 
@@ -304,3 +306,10 @@ func (p *progressWriter) finish() {
 		p.fn(p.n, p.total)
 	}
 }
+
+// DefaultPrivateOutput is the default for DecryptFileOptions.Private (and
+// pack.ExtractOptions.Private) in the GUI (D-039): decrypted output is
+// owner-only (0600) on Linux/macOS; on Windows it keeps the folder's
+// inherited ACL so sharing in Documents still works. An Advanced setting
+// changes it.
+const DefaultPrivateOutput = runtime.GOOS != "windows"

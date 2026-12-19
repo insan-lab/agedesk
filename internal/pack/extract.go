@@ -36,6 +36,10 @@ type ExtractOptions struct {
 	MaxTotalSize int64
 	// Progress reports extracted bytes (total -1 if unknown).
 	Progress ProgressFunc
+	// Private makes extracted files and folders owner-only (files 0600/0700,
+	// folders 0700) on Unix, like crypt.DecryptFileOptions.Private (D-039).
+	// On Windows the extracted tree inherits the destination's ACL either way.
+	Private bool
 }
 
 func (o *ExtractOptions) limits() (int, int64) {
@@ -159,6 +163,7 @@ type extractor struct {
 	entries  int
 	prog     *progress
 	modTimes map[string]time.Time
+	private  bool
 }
 
 func newExtractor(ctx context.Context, destDir, name string, opts ExtractOptions, total int64) (*extractor, error) {
@@ -189,6 +194,7 @@ func newExtractor(ctx context.Context, destDir, name string, opts ExtractOptions
 		maxN: n, maxSize: s,
 		prog:     &progress{fn: opts.Progress, total: total},
 		modTimes: map[string]time.Time{},
+		private:  opts.Private,
 	}, nil
 }
 
@@ -209,8 +215,16 @@ func (e *extractor) count() error {
 	return e.ctx.Err()
 }
 
+// dirPerm is the mode for extracted folders.
+func (e *extractor) dirPerm() fs.FileMode {
+	if e.private {
+		return 0o700
+	}
+	return 0o755
+}
+
 func (e *extractor) mkdir(name string, mt time.Time) error {
-	if err := e.root.MkdirAll(filepath.FromSlash(name), 0o755); err != nil {
+	if err := e.root.MkdirAll(filepath.FromSlash(name), e.dirPerm()); err != nil {
 		e.skip(name, "can't create folder: "+err.Error())
 		return nil
 	}
@@ -227,12 +241,15 @@ func (e *extractor) file(name string, mode fs.FileMode, mt time.Time, size int64
 		return fmt.Errorf("%w (limit %d bytes)", ErrTooLarge, e.maxSize)
 	}
 	if dir := path.Dir(name); dir != "." {
-		if err := e.root.MkdirAll(filepath.FromSlash(dir), 0o755); err != nil {
+		if err := e.root.MkdirAll(filepath.FromSlash(dir), e.dirPerm()); err != nil {
 			e.skip(name, "can't create parent folder: "+err.Error())
 			return nil
 		}
 	}
 	perm := (mode.Perm() & 0o755) | 0o600
+	if e.private {
+		perm &= 0o700
+	}
 	f, err := e.root.OpenFile(filepath.FromSlash(name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, perm)
 	if err != nil {
 		if errors.Is(err, fs.ErrExist) {
@@ -274,7 +291,7 @@ func (e *extractor) commit() error {
 		e.root.Chtimes(filepath.FromSlash(name), mt, mt)
 	}
 	e.root.Close()
-	os.Chmod(e.staging, 0o755)
+	os.Chmod(e.staging, e.dirPerm())
 	if err := renameDirNoClobber(e.staging, e.rep.Dir); err != nil {
 		os.RemoveAll(e.staging)
 		if errors.Is(err, fs.ErrExist) || errors.Is(err, secure.ErrExists) {

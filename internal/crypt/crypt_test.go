@@ -330,6 +330,9 @@ func TestClassifyRealErrors(t *testing.T) {
 		{"armor corrupt", actCorrupt, ids, KindInvalidArmor},
 		{"no identities", ct, nil, KindNoIdentities},
 		{"malformed header", []byte("age-encryption.org/v1\n-> \n--- x\n"), ids, KindMalformedHeader},
+		{"newer version", []byte("age-encryption.org/v2\n-> X25519 abc\n--- x\n"), ids, KindUnsupportedVersion},
+		{"newer version, intro only", []byte("age-encryption.org/v10"), ids, KindUnsupportedVersion},
+		{"v1 prefix junk", []byte("age-encryption.org/v1x\n"), ids, KindNotAgeFile},
 	}
 	for _, c := range cases {
 		_, err := Decrypt(context.Background(), io.Discard, bytes.NewReader(c.in), c.ids, DecryptOptions{})
@@ -374,7 +377,7 @@ func TestClassifyMisc(t *testing.T) {
 	if Describe(errors.New("yubikey plugin: x")).Plugin != "yubikey" {
 		t.Fatal("plugin name")
 	}
-	for k := KindNone; k <= KindNotSeekable; k++ {
+	for k := KindNone; k <= KindUnsupportedVersion; k++ {
 		if k.String() == "unknown" && k != KindUnknown {
 			t.Errorf("kind %d has no name", k)
 		}

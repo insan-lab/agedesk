@@ -308,3 +308,16 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
 - Wails v2 CLI via `go install github.com/wailsapp/wails/v2/cmd/wails@latest`; Linux builds
   use `-tags webkit2_41` (system has webkit2gtk-4.1, not 4.0).
 - Svelte + TypeScript + Vite. Visual checks: Vite dev server + `firefox --headless --screenshot`.
+
+## D-041 (M3-A) Backend follow-ups from the M2 review
+- OQ-43: `crypt.KindUnsupportedVersion` (`"unsupported-version"`). `Describe` recognises age's quoted intro
+  `"age-encryption.org/vN"` with N ≠ 1 (also when the file ends after the intro line); anything else that
+  isn't an age intro stays `not-age-file`. CCTV `version_unsupported` is now an alias for this kind.
+- D-039 perms: `crypt.DefaultPrivateOutput` (= `GOOS != "windows"`) is the GUI default for
+  `DecryptFileOptions.Private`; new `pack.ExtractOptions.Private` makes extracted folders 0700 and files
+  `mode & 0700 | 0600` (exec bit kept). The app setting `privateOutput` (Advanced) changes it.
+- OQ-35 verified with sops 3.13.3: `ssh-ed25519` and `ssh-rsa` recipients work in `--age` comma lists and in
+  `.sops.yaml` `creation_rules[].age` lists, mixed freely with `age1pq1…` (sops wraps the data key once per
+  recipient, so age's mixing rule doesn't apply across them). Decryption uses `SOPS_AGE_KEY_FILE` for age keys and
+  `SOPS_AGE_SSH_PRIVATE_KEY_FILE` (or `~/.ssh/id_ed25519` / `id_rsa`, per sops docs, not tested) for SSH keys.
+  `recipients.CommaList` now includes SSH keys (canonical `type base64`, no comment). Test: `test/interop/sops_test.go`.

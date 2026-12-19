@@ -121,6 +121,8 @@ var aliases = map[string]crypt.Kind{
 	"stream_short_nonce": crypt.KindTruncated,
 	// logN 23 > 22: dedicated message with the work factor (D-011).
 	"scrypt_work_factor_23": crypt.KindWorkFactorTooHigh,
+	// age-encryption.org/v2: "made by a newer version, update AgeDesk" (OQ-43).
+	"version_unsupported": crypt.KindUnsupportedVersion,
 	// The stanza type is "Scrypt" (not "scrypt"), so the file is not a
 	// passphrase file and a passphrase was all we had.
 	"scrypt_uppercase": crypt.KindNotPassphraseFile,

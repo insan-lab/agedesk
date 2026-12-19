@@ -397,8 +397,11 @@ func TestCommaList(t *testing.T) {
 	ra, _ := Parse(a)
 	rb, _ := Parse(b)
 	rs, _ := Parse(sshEd(t, ""))
-	if got := CommaList([]*Recipient{ra, rb, ra, rs, Passphrase()}); got != a+","+b {
+	if got := CommaList([]*Recipient{ra, rb, ra, rs, Passphrase()}); got != a+","+b+","+rs.Text {
 		t.Errorf("comma list: %q", got)
+	}
+	if strings.Contains(rs.Text, ",") || strings.Count(rs.Text, " ") != 1 {
+		t.Errorf("SSH key text must be 'type base64' without comment: %q", rs.Text)
 	}
 }
 

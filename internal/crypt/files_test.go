@@ -241,3 +241,9 @@ func TestCLIInterop(t *testing.T) {
 		}
 	}
 }
+
+func TestDefaultPrivateOutput(t *testing.T) {
+	if DefaultPrivateOutput != (runtime.GOOS != "windows") {
+		t.Fatal("D-039: decrypted output must default to owner-only except on Windows")
+	}
+}
