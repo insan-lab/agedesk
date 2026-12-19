@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("-----BEGIN AGE ENCRYPTED FILE-----\x0aYWdlLWVuY3J5cHRpb24ub3JnL3YxCg==\x0a")

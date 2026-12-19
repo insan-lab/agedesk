@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("-----BEGIN OPENSSH PRIVATE KEY-----\x0ab3BlbnNzaC1rZXktdjE=\x0a-----END OPENSSH PRIVATE KEY-----\x0a")

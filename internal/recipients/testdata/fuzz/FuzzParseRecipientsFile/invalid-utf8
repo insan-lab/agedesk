@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("age1\xff\xfe\x0a")

@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("age-encryption.org/v1\x0a-> scrypt AAAAAAAAAAAAAAAAAAAAAA 18\x0aAAAA\x0a--- AAAA\x0a")

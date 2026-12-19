@@ -1,6 +1,6 @@
 # AgeDesk — Project Status
 
-_Last updated: end of M5-B (Windows installer, CI + release workflows, reproducible builds, signing + manual-test docs). M6 (security review) is next._
+_Last updated: end of M5-B (Windows installer, CI + release workflows, reproducible builds, signing + manual-test docs). M6-A security audit done (report in `docs/SECURITY-REVIEW.md`; nothing fixed yet); M6-B is next._
 
 ## Milestones
 
@@ -11,7 +11,7 @@ _Last updated: end of M5-B (Windows installer, CI + release workflows, reproduci
 | M3 | Keys + Recipients UI (app shell, wizard, My keys, Contacts, Settings) | ✅ Done, **awaiting review** | `965848f` … `cbd8e8c` |
 | M4 | Encrypt / Decrypt / Inspect UI | ✅ Done, **awaiting review** (M4-A: crypto jobs + Encrypt; M4-B: Decrypt, Inspect, plugin dialogs, tools) | `e8a0966` … see `git log` |
 | M5 | OS integration + installers + CI | 🔶 M5-A done (CLI mode, open-with, Linux integration, .deb); M5-B pending | see `git log` |
-| M6 | Security review + docs | ⏳ Pending | — |
+| M6 | Security review + docs | 🔶 M6-A (review-only audit) done: `docs/SECURITY-REVIEW.md`, 0 High, 8 Medium, 5 Low, 2 Info; M6-B (fixes + docs) pending | see `git log` |
 
 ## What exists today
 

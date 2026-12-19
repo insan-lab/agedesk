@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("AGE-SECRET-KEY-PQ-1QQQQQQQQQQQQQQQQQQQQ")
