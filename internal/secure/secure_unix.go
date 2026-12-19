@@ -5,6 +5,7 @@ package secure
 import (
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"syscall"
@@ -59,10 +60,39 @@ func renameNoClobber(tmp, path string) error {
 	if errors.Is(err, fs.ErrExist) {
 		return &fs.PathError{Op: "rename", Path: path, Err: ErrExists}
 	}
-	if _, serr := os.Lstat(path); serr == nil {
+	// No hard links (FAT/exFAT): copy into an O_EXCL file. Not atomic, but it
+	// can never replace a file that appeared meanwhile.
+	return copyExclusive(tmp, path)
+}
+
+func copyExclusive(tmp, path string) error {
+	in, err := os.Open(tmp)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	fi, err := in.Stat()
+	if err != nil {
+		return err
+	}
+	out, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, fi.Mode().Perm())
+	if errors.Is(err, fs.ErrExist) {
 		return &fs.PathError{Op: "rename", Path: path, Err: ErrExists}
 	}
-	return os.Rename(tmp, path)
+	if err != nil {
+		return err
+	}
+	if _, err = io.Copy(out, in); err == nil {
+		err = out.Sync()
+	}
+	if cerr := out.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		os.Remove(path)
+		return err
+	}
+	return os.Remove(tmp)
 }
 
 func renameReplace(tmp, path string) error {

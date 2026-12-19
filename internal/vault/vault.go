@@ -505,24 +505,24 @@ func (v *Vault) saveLocked(purge bool) error {
 	if err != nil {
 		return err
 	}
-	if !purge {
-		if old, err := os.ReadFile(v.path(FileName)); err == nil {
-			if err := secure.WriteFileAtomic(v.path(BackupName), old, true, true); err != nil {
-				return err
-			}
+	if purge {
+		// Write the .bak first: vault.age is the commit point, so a failure
+		// before it leaves the old vault valid and the caller's rollback true.
+		if err := secure.WriteFileAtomic(v.path(BackupName), ct, true, true); err != nil {
+			return err
+		}
+	} else if old, err := os.ReadFile(v.path(FileName)); err == nil {
+		if err := secure.WriteFileAtomic(v.path(BackupName), old, true, true); err != nil {
+			return err
 		}
 	}
 	if err := secure.WriteFileAtomic(v.path(FileName), ct, true, true); err != nil {
 		return err
 	}
-	if purge {
-		if err := secure.WriteFileAtomic(v.path(BackupName), ct, true, true); err != nil {
-			return err
-		}
-	}
-	if err := v.writeIndexLocked(); err != nil {
-		return err
-	}
+	// Best effort: after the commit point an error here must not make the
+	// caller roll back (disk would then need the new passphrase). The index is
+	// rewritten on the next save.
+	_ = v.writeIndexLocked()
 	// Keep SSH files referenced by the new vault and (unless purging) by the
 	// previous one, which is now the .bak.
 	keep := map[string]bool{}
@@ -746,6 +746,41 @@ func (v *Vault) RecordBackup(id, kind string, tested bool) error {
 		}
 		e.backup = b
 	})
+}
+
+// RecordBackups is RecordBackup for several keys with a single save (each
+// save costs an scrypt run). All keys are updated or none.
+func (v *Vault) RecordBackups(ids []string, kind string) error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if !v.unlocked {
+		return ErrLocked
+	}
+	now := v.now().UTC().Truncate(time.Second)
+	var es []*entry
+	for _, id := range ids {
+		i, err := v.findLocked(id)
+		if err != nil {
+			return err
+		}
+		es = append(es, v.entries[i])
+	}
+	type old struct {
+		backed bool
+		backup *BackupInfo
+	}
+	prev := make([]old, len(es))
+	for i, e := range es {
+		prev[i] = old{e.backedUp, e.backup}
+		e.backedUp, e.backup = true, &BackupInfo{Time: now, Kind: kind}
+	}
+	if err := v.saveLocked(false); err != nil {
+		for i, e := range es {
+			e.backedUp, e.backup = prev[i].backed, prev[i].backup
+		}
+		return err
+	}
+	return nil
 }
 
 // RecordBackupTest records a successful "Test a backup" for the key (and

@@ -156,3 +156,28 @@ func TestMoveAside(t *testing.T) {
 		t.Fatalf("no vault: %v", err)
 	}
 }
+
+func TestRecordBackupsAllOrNone(t *testing.T) {
+	v, _ := newVault(t)
+	var ids []string
+	for _, l := range []string{"a", "b"} {
+		k, _ := keys.GeneratePQ(l)
+		info, err := v.AddKey(k)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, info.ID)
+	}
+	if err := v.RecordBackups([]string{ids[0], "NOPE"}, BackupFile); !errors.Is(err, ErrKeyNotFound) {
+		t.Fatalf("err = %v", err)
+	}
+	if ks, _ := v.Keys(); ks[0].BackedUp {
+		t.Fatal("partial update")
+	}
+	if err := v.RecordBackups(ids, BackupFile); err != nil {
+		t.Fatal(err)
+	}
+	if ks, _ := v.Keys(); !ks[0].BackedUp || !ks[1].BackedUp {
+		t.Fatalf("not recorded: %+v", ks)
+	}
+}

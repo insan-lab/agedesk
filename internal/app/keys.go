@@ -276,10 +276,7 @@ func (s *KeysService) ExportBackup(ids []string, passphrase, confirm, path strin
 	if err != nil {
 		return wrap(err)
 	}
-	for _, id := range ids {
-		s.a.vault.RecordBackup(id, vault.BackupFile, false)
-	}
-	return nil
+	return wrap(s.a.vault.RecordBackups(ids, vault.BackupFile))
 }
 
 // CheckBackup tests that the backup at path opens with passphrase and
