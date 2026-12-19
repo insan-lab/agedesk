@@ -14,4 +14,6 @@ export function OpenFilesDialog(arg1:app.FileDialog):Promise<Array<string>>;
 
 export function SaveFileDialog(arg1:app.FileDialog):Promise<string>;
 
+export function TakeOpenMode():Promise<string>;
+
 export function TakeOpenPaths():Promise<Array<string>>;

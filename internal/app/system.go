@@ -58,6 +58,16 @@ func (s *SystemService) TakeOpenPaths() []string {
 	return p
 }
 
+// TakeOpenMode returns and forgets the page the launch asked for with
+// --encrypt / --decrypt: "encrypt", "decrypt" or "" (route by content).
+func (s *SystemService) TakeOpenMode() string {
+	s.a.mu.Lock()
+	defer s.a.mu.Unlock()
+	m := s.a.pendingMode
+	s.a.pendingMode = ""
+	return m
+}
+
 // PathInfo classifies a path for the Home drop zone (D-012: by content).
 type PathInfo struct {
 	Path  string `json:"path"`

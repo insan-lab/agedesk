@@ -26,6 +26,10 @@ export function SaveFileDialog(arg1) {
   return window['go']['app']['SystemService']['SaveFileDialog'](arg1);
 }
 
+export function TakeOpenMode() {
+  return window['go']['app']['SystemService']['TakeOpenMode']();
+}
+
 export function TakeOpenPaths() {
   return window['go']['app']['SystemService']['TakeOpenPaths']();
 }

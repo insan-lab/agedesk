@@ -51,6 +51,9 @@ type App struct {
 	cancel  context.CancelFunc
 	bridge  *plugins.Bridge
 	pending []string
+	// pendingMode is "encrypt", "decrypt" or "" (D-058): set by the
+	// --encrypt / --decrypt launch flags, taken by the UI with the paths.
+	pendingMode string
 
 	vault    *vault.Vault
 	contacts *recipients.Store
@@ -112,6 +115,7 @@ func New(cfg Config) (*App, error) {
 	a.vault.OnLock(a.onLock)
 	a.applyAutoLock()
 	a.pending = pathArgs(cfg.Args)
+	a.pendingMode = LaunchMode(cfg.Args)
 
 	a.System = &SystemService{a}
 	a.Vault = &VaultService{a}
@@ -215,6 +219,21 @@ func pathArgs(args []string) []string {
 	return out
 }
 
+// LaunchMode returns "encrypt" or "decrypt" if the (last) of --encrypt /
+// --decrypt appears in args (the open-with flags, D-058), else "".
+func LaunchMode(args []string) string {
+	mode := ""
+	for _, s := range args {
+		switch s {
+		case "--encrypt":
+			mode = "encrypt"
+		case "--decrypt":
+			mode = "decrypt"
+		}
+	}
+	return mode
+}
+
 // OpenPaths queues paths from a second instance launch or a file drop and
 // tells the UI (M4/M5 route them to Encrypt/Decrypt).
 func (a *App) OpenPaths(paths []string, workDir string) {
@@ -241,5 +260,10 @@ func (a *App) OpenPaths(paths []string, workDir string) {
 // (Wails SingleInstanceLock): show the window and pass on file paths.
 func (a *App) SecondInstance(args []string, workDir string) {
 	a.runtime().ShowWindow()
+	if m := LaunchMode(args); m != "" {
+		a.mu.Lock()
+		a.pendingMode = m
+		a.mu.Unlock()
+	}
 	a.OpenPaths(args, workDir)
 }

@@ -43,7 +43,14 @@
     const route = async () => {
       try {
         const paths = await call(api.System.TakeOpenPaths());
+        const mode = await call(api.System.TakeOpenMode());
         if (!paths?.length) return;
+        if (mode === 'encrypt' || mode === 'decrypt') {
+          // Explorer / file-manager "Encrypt with AgeDesk" asked for this page (D-058).
+          incoming.paths = paths;
+          navigate(mode);
+          return;
+        }
         const target = dropTarget(await call(api.System.ClassifyPaths(paths)));
         if (!target) return;
         if (target.ignored) toast('info', 'home.dropIgnored', { count: target.ignored });

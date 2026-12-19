@@ -128,14 +128,14 @@ func kindOf(err error) string {
 
 func TestErrors(t *testing.T) {
 	cases := map[error]string{
-		vault.ErrWrongPassphrase:                          KindWrongVaultPass,
-		fmt.Errorf("x: %w", vault.ErrLocked):              KindVaultLocked,
-		keys.ErrWrongPassphrase:                           "wrong-passphrase",
-		recipients.ErrMixedPQClassic:                      "mixed-pq-classic",
-		&crypt.ExistsError{Path: "/a", Suggestion: "/b"}:  "exists",
+		vault.ErrWrongPassphrase:                           KindWrongVaultPass,
+		fmt.Errorf("x: %w", vault.ErrLocked):               KindVaultLocked,
+		keys.ErrWrongPassphrase:                            "wrong-passphrase",
+		recipients.ErrMixedPQClassic:                       "mixed-pq-classic",
+		&crypt.ExistsError{Path: "/a", Suggestion: "/b"}:   "exists",
 		errors.New("parsing age header: unexpected intro"): "not-age-file",
-		errors.New("something odd"):                       "unknown",
-		errWeakPassphrase:                                 KindWeakPassphrase,
+		errors.New("something odd"):                        "unknown",
+		errWeakPassphrase:                                  KindWeakPassphrase,
 	}
 	for err, want := range cases {
 		e := ToError(err)
@@ -427,6 +427,14 @@ func TestSystem(t *testing.T) {
 	b, _ := New(Config{DataDir: t.TempDir(), Args: []string{"-v", "", "file.age"}})
 	if p := b.System.TakeOpenPaths(); len(p) != 1 || !filepath.IsAbs(p[0]) {
 		t.Fatalf("args %v", p)
+	}
+	c, _ := New(Config{DataDir: t.TempDir(), Args: []string{"--decrypt", "a.txt"}})
+	if m := c.System.TakeOpenMode(); m != "decrypt" || c.System.TakeOpenMode() != "" {
+		t.Fatalf("mode %q", m)
+	}
+	a.SecondInstance([]string{"--encrypt", plain}, "")
+	if a.System.TakeOpenMode() != "encrypt" {
+		t.Fatal("second instance mode")
 	}
 	rt.saveTo = "/chosen"
 	if p, err := a.System.SaveFileDialog(FileDialog{Title: "t"}); p != "/chosen" || err != nil {

@@ -362,6 +362,7 @@ export function installMock(params: URLSearchParams) {
     CryptoService: crypto,
     SystemService: {
       Info: () => ({ version: '0.1.0-dev', ageVersion: 'v1.4.0', os: 'linux', dataDir: '/home/you/.config/AgeDesk', network: 'none' }),
+      TakeOpenMode: () => '',
       TakeOpenPaths: () => {
         const d = (params.get('drop') ?? '').split(',').filter(Boolean);
         params.delete('drop');
