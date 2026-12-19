@@ -1,6 +1,6 @@
 # AgeDesk — Project Status
 
-_Last updated: end of M5-A (CLI mode, open-with, Linux integration and packaging). M5-B (Windows, CI, reproducible builds) is next._
+_Last updated: end of M5-B (Windows installer, CI + release workflows, reproducible builds, signing + manual-test docs). M6 (security review) is next._
 
 ## Milestones
 
@@ -54,6 +54,12 @@ cancel), no partial output left behind, preview limits (1 MiB / 10 MiB, type sni
 service, StripRoot, the fake plugin PIN / confirm / message prompt round trip (respond, cancel, cancel-the-job), and files made by the official `age` CLI
 (`-r`, `-a`, `-p`, `tar | age`) decrypting through the services (`TestCLIToAppServices`). vitest: 79 passed. Against `wails dev` (real Go backend, driven through
 the browser URL) the new bindings returned the expected shapes and events; decrypt + extract produced 0600/0700 outputs.
+
+**M5-B done** (D-062 … D-064, OQ-82 … OQ-86; `docs/WINDOWS.md`, `REPRODUCIBLE.md`, `SIGNING.md`, `MANUAL-TESTS.md`): per-user NSIS installer (`build/windows/installer/project.nsi`: no admin,
+HKCU `.age` association, Explorer Encrypt/Decrypt entries, Start menu, uninstaller that keeps `%AppData%\AgeDesk`); `make package-windows` cross-builds `agedesk.exe` + `agedesk-cli.exe`
+from Linux (no mingw) into a portable zip (+ installer when `makensis` exists); `.github/workflows/ci.yml` (ubuntu + windows) and `release.yml` (tag `v*`, `SHA256SUMS`, draft release,
+optional signing); actions pinned by SHA. **Verified here:** the Windows exe/zip and the Linux binary rebuild byte-identically (`make repro-check`, different directory), `make vet` (incl. GOOS=windows/darwin),
+workflow YAML parses. **Not verified:** the `.nsi` was never compiled (no `makensis`), nothing ran on Windows, CI/release never ran (no remote), `actionlint` not available, AppImage not built locally (OQ-82, OQ-83).
 
 **M5-A done** (D-058 … D-061, OQ-77 … OQ-81, `docs/CLI.md`): `agedesk encrypt|decrypt|inspect|keygen` in the same binary (and `cmd/agedesk-cli` for Windows), exit codes
 0-6/130, `--vault` asks the vault passphrase on the TTY only; interop with age v1.4.0 for PQ, X25519, SSH ed25519/RSA, passphrase (pseudo-terminal) and armor, both directions

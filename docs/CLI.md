@@ -1,6 +1,7 @@
 # AgeDesk command-line mode
 
 The same program, no window: `agedesk <command>` (Linux, macOS-style builds) or `agedesk-cli.exe <command>` (Windows, D-059).
+On Windows the installer puts `agedesk-cli.exe` next to `agedesk.exe` but does not change PATH; see `docs/WINDOWS.md` for the one-line command (D-062).
 Files are compatible with the official `age` v1.4.0 in both directions (tested for post-quantum, X25519, SSH, passphrase and armor).
 
 ```

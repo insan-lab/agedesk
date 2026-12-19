@@ -515,3 +515,20 @@ filtered by extension. Recommendation: keep.
 
 ## OQ-81 "Open folder" / "Show in folder" (OQ-64, OQ-74) not done in M5-A
 Left for M5-B with the Windows `explorer /select` call so both OSes land together (Linux: `xdg-open` on the folder; the FileManager1 DBus call to select a file isn't universal).
+
+## OQ-82 Nothing in M5-B has run on Windows or on GitHub
+The installer (`makensis` not installed here: the .nsi has **never been compiled** locally; CI's "Windows cross-build" step is its first compile), the registry entries, the
+`windows-2022` CI job, `release.yml` and `actionlint` (not installed; `go run` of it from the network was refused by the sandbox) are unverified. YAML parses; shell scripts pass `sh -n`.
+Owner: push to a GitHub remote and fix whatever the first CI run reports; then `docs/MANUAL-TESTS.md`. Recommendation: do that before M6.
+
+## OQ-83 AppImage built only in CI
+`release.yml` downloads `appimagetool` 1.9.1 (sha256 pinned, verified against the GitHub asset digest by downloading it here; I did not run it locally). OQ-78 stays open for local builds.
+
+## OQ-84 Windows 11 compact context menu and PATH checkbox
+Entries are under "Show more options" on Windows 11 (a modern menu needs a packaged COM `IExplorerCommand`); the PATH checkbox from D-059 is not done (D-062). Recommendation: accept both for v0.1.
+
+## OQ-85 "Show in folder" (OQ-81) still not done
+Left out of M5-B to keep scope to the roadmap steps 1-7. Recommendation: do it in M6-B with the UI fixes (`explorer /select,<path>` on Windows, `xdg-open <dir>` on Linux).
+
+## OQ-86 CI actions and `age` checksum trust
+Actions pinned by SHA from upstream tags (D-064); age v1.4.0's sha256 is trust-on-first-use because upstream publishes no checksums. Recommendation: accept; add Dependabot for actions after the repo exists.

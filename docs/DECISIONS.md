@@ -607,3 +607,27 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
 - `DoneStep` shows one info line under the checklist, chosen by `System.Info().os`: Windows → "right-click in File Explorer: Encrypt with AgeDesk / Decrypt with AgeDesk"
   (the entries M5-B's installer registers), Linux → the same for "your file manager" (Files: Scripts). Other OSes show nothing. Keys `wizard.done.tipExplorer` and
   `wizard.done.tipFiles` exist in `en.json`; `bn.json` has them empty like every other key until the Bengali pass.
+
+## D-062 (M5-B) Windows installer: standalone per-user NSIS script, WebView2 not bundled
+- `build/windows/installer/project.nsi` is written from scratch (Wails' generated `wails_tools.nsh` defaults to admin/HKLM and was deleted); it is built with plain
+  `makensis -D…` from `build/windows/package-windows.sh`, not `wails build --nsis`. Behaviour: `docs/WINDOWS.md` (no admin, HKCU only, `.age` through `OpenWithProgids`,
+  Encrypt on `*` + `Directory`, Decrypt on `.age`, Start menu shortcut only, uninstaller keeps `%AppData%\AgeDesk` and offers to open it).
+- WebView2: **not bundled**. The evergreen bootstrapper has no stable hash to pin and downloading it at install time would add an online step; the installer detects the
+  runtime (HKLM/HKCU `EdgeUpdate\Clients`) and shows the offline-install note if it is missing.
+- **Deviation from D-059:** `agedesk-cli.exe` is installed next to `agedesk.exe` but the "add to PATH" checkbox is not implemented (PATH editing in NSIS without plugins is
+  fragile and I could not run `makensis` end to end here); `docs/WINDOWS.md` has a one-line PowerShell command. Revisit after the first Windows test.
+- Windows artefacts are cross-built on Linux (`wails build -platform windows/amd64`, no CGO, no mingw): `make package-windows` → portable zip + installer in `dist/`.
+
+## D-063 (M5-B) Plugin console windows on Windows (OQ-13): accept and document
+Option A of OQ-13. `filippo.io/age/plugin` offers no `SysProcAttr` hook; the possible console flash is documented in `docs/WINDOWS.md` with upstream issue text for the owner,
+plus an untested fallback (hidden console). To be checked on Windows (`docs/MANUAL-TESTS.md` §A).
+
+## D-064 (M5-B) CI, release, reproducibility, signing
+- `ci.yml`: ubuntu-24.04 (frontend-check, `make vet` for 3 OSes, `make test`, `make test-interop` incl. CCTV with age v1.4.0 from the official release checked against a
+  pinned sha256, Windows cross-build + `makensis` compile of the installer, reproducibility double-builds for Windows and Linux) and windows-2022 (`go vet`, `go test`, CLI smoke).
+- `release.yml` (tag `v*`): linux job (.deb + AppImage with `appimagetool` 1.9.1 pinned by sha256), windows job (cross-built zip + installer, optional signing), publish job
+  (`SHA256SUMS`, `gh release create --draft`; only this job has `contents: write`). No third-party actions; no telemetry; draft so the owner publishes.
+- **Actions are pinned by full commit SHA**, each read from the action repository's own tag with `git ls-remote` on 2026-12-19 (checkout v7.0.1, setup-go v7.1.0,
+  setup-node v7.2.0, upload-artifact v7.0.2, download-artifact v8.0.2). Tags can in principle be re-pointed: this is as trustworthy as the GitHub source itself; Dependabot or manual bumps follow.
+- Reproducible flags (`-trimpath`, `-buildvcs=false`, `-buildid=`, `-s -w`, `SOURCE_DATE_EPOCH`, fixed zip order/mtime) → `docs/REPRODUCIBLE.md`. Signing → `docs/SIGNING.md`:
+  a step that runs only when `WIN_SIGN_PFX_B64` and `WIN_SIGN_PASSWORD` exist.
