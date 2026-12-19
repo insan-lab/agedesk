@@ -261,3 +261,34 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
   task, so a duplicate fails to start). Check with `systemctl --user list-units 'agedesk-*'`
   and `pgrep -x pi` before spawning.
 - Late OQ-34 … OQ-41 and D-031 … D-036 are provisionally adopted (as D-030) for the M2 review.
+
+## D-038 (M2-C) Cross-package tests, CCTV vectors, crypt fix
+- `test/` holds black-box tests of the backend: `test/interop` (age v1.4.0 CLI, both directions, binary + armor, for
+  PQ, X25519, ssh-ed25519, ssh-rsa, passphrase typed on a terminal and via `age-plugin-batchpass`, multiple PQ /
+  multiple classic recipients, recipients files, identity files with several keys, passphrase-encrypted identity
+  files, tag/tagpq (encrypt + header only: no software identity exists), folder `age -d | tar -t`; every file is also
+  compared with `age-inspect --json`), `test/cctv` (all 147 C2SP CCTV age vectors), `test/negative`, `test/large`,
+  helpers in `test/testutil`. CLI tests skip without the CLI; `make test-interop` fails instead of skipping.
+- The CLI's passphrase prompts are driven through a real pseudo-terminal (`testutil.RunPTY`, Linux only, via
+  `/dev/ptmx` + x/sys/unix; no new dependency). Other OSes skip those rows.
+- CCTV vectors are vendored in `test/testdata/cctv/age` (commit b88c4b2, 0BSD/CC0/Unlicense — used under 0BSD, licence
+  text in its README; `.gitattributes` `-text` keeps them byte-exact). They're run through `crypt.NewDecryptReader` and
+  `crypt.DecryptToFile` (no output may remain on failure). Kinds per expectation: no match → no-match/wrong-passphrase;
+  HMAC → tampered-header; header → malformed-header/not-age-file/header-too-large; payload → corrupted/truncated;
+  armor → invalid-armor/truncated. Documented per-vector aliases: unrecognisable armor → not-age-file (same detection
+  as cmd/age), `header_crlf` → powershell-mangled, missing nonce → truncated, logN 23 → work-factor-too-high,
+  `Scrypt` (uppercase) + passphrase → not-passphrase-file.
+- **crypt fix:** `FindFileKey` treated an invalid stanza found by a *native* identity (X25519/PQ/scrypt: short share,
+  low-order point, bad work-factor encoding, wrong file-key length, …) as a per-key failure and went on, ending in
+  "no-match". age.Decrypt fails the whole file in that case. It now returns `ErrMalformedStanza` immediately
+  (→ `KindMalformedHeader`); "scrypt work factor too large" keeps its own kind. Plugins / encrypted SSH keys still
+  fail per key (D-009). Unit test `TestMalformedNativeStanza`; found by 26 CCTV vectors.
+- Truncation: age can't distinguish a payload cut mid-chunk from tampering ("failed to decrypt and authenticate" →
+  corrupted); a cut at a chunk boundary / after the header / in the header → truncated; truncated armor mid-line →
+  invalid-armor. The UI text for corrupted must therefore say "damaged or incomplete" (OQ-42).
+- Large files: `make test-large` (default 10 GiB, `LARGE_SIZE=2GiB` to shrink) uses a sparse zero source, hashes the
+  plaintext instead of writing it, and asserts peak HeapInuse ≤ 64 MiB and VmHWM ≤ 256 MiB, monotonic progress with a
+  constant total, and that cancelling encryption/decryption half-way leaves no file. Working dir `.large-tmp/` in the
+  repo (not tmpfs `/tmp`), removed afterwards and git-ignored. 2 GiB run: encrypt 7.3 s (280 MiB/s), decrypt 6.2 s
+  (332 MiB/s), peak HeapInuse 2.9/3.8 MiB, VmHWM 13.4/14.1 MiB.
+- `Makefile`: `test`, `test-interop`, `test-large`, `vet` (linux, windows, darwin).

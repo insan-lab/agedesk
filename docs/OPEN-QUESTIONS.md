@@ -322,3 +322,19 @@ D-020's statement that plain nohup/setsid children are killed is **not true** on
 M2-A side (`agedesk-m2a.service`): it restored the duplicate's `internal/secure` files that it had briefly overwritten (they were never committed), deleted its own
 uncommitted files, waited for PID 458981 to exit, and then verified that agent's commits (8a0ca74, 220f19e, 1146ecd, a262b84, d58d122, 5cf4d4b):
 vet (linux/windows/darwin), `-race` tests and the `AGEDESK_LARGE=1` 1 GiB test (peak HeapInuse 1.4 MiB) all pass. No code changes were needed.
+
+## OQ-42 Wording for "corrupted" vs "truncated" (M2-C)
+age reports a file cut off in the middle of a chunk exactly like a modified one ("failed to decrypt and authenticate
+payload chunk" → `corrupted`); only cuts at a chunk boundary or inside the header become `truncated`. A truncated
+download is the most common real cause. Recommendation: the `corrupted` message says "The file is damaged or incomplete
+(for example an interrupted download or copy). Get a fresh copy from the sender."; `truncated` uses the same text.
+
+## OQ-43 Files from a newer age format version (M2-C)
+`age-encryption.org/v2` (CCTV `version_unsupported`) is reported as `not-age-file`, like the CLI ("unexpected intro").
+Should AgeDesk detect the `age-encryption.org/` prefix with another version and say "made with a newer version of age
+— update AgeDesk"? Recommendation: yes, a separate kind `unsupported-version` (small change in `crypt.Describe`), M3.
+
+## OQ-44 Hardware tag recipients can't be decrypted in tests (M2-C)
+`age1tag1`/`age1tagpq1` interop is tested for encryption and headers only (AgeDesk ↔ CLI, `age-inspect`, tag matching);
+decryption needs a hardware plugin (yubikey/se/tpm). Recommendation: accept; add a manual test with a real YubiKey to
+the release checklist.

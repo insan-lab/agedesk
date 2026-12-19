@@ -4,3 +4,4 @@ frontend/dist/
 *.test
 /tmp/
 .DS_Store
+/.large-tmp/
