@@ -259,7 +259,104 @@ export function installMock(params: URLSearchParams) {
     },
     SaveText: () => undefined,
     ReadRecipientsFile: () => ({ keys: [fakeKey('age1pq1', 1959, 61)], skipped: 0 }),
+
+    // ---- Decrypt / Inspect (M4-B). Names steer the mock: "wifi" = passphrase file, "board" = locked for
+    // someone else, "broken" = damaged, "*.tar.age" = packed folder, "png" = image. ----
+    PlanDecrypt: (paths: string[], outDir: string, extract: boolean) =>
+      paths.map((p) => {
+        const name = p.split('/').pop() ?? p;
+        const packed = /\.(tar|zip)\.age$/.test(name);
+        const stem = name.replace(/\.age$/, '');
+        const it: any = {
+          path: p, name, size: packed ? 41_800_000 : name.includes('png') ? 180_000 : 2_410_000, armor: false,
+          passphrase: name.includes('wifi'), workFactor: name.includes('wifi') ? 18 : 0, canExtract: packed, extract: extract && packed,
+          output: `${outDir || '/home/you/Documents'}/${packed && extract ? stem.replace(/\.(tar|zip)$/, '') : stem}`, renamed: false, replaces: false,
+        };
+        it.outName = it.output.split('/').pop();
+        if (!name.endsWith('.age')) it.error = { kind: 'not-age-file', message: 'errors.not-age-file.message', next: 'errors.not-age-file.next', technical: 'parsing age header: unexpected intro' };
+        if (name.includes('huge')) it.error = { kind: 'work-factor-too-high', message: 'errors.work-factor-too-high.message', next: 'errors.work-factor-too-high.next', technical: 'scrypt work factor too large: 25', params: { workFactor: 25 } };
+        return it;
+      }),
+    StartDecrypt: (req: any) => {
+      const id = `job-${++jobSeq}`;
+      const paths: string[] = req.paths;
+      const total = 41_800_000;
+      let bytes = 0;
+      const resultFor = (p: string) => {
+        const name = p.split('/').pop() ?? p;
+        const packed = /\.(tar|zip)\.age$/.test(name);
+        if (name.includes('board')) return { input: p, error: { kind: 'no-match', message: 'errors.no-match.message', next: 'errors.no-match.next', technical: 'age error: no identity matched any of the recipients', params: { keys: 3, recipients: 3, pq: 'yes', stanzaTypes: ['mlkem768x25519'] } } };
+        if (name.includes('broken')) return { input: p, error: { kind: 'corrupted', message: 'errors.corrupted.message', next: 'errors.corrupted.next', technical: 'failed to decrypt and authenticate payload chunk' } };
+        if (name.includes('wifi') && req.passphrase !== 'correct horse') return { input: p, error: { kind: 'wrong-passphrase', message: 'errors.wrong-passphrase.message', next: 'errors.wrong-passphrase.next', technical: 'incorrect passphrase' } };
+        const stem = name.replace(/\.age$/, '');
+        if (packed && req.extract) return { input: p, kind: 'folder', output: `/home/you/Documents/${stem.replace(/\.(tar|zip)$/, '')}`, files: 38, bytes: 38_000_000, openedWith: 'Work key', openedClass: 'yes' };
+        return { input: p, kind: 'file', output: `/home/you/Documents/${stem}`, bytes: 2_410_000, openedWith: name.includes('wifi') ? '' : 'Work key', openedClass: name.includes('wifi') ? 'passphrase' : 'yes' };
+      };
+      const timer = setInterval(() => {
+        bytes = Math.min(total, bytes + total / 10);
+        emit('job:progress', { id, bytes, total, speed: 38_000_000, eta: 1, item: 1, items: paths.length, name: (paths[0] ?? '').split('/').pop() });
+        if (bytes >= total) {
+          clearInterval(timer);
+          const results = paths.map(resultFor);
+          const failed = results.filter((r: any) => r.error).length;
+          if (failed === results.length) emit('job:error', { id, error: (results[0] as any).error, results });
+          else emit('job:done', { id, ok: results.length - failed, failed, results });
+        }
+      }, params.get('freeze') ? 1_000_000 : 90);
+      jobs.set(id, { timer, cancel: () => clearInterval(timer) });
+      if (params.get('freeze')) setTimeout(() => emit('job:progress', { id, bytes: total * 0.5, total, speed: 38_000_000, eta: 1, item: 1, items: paths.length, name: (paths[0] ?? '').split('/').pop() }), 50);
+      return id;
+    },
+    Preview: (path: string, pass: string) => {
+      const name = (path.split('/').pop() ?? path).replace(/\.age$/, '');
+      if (path.includes('wifi') && pass !== 'correct horse') return err('wrong-passphrase');
+      if (name.includes('huge')) return err('too-large');
+      if (/\.png$/.test(name)) {
+        const png = 'iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAIAAAD/gAIDAAAAcklEQVR4nO3PQQ0AIBDAsAP/nuGNCkJoFSzbOzP7PlI3QAFRCYoSVBAUoKigBFUFJSgBEQAAAABJRU5ErkJggg==';
+        return { kind: 'image', name, size: 180_000, mime: 'image/png', dataUrl: `data:image/png;base64,${png}` };
+      }
+      return { kind: 'text', name, size: 420, text: 'Wi-Fi\nnetwork: Office-Guest\npassword: tulip-maple-quartz-nine\n\nChanges every first Monday.' };
+    },
+    DecryptText: (req: any) => {
+      const pass = req.text.includes('Pkt');
+      if (req.text.includes('board')) return err('no-match', { keys: 3, recipients: 3, pq: 'yes', stanzaTypes: ['mlkem768x25519'] });
+      if (pass && !req.passphrase) return err('passphrase-required');
+      if (pass && req.passphrase !== 'correct horse') return err('wrong-passphrase');
+      return delay({ text: 'Server room door code changes on Monday. New code: [CODE]\nPlease don\'t write it down.', chars: 82, openedWith: pass ? '' : 'Work key', openedClass: pass ? 'passphrase' : 'yes', passphrase: pass }, 250);
+    },
+    SavePlainText: () => undefined,
+    Inspect: (path: string) => {
+      const name = path.split('/').pop() ?? path;
+      const wifi = name.includes('wifi');
+      const ssh = name.includes('ssh');
+      const types = wifi ? [{ type: 'scrypt', count: 1, postquantum: 'no', algorithm: '', linkable: false }]
+        : ssh ? [{ type: 'ssh-ed25519', count: 1, postquantum: 'no', algorithm: 'ECC', linkable: true }, { type: 'X25519', count: 2, postquantum: 'no', algorithm: 'ECC', linkable: false }]
+        : [{ type: 'mlkem768x25519', count: 3, postquantum: 'yes', algorithm: '', linkable: false }];
+      return {
+        path, name, dir: '/home/you/Downloads', size: 2_410_000, version: 'age-encryption.org/v1', postquantum: wifi || ssh ? 'no' : 'yes', armor: false, stanza_types: [],
+        sizes: { header: wifi ? 220 : ssh ? 480 : 4_900, armor: 0, overhead: 18_700, minPayload: 2_386_000, maxPayload: 2_386_000, minPadding: 0, maxPadding: 0 },
+        types, passphrase: wifi, workFactor: wifi ? 18 : 0, recipients: wifi ? 1 : 3,
+        matches: ssh ? [{ index: 1, label: 'Laptop SSH', confidence: 'probably', stanza: 0 }] : wifi ? [] : [{ index: 0, label: 'Work key', confidence: 'can-open', stanza: -1 }],
+        checked: vault.unlocked,
+        json: '{\n    "version": "age-encryption.org/v1",\n    "postquantum": "yes",\n    "armor": false,\n    "stanza_types": [\n        "mlkem768x25519"\n    ],\n    "sizes": {\n        "header": 4900,\n        "armor": 0,\n        "overhead": 18700,\n        "min_payload": 2386000,\n        "max_payload": 2386000,\n        "min_padding": 0,\n        "max_padding": 0\n    }\n}\n',
+      };
+    },
+    ConvertArmor: () => true,
+    CheckRecipientsFile: () => ({
+      keys: 2, class: 'pq',
+      lines: [
+        { line: 2, text: fakeKey('age1pq1', 1959, 71), kind: 'pq', class: 'pq', label: 'Farhana' },
+        { line: 4, text: fakeKey('age1pq1', 1959, 72), kind: 'pq', class: 'pq', label: 'Nadia' },
+        { line: 5, error: { kind: 'malformed-recipient', message: 'errors.malformed-recipient.message', next: 'errors.malformed-recipient.next' } },
+      ],
+    }),
   };
+  // Plugin prompt presets for screenshots: ?prompt=secret|confirm|waiting
+  const presetPrompt = params.get('prompt');
+  if (presetPrompt) {
+    const base: any = { id: 1, plugin: 'yubikey', kind: presetPrompt, text: presetPrompt === 'confirm' ? 'Use the key in slot 2 to unlock contracts.tar.age?' : 'Enter the YubiKey PIN', yes: 'Use key', no: 'Not now' };
+    setTimeout(() => emit('plugin:prompt', base), 700);
+  }
 
   const services: Record<string, Record<string, Handler>> = {
     CryptoService: crypto,

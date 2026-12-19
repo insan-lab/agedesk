@@ -25,6 +25,9 @@ const typeKey = `(async () => {
 })()`;
 
 const DROP = encodeURIComponent('/home/you/Documents/Q4-budget.xlsx,/home/you/Documents/contracts/');
+const DEC = encodeURIComponent('/home/you/Downloads/contracts.tar.age,/home/you/Downloads/board-minutes.pdf.age');
+const DEC_OK = encodeURIComponent('/home/you/Downloads/contracts.tar.age,/home/you/Downloads/report.pdf.age');
+const DEC_BAD = encodeURIComponent('/home/you/Downloads/board-minutes.pdf.age,/home/you/Downloads/broken-download.age,/home/you/Downloads/budget.xlsx.age');
 const seq = (...xs) => `(async () => { ${xs.map((x) => `await ${x};`).join(' ')} })()`;
 const wait = (ms) => `new Promise(r => setTimeout(r, ${ms}))`;
 const specs = [
@@ -80,6 +83,31 @@ const specs = [
   ['encrypt-text-result', 'mock=full&text=Server room door code changes on Monday.', 'encrypt', seq(click('Text'), click('Lock text'))],
   ['encrypt-text-pass', 'mock=full&mode=pass&text=Server room door code changes on Monday.', 'encrypt', click('Text')],
   ['home-drop', 'mock=full&drop=/home/you/a.txt', 'home'],
+  // M4-B: Decrypt, Inspect, plugin prompts, tools
+  ['decrypt-empty', 'mock=full', 'decrypt'],
+  ['decrypt', `mock=full&drop=${DEC}`, 'decrypt'],
+  ['decrypt-locked', `mock=locked&drop=${DEC}`, 'decrypt'],
+  ['dlg-passphrase', 'mock=full&drop=/home/you/Downloads/wifi-passwords.txt.age', 'decrypt', click('Unlock 1 file')],
+  ['dlg-passphrase-wrong', 'mock=full&drop=/home/you/Downloads/wifi-passwords.txt.age', 'decrypt', seq(click('Unlock 1 file'), fillPass('nope'), wait(1500))],
+  ['dlg-progress-decrypt', `mock=full&freeze=1&drop=${DEC}`, 'decrypt', click('Unlock 2 files')],
+  ['decrypt-done', `mock=full&drop=${DEC_OK}`, 'decrypt', seq(click('Unlock 2 files'), wait(2500))],
+  ['decrypt-errors', `mock=full&drop=${DEC_BAD}`, 'decrypt', seq(click('Unlock 3 files'), wait(2500))],
+  ['decrypt-preview-text', 'mock=full&preview=1&drop=/home/you/Downloads/notes.txt.age', 'decrypt'],
+  ['decrypt-preview-image', 'mock=full&preview=1&drop=/home/you/Downloads/photo.png.age', 'decrypt'],
+  ['decrypt-text', 'mock=full&ctext=1', 'decrypt', click('Text')],
+  ['decrypt-text-result', 'mock=full&ctext=1', 'decrypt', seq(click('Text'), click('Unlock text'), wait(900))],
+  ['decrypt-adv', `mock=full&advanced=1&drop=${DEC_OK}`, 'decrypt'],
+  ['inspect-empty', 'mock=full', 'inspect'],
+  ['inspect', 'mock=full&drop=/home/you/Downloads/board-minutes.pdf.age', 'inspect'],
+  ['inspect-ssh', 'mock=full&drop=/home/you/Downloads/ssh-report.age', 'inspect'],
+  ['inspect-pass', 'mock=full&drop=/home/you/Downloads/wifi-passwords.txt.age', 'inspect'],
+  ['inspect-adv', 'mock=full&advanced=1&drop=/home/you/Downloads/board-minutes.pdf.age', 'inspect', click('Show JSON')],
+  ['inspect-locked', 'mock=locked&drop=/home/you/Downloads/board-minutes.pdf.age', 'inspect'],
+  ['dlg-plugin-secret', 'mock=full&prompt=secret', 'decrypt', wait(1200)],
+  ['dlg-plugin-confirm', 'mock=full&prompt=confirm', 'decrypt', wait(1200)],
+  ['dlg-plugin-waiting', 'mock=full&prompt=waiting', 'decrypt', wait(1200)],
+  ['tools', 'mock=full&advanced=1', 'tools'],
+  ['tools-recipients', 'mock=full&advanced=1', 'tools', seq(click('Choose file'), wait(600))],
 ];
 
 const jobs = [];
