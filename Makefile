@@ -8,6 +8,8 @@
 #   make dev           run the app with live reload (wails dev)
 #   make build-linux   production build -> build/bin/agedesk (webkit2gtk-4.1)
 #   make package-linux .deb (nfpm) + AppImage (appimagetool) in dist/ from build/bin/agedesk
+#   make package-windows  portable zip + NSIS installer in dist/ (cross-built; makensis optional locally)
+#   make repro-check   build the Windows exe twice and compare hashes
 #   make frontend-check  svelte-check + i18n key check + vitest
 #   make screenshots   UI screenshots with the mock backend -> /tmp/agedesk-shots
 #   make ui-check      scripted UI checks (dialog focus trap, CSP violations) in headless Firefox
@@ -23,7 +25,7 @@ WAILS      ?= $(shell command -v wails 2>/dev/null || echo $(HOME)/go/bin/wails)
 WAILS_TAGS ?= webkit2_41
 VERSION    ?= 0.1.0-dev
 
-.PHONY: package-linux test test-interop test-large vet dev build-linux frontend-install frontend-check frontend-build screenshots ui-check
+.PHONY: package-windows repro-check package-linux test test-interop test-large vet dev build-linux frontend-install frontend-check frontend-build screenshots ui-check
 
 test:
 	$(GO) test ./...
@@ -59,12 +61,19 @@ frontend-build: frontend/node_modules
 dev: frontend/node_modules
 	$(WAILS) dev -tags "$(WAILS_TAGS)"
 
+# Reproducible flags (docs/REPRODUCIBLE.md): no VCS stamp, empty build id, trimmed paths.
 build-linux: frontend/node_modules
-	$(WAILS) build -platform linux/amd64 -tags "$(WAILS_TAGS)" -trimpath -clean \
-		-ldflags "-X main.version=$(VERSION)"
+	GOFLAGS=-buildvcs=false $(WAILS) build -platform linux/amd64 -tags "$(WAILS_TAGS)" -trimpath -clean \
+		-ldflags "-s -w -buildid= -X main.version=$(VERSION)"
 
 package-linux: build-linux
 	build/linux/package-linux.sh $(VERSION)
+
+package-windows: frontend-build
+	build/windows/package-windows.sh $(VERSION)
+
+repro-check: frontend-build
+	build/repro-check.sh
 
 screenshots: frontend/node_modules
 	cd frontend && ./scripts/screenshots.sh
