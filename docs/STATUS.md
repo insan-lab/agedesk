@@ -70,5 +70,5 @@ Provisional items D-041 … D-053 and OQ-45 … OQ-61. Lead recommendations:
 
 ## Process
 - Sub-agents run as `systemd-run --user --unit=agedesk-<task>` (see D-020/D-037); logs are in `/tmp/agedesk-logs/`.
-- Task briefs: `docs/tasks/`. Decisions: `docs/DECISIONS.md`. Questions/errata: `docs/OPEN-QUESTIONS.md`.
+- Task briefs: `docs/tasks/`; remaining work as self-contained briefs: `docs/ROADMAP.md`. Decisions: `docs/DECISIONS.md`. Questions/errata: `docs/OPEN-QUESTIONS.md`.
   API: `docs/APP-API.md`. Features: `docs/FEATURE-MATRIX.md`. Screens: `docs/SITEMAP.md`.
