@@ -15,7 +15,7 @@ export interface RouteDef {
 export const routes: RouteDef[] = [
   { id: 'home', nav: true, needsVault: true },
   { id: 'encrypt', nav: true, needsVault: false },
-  { id: 'decrypt', nav: true, needsVault: true },
+  { id: 'decrypt', nav: true, needsVault: false },
   { id: 'inspect', nav: true, needsVault: false },
   { id: 'keys', nav: true, needsVault: true },
   { id: 'contacts', nav: true, needsVault: false },

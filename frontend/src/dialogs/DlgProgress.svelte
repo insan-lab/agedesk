@@ -11,6 +11,7 @@
   import Button from '../components/Button.svelte';
   import Alert from '../components/Alert.svelte';
   import Icon from '../components/Icon.svelte';
+  import { currentPrompt } from '../lib/prompts.svelte';
 
   const p = $derived(job.progress);
   const meta = $derived(job.meta);
@@ -18,11 +19,12 @@
   const eta = $derived(p ? etaParts(p.eta) : null);
   const results = $derived(job.done?.results ?? job.error?.results ?? []);
   const finished = $derived(!!job.done || !!job.error);
+  const d = $derived(meta?.kind === 'decrypt' ? 'decrypt.' : '');
   const title = $derived.by(() => {
     const n = meta?.items.length ?? 0;
-    if (job.done) return t(job.done.failed ? 'progress.titleDoneSome' : 'progress.titleDone', { count: job.done.ok, failed: job.done.failed });
-    if (job.error) return t('progress.titleFailed');
-    return t('progress.title', { count: n });
+    if (job.done) return t(job.done.failed ? `progress.${d}titleDoneSome` : `progress.${d}titleDone`, { count: job.done.ok, failed: job.done.failed });
+    if (job.error) return t(`progress.${d}titleFailed`);
+    return t(`progress.${d}title`, { count: n });
   });
 
   function rowState(i: number): 'done' | 'active' | 'waiting' | 'failed' {
@@ -33,11 +35,11 @@
     // p.item counts only files that could be read; good enough for the order shown.
     return i + 1 === p.item ? 'active' : i + 1 < p.item ? 'done' : 'waiting';
   }
-  const stateText = (s: ReturnType<typeof rowState>) => t(`progress.row.${s}`);
+  const stateText = (s: ReturnType<typeof rowState>) => t(`progress.${d}row.${s}`);
 </script>
 
 <Dialog
-  open={job.open && !!meta}
+  open={job.open && !!meta && !currentPrompt()}
   {title}
   description={meta ? t(meta.subtitle, meta.params) : undefined}
   busy={running()}
@@ -85,7 +87,7 @@
     {#if job.done && meta.deleteOriginal && job.done.results.some((r) => r.deleted)}
       <p class="note">{t('progress.deleteNote')}</p>
     {/if}
-    {#if !finished}<p class="note">{job.cancelling ? t('progress.cancelling') : t('progress.note')}</p>{/if}
+    {#if !finished}<p class="note">{job.cancelling ? t('progress.cancelling') : t(`progress.${d}note`)}</p>{/if}
   {/if}
   {#snippet footer()}
     {#if finished}

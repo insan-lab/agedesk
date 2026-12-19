@@ -18,11 +18,17 @@
   import Contacts from './pages/Contacts.svelte';
   import Settings from './pages/Settings.svelte';
   import Encrypt from './pages/Encrypt.svelte';
+  import Decrypt from './pages/Decrypt.svelte';
+  import Inspect from './pages/Inspect.svelte';
+  import Tools from './pages/Tools.svelte';
   import DlgProgress from './dialogs/DlgProgress.svelte';
+  import DlgPlugin from './dialogs/DlgPlugin.svelte';
   import { listenJobs } from './lib/jobs.svelte';
+  import { listenPrompts } from './lib/prompts.svelte';
 
   let locking = $state(false);
   listenJobs();
+  listenPrompts();
 
   // Component gallery: development / mock builds only (tree-shaken otherwise).
   const devTools = import.meta.env.DEV || import.meta.env.VITE_MOCK === '1';
@@ -104,6 +110,12 @@
             <Settings />
           {:else if session.route === 'encrypt'}
             <Encrypt />
+          {:else if session.route === 'decrypt'}
+            <Decrypt />
+          {:else if session.route === 'inspect'}
+            <Inspect />
+          {:else if session.route === 'tools'}
+            <Tools />
           {:else}
             <Placeholder title={t(`page.${session.route}.title`)} />
           {/if}
@@ -112,6 +124,7 @@
     {/if}
   </div>
   <DlgProgress />
+  <DlgPlugin />
   <Toaster />
 {/if}
 

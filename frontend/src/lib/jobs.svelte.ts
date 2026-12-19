@@ -3,6 +3,7 @@
 import { api, call, events, on } from './api';
 import type { AppError } from './errors';
 import { toast, toastError } from './toasts.svelte';
+import { session } from './session.svelte';
 
 // Event payloads (internal/app/crypto.go; events aren't in the generated models).
 export interface JobProgress {
@@ -20,6 +21,12 @@ export interface JobResult {
   output?: string;
   bytes?: number;
   deleted?: boolean;
+  /** decrypt: file | folder, files extracted, entries skipped, and which key opened it */
+  kind?: 'file' | 'folder';
+  files?: number;
+  skipped?: number;
+  openedWith?: string;
+  openedClass?: 'yes' | 'no' | 'passphrase' | 'unknown';
   error?: AppError;
   deleteError?: AppError;
 }
@@ -36,6 +43,8 @@ export interface JobError {
 }
 
 export interface JobMeta {
+  /** which dialog wording; decrypt results are shown on the Decrypt page itself */
+  kind?: 'encrypt' | 'decrypt';
   /** i18n key of the subtitle and its params (e.g. "Post-quantum · for 8 keys") */
   subtitle: string;
   params: Record<string, string | number>;
@@ -85,7 +94,9 @@ export function listenJobs() {
   on<JobDone>(events.jobDone, (d) => {
     if (d.id !== job.id) return;
     job.done = d;
-    if (!job.open) toast(d.failed ? 'info' : 'success', d.failed ? 'job.toast.doneSome' : 'job.toast.done', { count: d.ok, failed: d.failed });
+    // A decrypt shows its results on the Decrypt page; the dialog just goes away.
+    if (job.meta?.kind === 'decrypt' && session.route === 'decrypt') job.open = false;
+    else if (!job.open) toast(d.failed ? 'info' : 'success', d.failed ? 'job.toast.doneSome' : 'job.toast.done', { count: d.ok, failed: d.failed });
   });
   on<JobError>(events.jobError, (e) => {
     if (e.id !== job.id) return;
@@ -93,6 +104,7 @@ export function listenJobs() {
     if (e.error?.kind === 'canceled') {
       closeJob();
       toast('info', 'job.toast.canceled');
-    } else if (!job.open) toastError(e.error);
+    } else if (job.meta?.kind === 'decrypt' && session.route === 'decrypt') job.open = false;
+    else if (!job.open) toastError(e.error);
   });
 }

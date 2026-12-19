@@ -16,6 +16,8 @@ describe('routes', () => {
     expect(resolve('home', none, false)).toBe('setup');
     expect(resolve('home', locked, false)).toBe('unlock');
     expect(resolve('encrypt', locked, false)).toBe('encrypt');
+    expect(resolve('decrypt', locked, false)).toBe('decrypt'); // a passphrase file needs no vault
+    expect(resolve('inspect', locked, false)).toBe('inspect');
     expect(resolve('unlock', open, false)).toBe('home');
     expect(resolve('setup', open, false)).toBe('home');
     expect(resolve('setup', locked, false)).toBe('unlock');
