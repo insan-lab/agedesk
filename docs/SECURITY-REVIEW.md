@@ -1,8 +1,8 @@
 # AgeDesk security review (M6-A)
 
 Review-only audit against "Security requirements" in `docs/prompt.md` and `docs/DECISIONS.md`.
-Source at commit `df0d88a` (main), reviewed 2026-12-19, Linux x64, Go 1.26.0. **No source was changed**; the
-only additions are fuzz tests (+ small seeds) and this report. Fixes are M6-B's job.
+Source at commit `df0d88a` (main), reviewed 2026-12-19, Linux x64, Go 1.26.0. **No source was changed in M6-A**; the
+only additions were fuzz tests (+ small seeds) and this report. Fixes followed in M6-B: see section 8 for each finding's status.
 
 Not verified (no Windows host, no GitHub runner here): ACL code on Windows, `agedesk-cli.exe` console behaviour,
 NSIS installer, and an actual run of the CI/release workflows. Windows items below are from reading code only.
@@ -280,3 +280,28 @@ Note: execs appear to stall at "0/sec" for the recipients-file and archive targe
 1. F-01 (toolchain + govulncheck in CI), F-02 (silence Wails logger), F-08 (scope signing secrets): small, mechanical.
 2. F-05, F-07, F-03, F-04, F-06: behaviour changes with tests (extract limits; delete-original guard; temp journal + sweep + signal handling; suspend lock; vault-derived "me").
 3. Low items F-09..F-13, then SECURITY.md text for F-06, F-11, F-13, F-14, F-15.
+
+
+## 8. Status after M6-B
+
+All Medium findings are fixed or mitigated with the residual risk written down; no High or Medium is open without a documented reason.
+
+| ID | Status | What was done |
+|----|--------|---------------|
+| F-01 | Fixed | `toolchain go1.26.12` in `go.mod` (setup-go reads it), `make vulncheck` in CI and release, test `test/toolchain`. `govulncheck` itself could not be re-run offline here: run `make vulncheck` once with network. |
+| F-02 | Fixed | `app.QuietLogger` passed as Wails `Logger` (`main.go`); `TestQuietLoggerWritesNothing`. |
+| F-03 | Fixed (item 4 not done) | `secure` journal (`pending-tmp.json`, pid-tagged) + `Sweep` at GUI/CLI start, extraction staging tracked too, SIGTERM/SIGHUP cancel jobs (CLI context, GUI handler in `main.go`); `TestSweepRemovesLeftovers`. Not done: decrypt temp files stay 0644 when 'private output' is off (a final chmod would also change the final file's rights); they are swept at next start, and the default on Unix is private. |
+| F-04 | Fixed for suspend; screen-lock hook accepted | `Vault.LockIfExpired` (wall clock) polled every 5 s by the countdown loop; `TestLockIfExpiredAfterSuspend`. Windows `WM_POWERBROADCAST`/session-lock and logind D-Bus hooks are NOT implemented (need those OSes to test): OQ-87, SECURITY.md. |
+| F-05 | Fixed | `MaxRatio` (default 200:1, `ErrCompressionBomb`) in `ExtractZip`; `extractLimit` = min(64 GiB, free space − 1 GiB) in `decryptOne`; `TestExtractZipRefusesCompressionBomb`, `TestExtractLimitBounded`. No 'Advanced' opt-in and no unpacked-size line in the plan yet (OQ-88). |
+| F-06 | Mitigated, residual accepted | Unlocked `MyRecipients` comes from the vault; `Unlock` rewrites a tampered `index.json`; `TestIndexTamperingIgnoredAndHealed`. While locked, and for `contacts.json`, `plugin-trust.json`, `settings.json`, the files are still trusted: documented in `SECURITY.md` (full protection against an attacker who can write the data dir is impossible without a key outside it). No UI warning about a repaired index (OQ-89). |
+| F-07 | Fixed | `packedAll` refuses to delete a folder with skipped entries or whose files/dirs differ from what was packed (`errNotAllPacked`, kind `not-all-packed`, i18n en); `JobResult.Skipped` now filled for encrypts; `TestDeleteOriginalKeepsFolderWithSkippedEntries`. |
+| F-08 | Fixed | Signing secrets only in the env of 'Prepare signing' / 'Build, package, sign'; `umask 077`; `npm ci --ignore-scripts` (verified offline that the frontend still builds). |
+| F-09 | Accepted Low | Needs a new warning dialog and strings in the UI (and a FAT drive to test). Documented in `SECURITY.md`; OQ-90. |
+| F-10 | Fixed | `recover` in `runItems` (generic `unknown` error, no value) and `cli.Run` (exit 1); `debug.SetTraceback("none")` in both entry points; `TestJobPanicIsContained`, `TestRunPanicExitsOne`. Clipboard timer goroutine and vault timer not wrapped (they call only our own code). |
+| F-11 | Partly fixed, rest accepted | `RLIMIT_CORE=0` on Unix at start. Not done: `PR_SET_DUMPABLE` (could break portals/helpers, untestable here), mlock, string copies of secrets (the age API takes strings), Windows WER. Documented in `SECURITY.md`. |
+| F-12 | Fixed except pinning | `verify` job gates both build jobs (`make frontend-check vet test vulncheck`), `persist-credentials: false` on all checkouts, `umask 077`. Accepted: unpinned apt packages and `go install …@version` (proxy/sumdb integrity), no provenance attestation yet. |
+| F-13 | Fixed (history tools accepted) | Per-copy random key + HMAC-SHA-256 instead of SHA-256. Clipboard-manager history is documented in `SECURITY.md`. |
+| F-14 | Accepted (Info) | Documented in `SECURITY.md` (plugin trust). |
+| F-15 | Accepted (Info) | Documented in `README.md`/`SECURITY.md`. |
+
+Tests added: one per fix (names above); they fail without the fix. The full gate (`make test vet frontend-check test-interop`, vitest, `-race`) is in `docs/STATUS.md`.

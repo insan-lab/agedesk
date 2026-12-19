@@ -34,3 +34,11 @@ Nothing below could be run by the build agents (no Windows, no hardware). Tick, 
 - [ ] Write an encrypted file to FAT32 and exFAT USB sticks (no permissions, 4 GiB limit on FAT32, case-insensitive names): the app warns that owner-only protection isn't available, large files give a clear error instead of a corrupt partial file, and no temp file is left behind after a failure.
 - [ ] Same on an SMB share and on a cloud-synced folder (OneDrive/Dropbox): atomic rename works or the error is clear.
 - [ ] Vault on a FAT drive (`--vault-dir` / custom location): refuses or warns.
+
+## G. Added in M6-B (security fixes)
+- [ ] Suspend: unlock the vault, set auto-lock to 1 minute, wait 10 s, suspend the computer for > 2 minutes, resume: AgeDesk shows the Unlock screen within ~5 s (Windows and Linux). (F-04)
+- [ ] Kill test: start decrypting a large `.age` file, `kill -9` AgeDesk (Task Manager → End task on Windows), look in the destination folder for a hidden `.agedesk-tmp-*` file, start AgeDesk again: it is gone. (F-03)
+- [ ] `kill -TERM` (Linux) while a job runs: the process exits within ~1 s and leaves no `.agedesk-tmp-*` file. (F-03)
+- [ ] Encrypt a folder that contains a symlink with "delete original": the copy is made, the folder stays, and the result shows "Some items … were not locked". (F-07)
+- [ ] Decrypt a zip you made with a huge empty file (`head -c 300M /dev/zero > z; zip z.zip z`, lock it): refused with "unpacked folder would be larger than AgeDesk allows". (F-05)
+- [ ] `make vulncheck` with network access reports no vulnerabilities. (F-01, OQ-91)

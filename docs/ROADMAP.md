@@ -4,7 +4,7 @@ This file is the only thing you need to resume work. Each `### Task` block below
 self-contained brief for a sub-agent. Run them in the order given; two tasks in the same
 milestone run one after another, not in parallel, because the second builds on the first.
 
-Current position: **M4 done**, **M5-A done**, **M5-B done** (Windows installer, CI/release workflows, reproducible builds, signing + manual-test docs; unverified on Windows/CI, OQ-82); next: M6. M3 review items in §1 are still pending. Overall status: `docs/STATUS.md`.
+Current position: **M4, M5, M6-A, M6-B done**; only the owner's manual checks, the GitHub push and the `v0.1.0` tag remain (`docs/STATUS.md`). M3 review items in §1 are still pending. Overall status: `docs/STATUS.md`.
 
 ---
 

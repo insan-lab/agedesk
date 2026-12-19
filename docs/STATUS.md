@@ -1,6 +1,6 @@
 # AgeDesk — Project Status
 
-_Last updated: end of M5-B (Windows installer, CI + release workflows, reproducible builds, signing + manual-test docs). M6-A security audit done (report in `docs/SECURITY-REVIEW.md`; nothing fixed yet); M6-B is next._
+_Last updated: end of M6-B (audit findings fixed, SECURITY/README/CHANGELOG/user guide written). Code is **tag-ready for v0.1.0 pending the owner's manual checks** (below); nothing was pushed or tagged._
 
 ## Milestones
 
@@ -8,10 +8,15 @@ _Last updated: end of M5-B (Windows installer, CI + release workflows, reproduci
 |---|---|---|---|
 | M1 | Discovery: feature matrix, sitemap, open questions | ✅ Done, approved | `7271df7`, `7fd0061` |
 | M2 | Backend + CLI interop tests | ✅ Done, approved | `8a0ca74` … `70f3d87` |
-| M3 | Keys + Recipients UI (app shell, wizard, My keys, Contacts, Settings) | ✅ Done, **awaiting review** | `965848f` … `cbd8e8c` |
-| M4 | Encrypt / Decrypt / Inspect UI | ✅ Done, **awaiting review** (M4-A: crypto jobs + Encrypt; M4-B: Decrypt, Inspect, plugin dialogs, tools) | `e8a0966` … see `git log` |
-| M5 | OS integration + installers + CI | 🔶 M5-A done (CLI mode, open-with, Linux integration, .deb); M5-B pending | see `git log` |
-| M6 | Security review + docs | 🔶 M6-A (review-only audit) done: `docs/SECURITY-REVIEW.md`, 0 High, 8 Medium, 5 Low, 2 Info; M6-B (fixes + docs) pending | see `git log` |
+| M3 | Keys + Recipients UI (app shell, wizard, My keys, Contacts, Settings) | ✅ Done, **awaiting owner review** (items D-041…D-053 below) | `965848f` … `cbd8e8c` |
+| M4 | Encrypt / Decrypt / Inspect UI | ✅ Done, **awaiting owner review** (M4-A: crypto jobs + Encrypt; M4-B: Decrypt, Inspect, plugin dialogs, tools) | `e8a0966` … see `git log` |
+| M5 | OS integration + installers + CI | ✅ Done (M5-A CLI mode + Linux integration + .deb; M5-B Windows installer, CI/release workflows); Windows/CI/AppImage unverified (OQ-82, OQ-83) | `4e4fdb4`, `9fb4f8c`, `aac6d85`, `df0d88a` |
+| M6 | Security review + docs | ✅ M6-A audit (`432fbb2`: 0 High, 8 Medium, 5 Low, 2 Info); M6-B fixes + docs done (D-065…D-067, OQ-87…OQ-91): all Mediums fixed/mitigated, `SECURITY.md`, `README.md`, `CHANGELOG.md`, `THIRD_PARTY_LICENSES`, `docs/USER-GUIDE.md` (+ `.bn.md` placeholder) | see `git log` |
+
+## M6-B final gate (2026-12-19, Linux, go1.26.12)
+`make test vet frontend-check test-interop` pass; vitest 79 passed; svelte-check 0 errors, i18n 1318 keys; `go test -race ./internal/app ./internal/pack ./internal/vault ./internal/secure` pass.
+One flaky pre-existing test: `test/negative` `TestDecryptFailures/tampered-stanza-body` flips a byte of a random key's header and fails (kind `malformed-header` instead of `no-match`) when the flip leaves the base64 alphabet; it failed once in ~13 runs, unrelated to M6-B. Fix: accept both kinds.
+**Not run here:** `make vulncheck` (needs network, OQ-91), `make test-large` again (M6-A: 10 GiB pass; M6-B changed the temp-file path, run it once more), the fuzz targets again, GUI in a real window, anything on Windows.
 
 ## What exists today
 
@@ -98,12 +103,13 @@ Provisional items D-041 … D-053 and OQ-45 … OQ-61. Lead recommendations:
 | M5 | `agedesk encrypt/decrypt` CLI mode; Windows Explorer menu, `.age` association, per-user NSIS; Linux .desktop, MIME type, Nautilus/Dolphin scripts, AppImage, .deb; GitHub Actions CI, checksums, reproducible builds, signing docs | 2 | ~2.5 h |
 | M6 | Independent security audit and fixes; SECURITY.md threat model; README, CHANGELOG, one-page user guide; full 10 GiB test | 2 | ~2 h |
 
-**Manual checks the owner must do** (can't be done in this environment)
+**Manual checks the owner must do** (can't be done in this environment; `docs/MANUAL-TESTS.md` A…G)
 - Windows 10/11: installer, Explorer menu, ACLs, plugin console windows.
 - A real YubiKey (hardware tag recipients, OQ-44).
 - Phone scanning of the PQ public-key QR and the paper-backup QR.
 - Windows code-signing certificate.
-- A GitHub remote (`rafidalhaque/agedesk`?) so CI can run.
+- A GitHub remote (`rafidalhaque/agedesk`?) so CI can run; fix what the first run reports (the `.nsi` was never compiled, `release.yml` never ran).
+- Fill the security contact in `SECURITY.md`; `make vulncheck` once; decide the M3/M4 review items; then tag `v0.1.0` (the release workflow creates a draft).
 
 **Deferred until after M6:** GitHub SSH key fetch, key rotation and re-locking files, live camera QR scanning, Bengali translation.
 

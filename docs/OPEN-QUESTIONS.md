@@ -532,3 +532,18 @@ Left out of M5-B to keep scope to the roadmap steps 1-7. Recommendation: do it i
 
 ## OQ-86 CI actions and `age` checksum trust
 Actions pinned by SHA from upstream tags (D-064); age v1.4.0's sha256 is trust-on-first-use because upstream publishes no checksums. Recommendation: accept; add Dependabot for actions after the repo exists.
+
+## OQ-87 Lock on OS screen-lock / suspend events (F-04)
+Only the wall-clock check is in. Windows (`WM_POWERBROADCAST`, `WTS_SESSION_LOCK`) and Linux (logind `PrepareForSleep`/`Lock` over D-Bus) hooks were not written because neither can be tested here. Recommendation: do it after the first Windows test; accept for v0.1 (SECURITY.md says so).
+
+## OQ-88 Zip-bomb opt-in and unpacked size in the plan (F-05)
+A legitimate zip above 200:1 and 64 MiB unpacked (e.g. a huge sparse log) is refused with "archive too large" and no way around it. Recommendation: accept for v0.1; add an Advanced "allow highly compressed archives" switch (`ExtractOptions.MaxRatio = -1` already exists) and show `ListZip`'s unpacked size on the Decrypt plan later.
+
+## OQ-89 Tell the user when `index.json` was repaired (F-06)
+`Vault.Unlock` silently rewrites a tampered index. A visible notice ("your public-key list had an unexpected entry and was repaired") and a short-ID display of "me" on Encrypt while locked need UI strings and a design. Recommendation: after v0.1.
+
+## OQ-90 Warning for secret files on FAT/exFAT (F-09, OQ-07)
+`secure.SupportsOwnerOnly` still has no caller. Recommendation: before exporting keys.txt/backup to a removable drive, call it and show a confirm dialog; v0.1.1.
+
+## OQ-91 `govulncheck` was not re-run after the toolchain bump
+No network/tool available in the M6-B session. Owner: run `make vulncheck` once (and let CI do it); expect no stdlib findings with go1.26.12, but a newer patch may exist by release day: bump `toolchain` then.
