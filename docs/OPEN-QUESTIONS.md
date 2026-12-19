@@ -167,3 +167,100 @@ Decrypted *text* output is copied with auto-clear.
 ## OQ-24 Retiring classic keys (Home: "Old classic key — Retire it")
 Define "retire": A. Mark the key as decrypt-only (never offered as a recipient, and "Include myself" uses the PQ key). B. Also offer to re-encrypt selected files to the PQ key (decrypt then encrypt, streaming).
 Recommendation: A in M3, B as an Advanced batch tool later. Never delete the classic key automatically.
+
+---
+
+# M1b additions (mockup export 2d0da6c)
+
+OQ-01 … OQ-24 above are resolved (D-018: recommendations accepted). The errata fixes below follow those answers
+(e.g. OQ-10 = 10 words for backups and files, 8 for the vault). OQ-25 and up are new and still open.
+
+## OQ-25 [SEC] "Unlock with YubiKey" on the vault unlock screen (Unlock.dc.html)
+Facts: the vault is planned as an age file with a single `scrypt` stanza (OQ-01 A). An `scrypt` stanza must be the **only** stanza
+(`an scrypt recipient must be the only one`, §11), so one vault file can't be opened by both a passphrase and a YubiKey.
+Options: A. Drop the button for M3. B. Two-layer vault: `vault.age` is encrypted to an internal PQ "vault key", and that vault identity is stored twice:
+`vault-key.age` = scrypt(passphrase) and `vault-key.yubikey.age` = YubiKey recipient. It stays CLI-openable (`age -d -i vault-key.age vault.age`)
+but has more files and more failure modes, and the YubiKey layer is **classic** (`piv-p256`), so it isn't post-quantum.
+Recommendation: **A** for M3. Revisit B after M4, and only with a clear "not quantum-safe" note on the YubiKey path.
+
+## OQ-26 [SEC] YubiKey as a key in Simple mode (Welcome "Use a YubiKey", DlgNewKey "Hardware key (YubiKey)")
+Facts: `age-plugin-yubikey` keys are **classic** (`piv-p256`, or `p256tag` via `age1tag1`), see §6/§9. They have the empty label set, so they
+**can't be in the same file as PQ keys** (§10). A user whose only key is a YubiKey can't be added to a PQ team group, and "Include myself" next to PQ
+contacts fails. Creating a YubiKey key isn't an age library function: it means running `age-plugin-yubikey` with its own CLI flags (slot, PIN/touch policy),
+outside the plugin protocol (UNVERIFIED on this host: no device).
+Options: A. Simple mode only **uses** an existing YubiKey identity (import its identity file). Generation is Advanced and runs the plugin's own setup. Welcome drops "Use a YubiKey".
+B. Keep both in Simple, with a clear "not quantum-safe, can't join post-quantum groups" warning. C. Allow a YubiKey only as an *additional* key next to a PQ key.
+Recommendation: **A + C**. The first key is always PQ. A YubiKey can be added later as an extra key, badged "Hardware · classic".
+
+## OQ-27 [SEC] "Reveal for 30 s" secret key (AdvKey.dc.html)
+Conflicts with OQ-23 (secrets only on the paper page and in danger-confirmed exports). "Screen capture is blocked while it's shown" is only possible on
+Windows (`SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`, Win10 2004+). It isn't available on Linux and needs checking through Wails (UNVERIFIED).
+Recommendation: allow it in Advanced only, behind the vault passphrase, with no Copy button. Show the capture-block sentence only where the OS call succeeded,
+otherwise say "Make sure nobody can see your screen."
+
+## OQ-28 [SEC] Settings "Ask for vault passphrase before any key export" checkbox
+A checkbox implies the passphrase check can be turned off for plain exports (DlgExportPlain asks for it). Recommendation: the passphrase is **always** required for
+plain/SOPS exports and Reveal (no setting). The checkbox could control only *protected* exports (backup file, passphrase-protected identity), or be removed.
+
+## OQ-29 Network wording vs GitHub fetch
+Settings says "AgeDesk never connects to the internet" and "Network access: None", the sidebar says "offline", and Tools offers "SSH keys from GitHub" (opt-in).
+GitHub fetch is deferred until after M4 (D-018), so M3 can ship "None" as-is. Recommendation for later: keep "None" while the GitHub feature is off. When it's on, Settings shows "Only when you fetch SSH keys from GitHub", and the sidebar badge drops "offline" in favour of a neutral badge. See E-14.
+
+## OQ-30 "Overwrite existing" in Advanced encrypt (AdvEncrypt.dc.html) vs D-013
+D-013: never overwrite silently. Recommendation: keep the Advanced toggle (CLI parity: `-o` overwrites) but still write to a temp file and rename.
+Never overwrite an input file (CLI rule), and show a one-line "N files will be replaced" confirmation before starting.
+
+## OQ-31 [SEC] Clipboard auto-clear for *locked* text (EncryptText.dc.html)
+The mockup clears the copied ciphertext after 45 s. Ciphertext isn't secret, and clearing it can break a paste into a slow chat client. Recommendation: no auto-clear
+for armored ciphertext or public keys. Auto-clear only plaintext and secrets (DecryptText Copy). Drop the sentence from EncryptText, or change it to "Your original message isn't saved anywhere."
+
+## OQ-32 Key rotation and "Re-lock files for new people" (AdvKey, AdvTools)
+Not in the matrix. It's decrypt followed by encrypt for each file, streaming, with D-013 temp-and-rename. Questions: scope (M4 or later)? Keep the old `.age` until the new one is
+verified? What happens to files the user can't decrypt? Recommendation: after M4, Advanced only. Write new files next to the old ones and delete old ones only on explicit confirmation (same rules as OQ-16).
+Never delete the old key automatically (OQ-24).
+
+## OQ-33 [SEC] QR scanning with a camera (DlgImport "Paper / QR", DlgQR "Scan it with AgeDesk on another device")
+Scanning means webcam access in the webview (`getUserMedia`, a WebView2 permission prompt) and decoding frames that may contain a **secret key**.
+Recommendation: M3 supports **typing** the paper key and **importing a QR image file**. Live camera scanning comes later, decoded in memory, never saved, with the camera released right away.
+DlgQR copy becomes "Scan it with a phone or save it as a file" until then.
+
+## Mockup errata (copy and behaviour, design/ left unchanged)
+
+Fix these in the next mockup pass, or in the app copy if the mockup isn't updated. "V" = checked with the v1.4.0 CLI here.
+
+| # | Artboard(s) | Mockup says | Problem | Recommended fix |
+|---|---|---|---|---|
+| E-01 | Keys, SharePub, DlgAddContact | "age1pq1qz7mrx4n0wd9k2hx6c8yv5lf3jt7… **1,950** more characters …u4ks0g8pv2ehk3d9"; "age1pq1x3kaj8w0p7v2…(**1,950** more characters)…n6dq4l7rtp" | A PQ recipient is **1959** chars (V). 51 shown + 1950 = 2001. 29 shown + 1950 = 1979 | Compute it: 1959 − shown (here **1,908** and **1,930**). Never hard-code (D-026) |
+| E-02 | Inspect | Overhead **18.7 KB**, Header (3 PQ) **3.4 KB**, "about **1.1 KB** each" | V: 1627 B for one PQ recipient + 1557 B each → **4.7 KB**. Overhead for 2.39 MB = 16 + 37×16 = **608 B** | "Encryption overhead 0.6 KB", "Header 4.7 KB", "about 1.6 KB each" |
+| E-03 | Inspect | "Hidden. age recipients are anonymous by design." | False for `ssh-*` and tag stanzas (4-byte tag, §9/§13) | Use this copy only for X25519/PQ/scrypt. For SSH/tag: "Linked to an SSH/hardware key (probably: Laptop SSH)" (OQ-06) |
+| E-04 | EncryptText | "Armored · **612** characters" | V: the same 86-byte message with a passphrase gives **434** chars | Compute from the real output. Sample: ~430 |
+| E-05 | Encrypt, DlgProgress | "**10** people can open these files", "for IT team (**10** people)" | IT team (8) already contains "Me (work key)" and "IT recovery key" (Contacts). After de-duplication (§3) it's **8**, and Nadia is blocked | Count unique recipient strings after de-dup: "8 keys can open these files" |
+| E-06 | Decrypt | "It was locked for **3 people**" | The header lists stanzas, not people. One person can have several keys, and a plugin can emit several stanzas | "locked for **3 keys**" |
+| E-07 | Decrypt, Unlock, Keys | "None of your **3** keys", "**3** keys in vault" | My keys lists **4** (Work, Old, YubiKey, Laptop SSH) | Derive every count from the vault index. Decide whether hardware stubs count (they live in the vault: yes) |
+| E-08 | AdvEncrypt | `age \` … `-R C:\IT\team-recipients.txt \` … "The copied command has them in full." | POSIX `\` continuation with a Windows path. Doesn't work in cmd.exe or PowerShell. Each PQ key is 1959 chars: 5+ keys overflow cmd.exe's 8191-char limit | Shell-specific rendering (PowerShell backtick / cmd `^` / POSIX `\`). Over the limit, emit `-R recipients.txt` and offer to save that file (D-024) |
+| E-09 | Errors | `failed to decrypt payload`, `header MAC mismatch`, `no age header found`, `recipient type: ssh-ed25519`, `write: no space left on device` | Not real age strings | Show the real text verbatim: `failed to decrypt and authenticate payload chunk, file may be corrupted or tampered with`, `bad header MAC`, `parsing age header: unexpected intro…`, `no identity matched any of the recipients` (+ stanza types), the actual OS error (D-027) |
+| E-10 | Errors | "Not a locked file → **Open normally**" | Launches an arbitrary file with its default handler. A `.age` name may even loop back to AgeDesk | "Show in folder" |
+| E-11 | PaperBackup | "Secret key… IN GROUPS OF FOUR" + "save the key line in a file named key.txt and run age -d -i key.txt" | `age` rejects a key with spaces. Grouped text can't be used as-is | Print the exact 77-char line on one line (fits A4 in mono), optionally the grouped form as a reading aid. Instruction: "type it without spaces". AgeDesk import strips spaces |
+| E-12 | PaperBackup | "Shred old copies when you make a new key." | The old key is still needed for files locked to it (DlgDelete says so) | "Shred it only after this key is deleted from AgeDesk and no files need it." |
+| E-13 | DlgPlugin, Settings, AdvTools | "Prompt from age-plugin-yubikey **v0.5.0**", "Found · v0.5.0" | The plugin protocol and `ClientUI` give only the plugin **name**. A version needs running the binary outside the protocol (OQ-14 trust) | Show name, path and SHA-256. Show the version only if AgeDesk decides to run `--version` after first-use approval (OQ-14) |
+| E-14 | Settings, Sidebar, Main, EmptyHome | "never connects to the internet", "Network access: None", "offline" | Tools has an opt-in GitHub fetch | See OQ-29 |
+| E-15 | Keys, DlgNewKey, Welcome | YubiKey 5C type "**Hardware**" | YubiKey keys are classic (`piv-p256`). D-016 needs "Hardware · classic" / "Hardware · PQ" | Badge "Hardware · classic" plus the mixing note. OQ-26 |
+| E-16 | AdvTools | "recipients.txt that age -R **and SOPS** can read" | SOPS 3.13.3 takes recipients as a comma list (`--age`, `SOPS_AGE_RECIPIENTS`, `.sops.yaml`), not a file (V: `sops --help`) | "…that age -R can read. For SOPS, copy them as a comma-separated list." Add that copy button |
+| E-17 | DlgNewKey | "Classic (X25519) … **Advanced.**" shown in the Simple dialog | The matrix puts classic generation in Advanced only (§5) | Hide the option in Simple. Show it in Advanced with the not-quantum-safe note |
+| E-18 | DlgPlugin | Touch wait and PIN field at the same time. "Asked once per session. **3 tries left**". "Continue" | `ClientUI` calls are sequential (RequestValue, then WaitTimer after 5 s). Tries left and PIN caching aren't reported by the protocol, and each file starts a new plugin process | Two states: (1) PIN request showing the plugin's prompt text verbatim, (2) "Touch your YubiKey" with Cancel only. No invented claims (D-028) |
+| E-19 | EmptyHome | "Only names and dates are kept, never contents." / "Until the team list is in, you can only lock files for yourself or with a passphrase." | Main also shows action and protection type (OQ-11). You can also paste a key or add one contact | "Only names, dates and how files were protected are kept, inside your vault." / "…lock files for yourself, with a passphrase, or for a key someone sent you." |
+| E-20 | Decrypt | "Unpacked straight to disk. No plain copy was left in a temp folder." | Folder extraction must still follow D-013 (no files in place until the stream authenticates to EOF) | Keep the copy. Extract into a hidden staging folder **in the destination** and rename it at the end (D-023) |
+| E-21 | DecryptText, EncryptText | Sample armor lines of 48 chars | The armor writer uses 64 columns and the strict reader rejects short inner lines (§12) | Sample data only. Use real `age -a` output in the next pass |
+| E-22 | Backup, EncryptText | "river-lantern-copper-ankle-meadow-prism" (6), "maple-orbit-tunic-cobalt-ferry" (5) | The CLI generator uses BIP39 words (lantern, prism, tunic, cobalt, ferry aren't in it) and 10 words (OQ-10) | Use the word count picked in OQ-10, with BIP39 sample words |
+| E-23 | VaultPass | "Different from your backup passphrase." at step 2. No generator | The backup passphrase is chosen at step 3. The sitemap planned a generator | Make it static guidance at step 2 and enforce it at step 3. Add a "New words" generator (OQ-10) |
+| E-24 | Welcome | Link goes to `Backup.dc.html` | Skips step 2 (VaultPass) | Prototype link only. The app goes 1→2→3 |
+| E-25 | SharePub vs Keys | "Save to Desktop" vs "Save as .txt" | Same action, two labels | "Save as .txt…" with the Desktop as the default folder |
+| E-26 | SetupDone | Tip "choose **Lock with AgeDesk**". Button "**Open AgeDesk**" | The Explorer menu is "AgeDesk › Lock for…". The user is already in AgeDesk | Tip: "choose AgeDesk › Lock for IT team". Button: "Go to Home" |
+| E-27 | canvas.json | 23 artboards. Note "Missing screens: app start, text, settings, first run, paper backup". Title "(Simple mode)" | 9 artboards are missing from the canvas. The note is out of date. Adv* screens are Advanced | Owner: add them to the canvas, remove the note, add an "Advanced" row |
+| E-28 | DlgProgress | "contracts.tar.age 2.8 GB of 4.1 GB" plus a separate "contracts/ (38 files)" row | Encrypt shows contracts/ as 41.6 MB. The rows look like the same item twice | Sample data only. One row per output file |
+| E-29 | Contacts | Group "Board · **1 classic** · 3" next to "Groups can't mix post-quantum and classic keys." | OQ-09 is resolved (D-018): mixed groups are blocked, so a group with 1 classic + 2 PQ members can't exist (§10 label rule) | Show Board as "Board · classic · 3" (all classic), or keep the PQ members and list the classic contact outside the group with a "needs a new key" note |
+| E-30 | AdvTools, Settings | "SSH keys from GitHub… Fetch keys" card shown as available | OQ-15 is resolved: the GitHub fetch is deferred until after M4 (D-018) | Hide the card in M3/M4. When it ships, show it disabled until the network opt-in is on (OQ-29) |
+| E-31 | Main, SetupDone | "Team list · IT team · **8 people**" | The IT team group holds 8 *keys*, and two of them are "Me (work key)" and "IT recovery key" (Contacts). That's 6 other people, not 8 | "IT team · 8 keys" (D-026) |
+| E-32 | AdvKey | Work key "In groups: IT team, **Board**" | Board has a classic member (E-29). Putting your own PQ key in it makes the group mixed again (§10) | Derive this field from the real group membership. With E-29 fixed, the sample becomes "IT team" |
+| E-33 | AdvEncrypt vs Contacts | The chip "Me" shows `age1pq1v8hd…0m2a` and the chip "Recovery" is an `ssh-ed25519` key | In Contacts, `age1pq1v8hd…0m2a` is the **IT recovery key** (PQ), and Me is `age1pq1qz7m…k3d9`. Both chips are also already inside team-recipients.txt (de-dup, §3) | Sample data only: Me = `age1pq1qz7m…k3d9`. Use an unnamed pasted `ssh-ed25519` key for the mixing example, and show a "Already in team-recipients.txt" note for duplicates |
+| E-34 | PaperBackup vs DlgImport | "choose I already have a key backup, then **Scan or type a paper backup**" | The DlgImport tab is labelled "Paper / QR". Camera scanning is deferred (OQ-33) | "…then **Paper / QR** and type the key (or open a photo of the QR code)." |

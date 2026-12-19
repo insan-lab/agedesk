@@ -119,6 +119,53 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
 - Interop/vector/negative tests in `test/` (build tag-free, skip when `age` CLI missing).
 
 ## D-020 (M2) Sub-agent runs
-- Sub-agents are launched fully detached (`setsid nohup pi -p …`) with logs under
+- Sub-agents are launched fully detached (`systemd-run --user` unit wrapping `pi -p`; plain nohup/setsid children are killed by the harness) with logs under
   `/tmp/agedesk-logs/`. Parallel agents own disjoint package directories and commit only
   their own paths.
+
+## D-021 (M1) Mockup set after export 2d0da6c
+- All 32 `design/*.dc.html` files are the design reference, including the 9 not placed on `canvas.json`. This supersedes the screen list in D-003.
+  Artboards whose Sidebar has `advanced={{ true }}` (AdvEncrypt, AdvKey, AdvTools) are the **Advanced-mode** references. Explorer is the M5 OS-integration reference.
+- `design/` is never edited by agents. Copy and behaviour problems go in `OPEN-QUESTIONS.md` → "Mockup errata" (E-nn), and the app uses the corrected copy.
+
+## D-022 (M1) Sidebar order and the "Tools" item
+- Order: Home, Encrypt, Decrypt, Inspect, My keys, Contacts, **Tools** (Advanced only), Settings, as in `Sidebar.dc.html`.
+  "Advanced tools" in the earlier sitemap is renamed **Tools**. The sidebar also gets a "Vault locked · Unlock" state (no mockup yet).
+
+## D-023 (M1) Folder extraction follows D-013
+- A decrypted tar/zip is extracted into a hidden staging folder **inside the destination folder** and renamed to the final name only after the
+  age stream has authenticated to EOF. On error or cancel, the staging folder is deleted. Nothing goes to the system temp folder, so the Decrypt copy
+  "No plain copy was left in a temp folder" stays true. OQ-19 path rules still apply.
+
+## D-024 (M1) "Equivalent age command" panel
+- The command is shown for the current platform's shell (PowerShell on Windows, POSIX sh elsewhere) with correct quoting and line continuation.
+  Long keys are shortened only in the display. If the full command would exceed 8191 characters (the cmd.exe limit), Copy produces a
+  `-R recipients.txt` form and offers to save that file. The panel never runs anything.
+
+## D-025 (M1) First-run wizard and setup checklist
+- 5 steps as mocked: Create key → Vault passphrase → Back up key → Share public key → Done. Steps 1–2 are required. "Remind me later" at step 3
+  and skipping the team-list import at step 4 leave a "Finish setting up · n of 4" checklist on Home (`EmptyHome.dc.html`) until it's done or dismissed.
+- The first key is always post-quantum (whether YubiKey is allowed as an extra key is OQ-26).
+
+## D-026 (M1) Displayed numbers are computed
+- Shortened-key "N more characters", recipient and key counts, sizes and armored lengths are always computed from real data. Recipient counts
+  are taken **after** de-duplication by recipient string, and they count *keys*, not people. Fixes E-01, E-04, E-05, E-06, E-07.
+
+## D-027 (M1) Error cards show the real message
+- Each decrypt/encrypt error card has a plain explanation and one next step (Errors.dc.html layout). The small technical line is the **exact**
+  library or OS error string (§16), never a paraphrase. Where AgeDesk adds context (e.g. stanza types), it is appended in brackets, clearly separate.
+
+## D-028 (M1) Plugin dialogs mirror the ClientUI calls
+- Each `plugin.ClientUI` callback gets its own dialog state: RequestValue (masked when `secret`), Confirm, DisplayMessage (toast), WaitTimer
+  ("Touch your security key…", Cancel only). The plugin's prompt text is shown verbatim (the library sanitises it), labelled with the plugin name.
+  AgeDesk adds no claims the protocol doesn't provide (tries left, PIN caching, plugin version). Extends D-007, fixes E-18.
+
+## D-029 (M1) Mockup sample data is not binding
+- Names, keys, counts, sizes and file names in the mockups are placeholders. The app takes layout, wording and flow from the mockups, but shows real data
+  and applies the corrected copy from the errata (E-01 … E-34). Errata marked "Sample data only" (E-21, E-28, E-33) need no app work beyond D-026.
+
+## D-030 (M2) Late open questions OQ-25 … OQ-33 and mockup errata
+- Raised after the owner's approval (from the new mockups). The lead adopts their
+  recommendations **provisionally** so work isn't blocked. They're flagged for owner
+  confirmation at the M2 review and not treated as final until then.
+- Mockup errata (E-xx in OPEN-QUESTIONS.md): fix in the implementation, not in `design/`.
