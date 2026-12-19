@@ -282,7 +282,7 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
   low-order point, bad work-factor encoding, wrong file-key length, …) as a per-key failure and went on, ending in
   "no-match". age.Decrypt fails the whole file in that case. It now returns `ErrMalformedStanza` immediately
   (→ `KindMalformedHeader`); "scrypt work factor too large" keeps its own kind. Plugins / encrypted SSH keys still
-  fail per key (D-009). Unit test `TestMalformedNativeStanza`; found by 26 CCTV vectors.
+  fail per key (D-009). Unit test `TestMalformedNativeStanza`; found by the CCTV x25519_*, hybrid_* and scrypt_* malformed-stanza vectors.
 - Truncation: age can't distinguish a payload cut mid-chunk from tampering ("failed to decrypt and authenticate" →
   corrupted); a cut at a chunk boundary / after the header / in the header → truncated; truncated armor mid-line →
   invalid-armor. The UI text for corrupted must therefore say "damaged or incomplete" (OQ-42).
