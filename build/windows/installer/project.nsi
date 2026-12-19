@@ -46,7 +46,6 @@ Name "${APP}"
 OutFile "${OUTFILE}"
 InstallDir "$LOCALAPPDATA\Programs\${APP}"
 InstallDirRegKey HKCU "Software\${APP}" "InstallDir"
-SetShellVarContext current
 ShowInstDetails show
 
 !define MUI_ICON "..\icon.ico"
@@ -74,6 +73,7 @@ Function .onInit
 FunctionEnd
 
 Section "Install"
+  SetShellVarContext current
   SetOutPath "$INSTDIR"
   File "/oname=agedesk.exe" "${GUI_EXE}"
   File "/oname=agedesk-cli.exe" "${CLI_EXE}"
@@ -133,6 +133,7 @@ Section "Install"
 SectionEnd
 
 Section "Uninstall"
+  SetShellVarContext current
   ; Registry: only what Install wrote.
   DeleteRegKey HKCU "Software\Classes\*\shell\AgeDesk.Encrypt"
   DeleteRegKey HKCU "Software\Classes\Directory\shell\AgeDesk.Encrypt"
