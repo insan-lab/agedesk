@@ -152,6 +152,28 @@ export namespace app {
 	        this.pq = source["pq"];
 	    }
 	}
+	export class CheckItem {
+	    ref: string;
+	    kind: string;
+	    name?: string;
+	    text?: string;
+	    class: string;
+	    keys: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new CheckItem(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.ref = source["ref"];
+	        this.kind = source["kind"];
+	        this.name = source["name"];
+	        this.text = source["text"];
+	        this.class = source["class"];
+	        this.keys = source["keys"];
+	    }
+	}
 	
 	export class CopyResult {
 	    clearsInSeconds: number;
@@ -178,6 +200,72 @@ export namespace app {
 	        this.deadlineMs = source["deadlineMs"];
 	        this.secondsLeft = source["secondsLeft"];
 	    }
+	}
+	export class RecipientSel {
+	    contacts: string[];
+	    groups: string[];
+	    keys: string[];
+	    includeMyself: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new RecipientSel(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.contacts = source["contacts"];
+	        this.groups = source["groups"];
+	        this.keys = source["keys"];
+	        this.includeMyself = source["includeMyself"];
+	    }
+	}
+	export class EncryptRequest {
+	    paths: string[];
+	    recipients: RecipientSel;
+	    passphrase: string;
+	    workFactor: number;
+	    armor: boolean;
+	    outDir: string;
+	    pack: string;
+	    overwrite: boolean;
+	    deleteOriginal: boolean;
+	    acceptClassic: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new EncryptRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.paths = source["paths"];
+	        this.recipients = this.convertValues(source["recipients"], RecipientSel);
+	        this.passphrase = source["passphrase"];
+	        this.workFactor = source["workFactor"];
+	        this.armor = source["armor"];
+	        this.outDir = source["outDir"];
+	        this.pack = source["pack"];
+	        this.overwrite = source["overwrite"];
+	        this.deleteOriginal = source["deleteOriginal"];
+	        this.acceptClassic = source["acceptClassic"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class Error {
 	    kind: string;
@@ -592,6 +680,52 @@ export namespace app {
 	        this.error = source["error"];
 	    }
 	}
+	export class PlanItem {
+	    path: string;
+	    name: string;
+	    isDir: boolean;
+	    size: number;
+	    files?: number;
+	    output: string;
+	    outName: string;
+	    renamed: boolean;
+	    error?: Error;
+	
+	    static createFrom(source: any = {}) {
+	        return new PlanItem(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.path = source["path"];
+	        this.name = source["name"];
+	        this.isDir = source["isDir"];
+	        this.size = source["size"];
+	        this.files = source["files"];
+	        this.output = source["output"];
+	        this.outName = source["outName"];
+	        this.renamed = source["renamed"];
+	        this.error = this.convertValues(source["error"], Error);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	
 	export class Policy {
 	    vaultWords: number;
@@ -667,6 +801,51 @@ export namespace app {
 		}
 	}
 	
+	
+	export class RecipientsCheck {
+	    keys: number;
+	    class: string;
+	    items: CheckItem[];
+	    offenders: string[];
+	    tags: number;
+	    plugins: PluginDTO[];
+	    needsClassicConfirm: boolean;
+	    error?: Error;
+	
+	    static createFrom(source: any = {}) {
+	        return new RecipientsCheck(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.keys = source["keys"];
+	        this.class = source["class"];
+	        this.items = this.convertValues(source["items"], CheckItem);
+	        this.offenders = source["offenders"];
+	        this.tags = source["tags"];
+	        this.plugins = this.convertValues(source["plugins"], PluginDTO);
+	        this.needsClassicConfirm = source["needsClassicConfirm"];
+	        this.error = this.convertValues(source["error"], Error);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class Reveal {
 	    keyImage: string;
 	    seconds: number;
@@ -795,6 +974,60 @@ export namespace app {
 	        this.score = source["score"];
 	        this.feedback = source["feedback"];
 	        this.ok = source["ok"];
+	    }
+	}
+	export class TextRequest {
+	    text: string;
+	    recipients: RecipientSel;
+	    passphrase: string;
+	    workFactor: number;
+	    acceptClassic: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new TextRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.text = source["text"];
+	        this.recipients = this.convertValues(source["recipients"], RecipientSel);
+	        this.passphrase = source["passphrase"];
+	        this.workFactor = source["workFactor"];
+	        this.acceptClassic = source["acceptClassic"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class TextResult {
+	    armored: string;
+	    chars: number;
+	    keys: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new TextResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.armored = source["armored"];
+	        this.chars = source["chars"];
+	        this.keys = source["keys"];
 	    }
 	}
 	export class VaultStatus {
