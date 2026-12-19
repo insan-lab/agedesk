@@ -169,3 +169,95 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
   recommendations **provisionally** so work isn't blocked. They're flagged for owner
   confirmation at the M2 review and not treated as final until then.
 - Mockup errata (E-xx in OPEN-QUESTIONS.md): fix in the implementation, not in `design/`.
+
+## D-031 (M2-B) Vault layout details (implements OQ-01 A + public index)
+- `vault.age` plaintext = identity lines, each preceded by `# agedesk-key: {json}`; settings in
+  `# agedesk-vault: {json}` (version, scrypt logN, SSH epoch, history on/off); history in
+  `# agedesk-history: {json}` lines. All metadata are comments, so the decrypted vault is a valid `age -i` file (tested).
+- SSH keys: `ssh-<shortid>-<epoch>.age` = scrypt(original PEM) under the vault passphrase. The epoch bumps on
+  passphrase change; `vault.age` is the commit point, so a crash mid-change leaves a consistent set.
+- `vault.age.bak` = previous `vault.age`. Exception: **key deletion, passphrase change, clearing/disabling history
+  replace the `.bak` with the new vault too** ("purge"), so deleted secrets, old passphrases and cleared history don't linger.
+  Orphaned SSH files are garbage-collected (kept while the `.bak` references them).
+- `index.json` = `{id, public}` only (no labels, no types). Plugin keys without a known recipient aren't indexed.
+- Vault scrypt logN default 18, accepted 15–22. The passphrase-strength policy (OQ-02) is enforced by the caller (UI, passgen), the vault only rejects empty.
+- History is buffered in memory and written on Lock / `FlushHistory` (avoids one scrypt run per operation); a crash loses unflushed entries. Max 500 entries.
+- "Lock on screen lock / suspend" (OQ-02) is the GUI's job: it calls `Vault.Lock()`.
+
+## D-032 (M2-B) Keys
+- Short ID = RFC 4648 base32 (uppercase, no padding) of SHA-256(canonical recipient), first 16 chars, `XXXX-XXXX-XXXX-XXXX`.
+  Plugin keys without a recipient: same over `"agedesk-plugin-identity:" + identity` (never shown as a public ID).
+- SSH private keys are stored as the original PEM (OQ-03). Encrypted PEM/PKCS#1 without embedded public key needs the `.pub`
+  or the SSH passphrase once at import (used only to derive the public key, then discarded).
+- Backups: native/plugin keys → scrypt(keys.txt layout incl. `# label:`), usable with `age -d -i`. An SSH key is backed up
+  **alone** as scrypt(PEM) (restore with `age -d backup.age > id_x`), because an identity list can't hold PEM.
+- Backup check: random-blob round trip for keys usable without interaction; byte comparison for passphrase-protected SSH and plugin keys (no prompts, no plugin execution).
+- SOPS export: allowed for PQ and X25519 only. The new file = old bytes + appended blocks (`# added by AgeDesk <date> <label>`),
+  written atomically 0600/owner-ACL; already present keys skipped; symlinked keys.txt is followed; aborts with
+  `ErrSOPSChanged` if the file changed between read and write. Path: `SOPS_AGE_KEY_FILE`, else `os.UserConfigDir()/sops/age/keys.txt`
+  (sops' own rule; `$XDG_CONFIG_HOME` on macOS).
+- Pasted identities: inner whitespace is removed and all-lowercase keys are uppercased (paper backups, E-11).
+
+## D-033 (M2-B) Recipients, contacts, groups
+- `recipients.Parse` is strict (CLI parity); `ParseLenient` strips BOM/whitespace/CRLF, lowercases an all-uppercase
+  Bech32 key and drops a trailing `# comment`. Imports collect per-line skips (unsupported SSH type, malformed,
+  duplicate, too long) instead of aborting; a secret key line aborts the whole import (line number only).
+- Mixing classes: PQ (`age1pq1`, `age1tagpq1`), classic (`age1`, `ssh-*`, `age1tag1`, plugins `yubikey`/`se`/`tpm`),
+  passphrase, unknown-plugin (all other plugins). Unknown plugins never block in `CheckMix` (only the plugin knows its
+  labels; `age.Encrypt` stays final); the UI should warn.
+- `contacts.json` is written atomically **with owner-only permissions** although public keys aren't secret: it reveals who the user works with.
+
+## D-034 (M2-B) Plugins
+- Trust store `plugin-trust.json` (data dir, owner-only): name → {path, sha256, approved_at}. `Require(name)` resolves
+  like the library (`exec.LookPath("age-plugin-"+name)`) and returns a `*PluginTrustError` (Is `ErrNotTrusted` / `ErrTrustChanged`) carrying path+hash for the dialog.
+  Residual TOCTOU: the library resolves PATH again when it starts the plugin (accepted, OQ-13).
+- `Bridge` implements `plugin.ClientUI` via an `emit(Prompt)` callback + `Respond/Cancel/CancelAll`; every callback
+  error is emitted as a `KindError` prompt before being returned (D-007). Prompts never carry secrets.
+- Tests use the test binary itself as a fake `age-plugin-uitest` (re-exec with `AGEDESK_FAKE_PLUGIN=1`), mirroring M1's uiplug.
+
+## D-035 (M2-A) secure / crypt
+- `secure`: temp file `.agedesk-tmp-<name>-*` in the destination folder; secret → 0600 (Unix, verified by re-stat) or a
+  protected DACL with exactly two ACEs, current user + SYSTEM (Windows, `SetNamedSecurityInfo`). Non-secret outputs get 0644.
+  No-clobber commit is atomic: `link(2)` on Unix (fallback check-then-rename where hard links aren't supported),
+  `MoveFileEx` without `REPLACE_EXISTING` on Windows. `ErrPermsUnsupported` + `SupportsOwnerOnly(dir)` let the UI warn on FAT/exFAT (OQ-07).
+- `crypt.Decrypt*` implement D-009 steps 1–3/6 generically: header parsed once, scrypt-only files use the passphrase, other
+  identities are tried **one at a time** with `age.DecryptHeader` (native first, stable order); a hard failure of one identity
+  (missing plugin, cancelled prompt) is recorded in `NoMatchError.Failures` and the next identity is tried. A bad header MAC
+  after a successful unwrap stops immediately. The payload is then decrypted with `NewInjectedFileKeyIdentity`; the file key is zeroed.
+  Plugin pre-filtering by stanza type/tag (D-009 step 5) stays with the caller (plugins package).
+- Decrypted file output is not owner-only by default (`DecryptFileOptions.Private` opt-in), matching CLI behaviour; ciphertext outputs 0644.
+- Progress: plaintext bytes for encryption, (armored) ciphertext bytes read for decryption; throttled to 50 ms + one final call.
+- `Classify`/`Describe` map errors to stable kind keys (`"wrong-passphrase"`, `"needs-plugin"`, …) for i18n; `Info.Technical`
+  keeps the exact library text (D-027). Error strings were verified by tests against age v1.4.0.
+- Text helpers always armor; in-memory limit 16 MiB plaintext. Seekable access (`NewReaderAt`/`OpenSeekable`) refuses armored files.
+- Mixing pre-check: `RecipientClass` by concrete type (HybridRecipient/tag hybrid → PQ; X25519/SSH/tag classic/label-less → classic;
+  Scrypt → passphrase; plugin → unknown, left to `age.Encrypt`). `CheckClasses` lets the recipients package pass string-based classes.
+
+## D-036 (M2-A) pack / inspect / passgen
+- `pack`: tar entries are `<folder>/<rel path>`; uid/gid/uname/gname and atime/ctime are **not recorded** (privacy). Symlinks,
+  devices, sockets and pipes are skipped and reported, never followed. A file that shrinks/grows while packing aborts the job.
+  Zip is stored (no compression) unless `Compress` (Advanced).
+- Extraction (OQ-19, D-023): staging folder `.agedesk-extract-*` inside the destination, writes via `os.Root`; unsafe paths
+  (`..`, absolute, drive letters, UNC, NUL; on Windows also reserved names, `:`, trailing dot/space, `<>"|?*`) and special entries are
+  **skipped and reported** (not fatal); duplicates never overwrite. Limits: 100 000 entries, 1 TiB total (caller can tighten) → error.
+  The age stream is drained to EOF before the staging folder is renamed (no-clobber: `renameat2(RENAME_NOREPLACE)` on Linux,
+  `MoveFileEx` on Windows). Binary files are extracted via `DecryptReaderAt` (zip or tar); armored files stream (tar only).
+  Extracted file modes are `(mode & 0755) | 0600` (setuid/setgid/sticky and group/other write dropped).
+- `inspect`: built on `crypt.ReadHeader` (`age.ExtractHeader` + armor detection). `CompatJSON()` is byte-identical to
+  `age-inspect --json` (golden test against the installed v1.4.0 binary, file and stdin modes, all native stanza types plus
+  plugin/grease/unknown). Extended JSON adds `agedesk_*` fields only. Key matching (OQ-06 B): unwrap with X25519/PQ/unencrypted-SSH
+  identities only (never plugins, passphrases, encrypted SSH keys), tag match for ssh-* and p256tag(v2)/mlkem768p256tag(v2) from
+  public keys. A bad header MAC after an unwrap sets `HeaderTampered`.
+- `passgen`: BIP39 English list embedded from age v1.4.0 `cmd/age/wordlist.go` (BSD-3, attributed; SHA-256 checked in tests),
+  `-` separator, same as the CLI. No new dependency: strength is a built-in zxcvbn-style DP estimator (wordlist words, a small
+  common-password list, leet, case, repeats, sequences, keyboard rows, years, pessimistic letter runs, brute force). Score
+  thresholds in bits: 0 <25, 1 <40, 2 <55, 3 <70, 4 ≥70 (stricter than zxcvbn's guess thresholds; see OQ-39).
+
+## D-037 (M2) Sub-agent launch correction (supersedes D-020 wording)
+- `setsid nohup` children were NOT killed. They show up in `ps` as `pi`, not `pi -p`, so the
+  lead's check missed them and launched duplicates. Duplicate M2-A/M2-B agents ran in parallel;
+  the final tree was verified (vet linux+windows, all tests pass).
+- From now on: launch only via `systemd-run --user --unit=agedesk-<name>` (one unit name per
+  task, so a duplicate fails to start). Check with `systemctl --user list-units 'agedesk-*'`
+  and `pgrep -x pi` before spawning.
+- Late OQ-34 … OQ-41 and D-031 … D-036 are provisionally adopted (as D-030) for the M2 review.

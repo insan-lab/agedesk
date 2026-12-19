@@ -264,3 +264,61 @@ Fix these in the next mockup pass, or in the app copy if the mockup isn't update
 | E-32 | AdvKey | Work key "In groups: IT team, **Board**" | Board has a classic member (E-29). Putting your own PQ key in it makes the group mixed again (§10) | Derive this field from the real group membership. With E-29 fixed, the sample becomes "IT team" |
 | E-33 | AdvEncrypt vs Contacts | The chip "Me" shows `age1pq1v8hd…0m2a` and the chip "Recovery" is an `ssh-ed25519` key | In Contacts, `age1pq1v8hd…0m2a` is the **IT recovery key** (PQ), and Me is `age1pq1qz7m…k3d9`. Both chips are also already inside team-recipients.txt (de-dup, §3) | Sample data only: Me = `age1pq1qz7m…k3d9`. Use an unnamed pasted `ssh-ed25519` key for the mixing example, and show a "Already in team-recipients.txt" note for duplicates |
 | E-34 | PaperBackup vs DlgImport | "choose I already have a key backup, then **Scan or type a paper backup**" | The DlgImport tab is labelled "Paper / QR". Camera scanning is deferred (OQ-33) | "…then **Paper / QR** and type the key (or open a photo of the QR code)." |
+
+---
+
+# M2-B additions (keys, vault, recipients, plugins)
+
+## OQ-34 Plugin PQ classification without running the plugin
+`recipients` treats `yubikey`, `se`, `tpm` plugin recipients as classic (OQ-26) and every other plugin as "unknown"
+(allowed in groups and selections, warned, library decides at encrypt time). Should unknown plugins instead be blocked from
+PQ groups until a successful encryption has revealed their labels (AgeDesk could cache the label set per plugin)?
+Recommendation: cache labels after the first successful wrap (M4), keep "warn, don't block" until then.
+
+## OQ-35 SOPS and SSH recipients in the comma-list export (E-16)
+`recipients.CommaList` omits `ssh-*` keys because their encoding contains spaces. Whether SOPS 3.13 accepts SSH
+recipients in `--age` / `.sops.yaml` is **UNVERIFIED**. Recommendation: verify in the M2 interop tests; if supported, export them in `.sops.yaml` form instead.
+
+## OQ-36 [SEC] Vault `.bak` purge semantics (D-031)
+The `.bak` is replaced by the current vault after key deletion, passphrase change and history clearing, which means
+those three operations have no "undo" on disk. Is that the desired trade-off (vs. keeping a true previous version)?
+Recommendation: yes — "deleted means deleted" and an old passphrase must not keep working.
+
+## OQ-37 SSH key backups aren't `age -i` files
+An SSH backup is scrypt(PEM); `age -d -i backup.age` doesn't work for it (the CLI expects an identity list inside).
+The paper/backup instructions must say "decrypt it first: `age -d backup.age > id_ed25519`". OK, or should SSH keys be excluded from "Back up" in Simple mode?
+
+---
+
+# M2-A additions (secure, crypt, pack, inspect, passgen)
+
+## OQ-38 Decrypt output name when the input doesn't end in `.age`
+`crypt.DecryptedName` strips `.age`; anything else gets `.decrypted` appended (`notes.txt` → `notes.txt.decrypted`). The CLI has
+no default (needs `-o`). Alternatives: ask with a Save dialog every time, or use `name (decrypted).ext`. Recommendation: keep
+`.decrypted` as the pre-filled name in the Save dialog.
+
+## OQ-39 [SEC] Strength score thresholds (OQ-02 "zxcvbn score ≥ 3")
+The built-in estimator scores in bits: 0 <25, 1 <40, 2 <55, **3 <70**, 4 ≥70. So "score ≥ 3" means ≥ 55 estimated bits
+(≈ 5 random BIP39 words; a random 10-char alphanumeric password ≈ 59 bits). zxcvbn's own thresholds are much lower (score 3 ≈ 27–33 bits).
+The estimator has only a small dictionary (BIP39 + ~150 common passwords), so for unknown words it assumes ~2.5 bits/letter
+(pessimistic for random letters). Confirm the thresholds, or require generated passphrases only for the vault/backups.
+
+## OQ-40 Detecting packed folders on decrypt
+`pack.Detect` recognises tar (`ustar` magic) and zip (`PK\x03\x04`). Office files (.docx/.xlsx), .jar, .apk are also zip, and a
+user can encrypt a plain .tar. Recommendation: offer "Extract folder" only when the encrypted name ends in `.tar.age`/`.zip.age`
+**and** the content matches; otherwise just save the file. Zip inside **armored** files can't be extracted without a temp
+file (no random access), so AgeDesk refuses (`ErrZipArmored`) — acceptable since folders are armored only in Advanced?
+
+## OQ-41 Packing errors: skip or abort?
+Unreadable files (permission denied) and files that change during packing currently **abort** the whole folder encryption
+(partial output removed). `tar` would warn and continue. Recommendation: keep aborting in Simple mode (the user expects a
+complete copy, especially before "delete original"); Advanced could offer "skip unreadable files".
+
+## OQ-38 (process) Duplicate M2-B agent run
+Two M2-B agents ran at the same time: an earlier `nohup`/`setsid` launch (PID 458982, still logging to `/tmp/agedesk-logs/m2b.log`) and the
+`agedesk-m2b.service` unit. They overwrote each other's files in `internal/keys`. The `systemd-run` instance withdrew its own files, waited for the
+earlier one to exit, and then verified its commits (d00c8c8, 56790de, b2e67c5, 57f504b). The same thing happened with M2-A (PID 458981).
+D-020's statement that plain nohup/setsid children are killed is **not true** on this host. Lead: check `pgrep -f "^pi"` before you spawn agents.
+M2-A side (`agedesk-m2a.service`): it restored the duplicate's `internal/secure` files that it had briefly overwritten (they were never committed), deleted its own
+uncommitted files, waited for PID 458981 to exit, and then verified that agent's commits (8a0ca74, 220f19e, 1146ecd, a262b84, d58d122, 5cf4d4b):
+vet (linux/windows/darwin), `-race` tests and the `AGEDESK_LARGE=1` 1 GiB test (peak HeapInuse 1.4 MiB) all pass. No code changes were needed.
