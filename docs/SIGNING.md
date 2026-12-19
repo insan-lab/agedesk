@@ -14,7 +14,7 @@ installer). Nothing in the repo contains a certificate or key.
 ## CI wiring (`release.yml`, windows job)
 - GitHub → Settings → Secrets and variables → Actions → **Repository secrets** (or an Environment with required reviewers, better):
   `WIN_SIGN_PFX_B64` = `base64 -w0 cert.pfx`, `WIN_SIGN_PASSWORD` = its password. Optional repository *variable* `WIN_SIGN_TIMESTAMP` (RFC 3161 URL; default DigiCert's).
-- If both exist the "Prepare signing" step decodes the PFX to `$RUNNER_TEMP`, sets `SIGN_HOOK=build/windows/sign.sh`, and `build/windows/package-windows.sh` signs `agedesk.exe`
+- The secrets are given only to the "Prepare signing" and "Build, package, sign" steps, not to the whole job (F-08), so `npm ci` and other steps never see them. If both exist the "Prepare signing" step decodes the PFX to `$RUNNER_TEMP`, sets `SIGN_HOOK=build/windows/sign.sh`, and `build/windows/package-windows.sh` signs `agedesk.exe`
   and `agedesk-cli.exe` **before** they go into the zip and installer, then signs the installer. The PFX is deleted in an `always()` step. If a secret is missing the step is skipped
   and the job prints a warning. Secrets are never available to pull-request workflows from forks, and only `release.yml` (tag push) uses them.
 - Always timestamp (`-ts`): the signature stays valid after the certificate expires.
