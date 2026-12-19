@@ -3,7 +3,7 @@
   // (public keys only). Counts are keys, not people (D-026). Group class
   // chips follow the mixing rule (mixed groups can't exist, E-29). "Me"
   // rows are your own keys (include myself).
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { api, call, type app } from '../lib/api';
   import { t } from '../lib/i18n.svelte';
   import { formatDate } from '../lib/format';
@@ -29,6 +29,8 @@
   let me = $state<MeKey[]>([]);
   let loaded = $state(false);
   let sel = $state('all');
+  // The biggest group is shown first (Contacts.dc.html opens the team list).
+  let picked = false;
   let dialog = $state<Dlg>('');
   let target = $state<app.ContactDTO | null>(null);
   let busy = $state(false);
@@ -44,6 +46,8 @@
         labels = new Map(ks.map((k) => [k.public, k.label]));
       }
       me = mine.map((r) => ({ public: r.text, label: labels.get(r.text) ?? t('contacts.myKey'), cls: r.class as KeyClass, kind: r.kind }));
+      if (!picked && book.groups.length) sel = [...book.groups].sort((a, b) => b.keys - a.keys)[0].id;
+      picked = true;
       if (sel !== 'all' && !book.groups.some((g) => g.id === sel)) sel = 'all';
     } catch (e) {
       toastError(e as AppError);
@@ -62,7 +66,7 @@
   });
   $effect(() => {
     void session.epoch;
-    if (loaded) load();
+    if (untrack(() => loaded)) load();
   });
 
   const group = $derived(book.groups.find((g) => g.id === sel) ?? null);
@@ -207,10 +211,10 @@
             <table class="table">
               <thead>
                 <tr>
-                  <th scope="col" class="w28">{t('contacts.col.name')}</th>
-                  <th scope="col" class="w18">{t('contacts.col.type')}</th>
+                  <th scope="col">{t('contacts.col.name')}</th>
+                  <th scope="col">{t('contacts.col.type')}</th>
                   <th scope="col">{t('contacts.col.public')}</th>
-                  <th scope="col" class="w16">{t('contacts.col.added')}</th>
+                  <th scope="col">{t('contacts.col.added')}</th>
                   <th scope="col" class="w-act"><span class="visually-hidden">{t('contacts.col.actions')}</span></th>
                 </tr>
               </thead>
@@ -357,7 +361,7 @@
     align-items: flex-start;
   }
   .groups {
-    flex: 0 0 220px;
+    flex: 0 0 210px;
     padding: 18px 10px 10px;
     gap: 6px;
   }
@@ -471,15 +475,6 @@
   .scroll {
     overflow-x: auto;
   }
-  .w28 {
-    width: 28%;
-  }
-  .w18 {
-    width: 18%;
-  }
-  .w16 {
-    width: 16%;
-  }
   .w-act {
     width: 1%;
   }
@@ -510,7 +505,7 @@
   }
   .mini {
     min-height: 32px;
-    padding: 0 6px;
+    padding: 0 4px;
     border: 0;
     background: transparent;
     color: var(--text-muted);

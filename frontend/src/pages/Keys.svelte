@@ -3,7 +3,7 @@
   // created date and backup status; the selected key's "Share your public
   // key" and "Backup & private key" panels. In Advanced mode "Details"
   // opens the AdvKey.dc.html view (KeyDetails).
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { api, call, type app } from '../lib/api';
   import { t } from '../lib/i18n.svelte';
   import { formatDate } from '../lib/format';
@@ -66,7 +66,7 @@
 
   $effect(() => {
     void session.epoch;
-    if (loaded) load();
+    if (untrack(() => loaded)) load();
   });
 
   function close() {
