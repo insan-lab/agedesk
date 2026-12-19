@@ -1,5 +1,5 @@
 name: Release
-# Tag v* -> Linux .deb + AppImage, Windows installer + portable zip, SHA256SUMS, draft GitHub release. No telemetry.
+# Tag v* -> Linux .deb + AppImage, Windows installer + portable zip, SHA256SUMS, public GitHub release (tags with a hyphen, e.g. v0.2.0-rc1, are pre-releases). No telemetry.
 on:
   push:
     tags: ['v*']
@@ -99,9 +99,10 @@ jobs:
         with: { path: out, merge-multiple: true }
       - name: SHA256SUMS
         run: cd out && sha256sum * > SHA256SUMS && cat SHA256SUMS
-      - name: Draft release
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --draft \
+          pre=""; case "$GITHUB_REF_NAME" in *-*) pre="--prerelease";; esac
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" $pre \
             --title "AgeDesk $GITHUB_REF_NAME" --notes "Verify downloads with: sha256sum -c SHA256SUMS"

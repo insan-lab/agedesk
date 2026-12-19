@@ -62,7 +62,7 @@ the browser URL) the new bindings returned the expected shapes and events; decry
 
 **M5-B done** (D-062 … D-064, OQ-82 … OQ-86; `docs/WINDOWS.md`, `REPRODUCIBLE.md`, `SIGNING.md`, `MANUAL-TESTS.md`): per-user NSIS installer (`build/windows/installer/project.nsi`: no admin,
 HKCU `.age` association, Explorer Encrypt/Decrypt entries, Start menu, uninstaller that keeps `%AppData%\AgeDesk`); `make package-windows` cross-builds `agedesk.exe` + `agedesk-cli.exe`
-from Linux (no mingw) into a portable zip (+ installer when `makensis` exists); `.github/workflows/ci.yml` (ubuntu + windows) and `release.yml` (tag `v*`, `SHA256SUMS`, draft release,
+from Linux (no mingw) into a portable zip (+ installer when `makensis` exists); `.github/workflows/ci.yml` (ubuntu + windows) and `release.yml` (tag `v*`, `SHA256SUMS`, public release,
 optional signing); actions pinned by SHA. **Verified here:** the Windows exe/zip and the Linux binary rebuild byte-identically (`make repro-check`, different directory), `make vet` (incl. GOOS=windows/darwin),
 workflow YAML parses. **Not verified:** the `.nsi` was never compiled (no `makensis`), nothing ran on Windows, CI/release never ran (no remote), `actionlint` not available, AppImage not built locally (OQ-82, OQ-83).
 
@@ -109,7 +109,7 @@ Provisional items D-041 … D-053 and OQ-45 … OQ-61. Lead recommendations:
 - Phone scanning of the PQ public-key QR and the paper-backup QR.
 - Windows code-signing certificate.
 - A GitHub remote (`insan-lab/agedesk` (created)) so CI can run; fix what the first run reports (the `.nsi` was never compiled, `release.yml` never ran).
-- Fill the security contact in `SECURITY.md`; `make vulncheck` once; decide the M3/M4 review items; then tag `v0.1.0` (the release workflow creates a draft).
+- Fill the security contact in `SECURITY.md`; `make vulncheck` once; decide the M3/M4 review items; then tag `v0.1.0` (the release workflow publishes it).
 
 **Deferred until after M6:** GitHub SSH key fetch, key rotation and re-locking files, live camera QR scanning, Bengali translation.
 
