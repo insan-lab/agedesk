@@ -59,7 +59,7 @@ JS: `frontend/src/lib/api.ts` → `api.<Service>.<Method>()`; generated bindings
   needsClassicConfirm, error}`; `Plan(paths, outDir, pack, overwrite)` → `PlanItem[] {path, name, isDir, size, files, output, outName,
   renamed, replaces, error}`; `StartEncrypt(EncryptRequest)` → job id (see Events); `Cancel(jobId)`; `EncryptText(TextRequest)` →
   `{armored, chars, keys}`; `SaveText(armored, path, overwrite)`; `ReadRecipientsFile(path)` → `{keys, skipped}`.
-  `Decrypt/Inspect` → `not-implemented` until M4-B. `RecipientSel = {contacts, groups, keys, includeMyself}`.
+  `RecipientSel = {contacts, groups, keys, includeMyself}`.
   `EncryptRequest = {paths, recipients, passphrase, workFactor, armor, outDir, pack, overwrite, deleteOriginal, acceptClassic}`.
   Error kinds added: `classic-blocked`, `classic-confirm`, `delete-needs-myself`, `verify-failed`, `output-not-folder`, `empty-text`, `not-locked-text`.
 
@@ -86,3 +86,22 @@ Screenshots: `scripts/screenshots.sh [outdir] [filter]` with the job list in `sc
 names), `command.ts` (age command per shell), `drop.ts` (Home drop routing), `jobs.svelte.ts` (job store + events), `incoming.svelte.ts`
 (paths handed between screens), `format.ts` (`formatBytes`, `etaParts`). Mock: `lib/mock.ts` simulates jobs (`?freeze=1` pins the dialog
 mid-way, `?drop=<paths>` pre-fills Encrypt, `?pick=<names>`, `?mode=pass`, `?delete=1`, `?text=`).
+
+## Crypto: decrypt, preview, inspect, tools (M4-B, D-056)
+- `PlanDecrypt(paths, outDir, extract, overwrite)` → `DecryptItem[] {path, name, size, armor, passphrase, workFactor, canExtract, extract, output, outName,
+  renamed, replaces, error}` (header only). `StartDecrypt({paths, passphrase, outDir, extract, overwrite})` → job id; events as for encrypt, with
+  `JobResult {input, output, bytes, kind: file|folder, files, skipped, openedWith, openedClass: yes|no|passphrase|unknown, error}`. A `no-match` error has
+  `params {keys, recipients, pq, stanzaTypes}`; plugin errors have `params.plugin` (and `path`/`sha256` for not-trusted).
+- `Preview(path, passphrase)` → `{kind: text|image, name, size, text | dataUrl, mime}`; limits 1 MiB / 10 MiB; errors `too-large`, `no-preview`, `passphrase-required`, `wrong-passphrase`, `vault-locked`.
+- `DecryptText({text, passphrase})` → `{text, chars, openedWith, openedClass, passphrase}`; `SavePlainText(text, path, overwrite)`.
+- `Inspect(path)` → `{path, name, dir, size, version, postquantum, armor, stanza_types, sizes{header, armor, overhead, minPayload, maxPayload, …}, types[{type, count,
+  postquantum, algorithm, linkable}], passphrase, workFactor, workFactorTooHigh, recipients, matches[{index, label, confidence: can-open|probably, stanza}], checked, json}`.
+- `ConvertArmor(path, outPath, overwrite)` → whether the new file is armored; `CheckRecipientsFile(path)` → `{lines[{line, text, kind, class, label, error}], keys, class, error}`.
+- Error kinds added: `not-archive`, `zip-armored`, `archive-too-many-entries`, `archive-too-large`, `archive-unsafe`, `archive-unsupported`, `no-preview`; `needs-plugin` also for an approved-but-missing plugin key.
+- `ExtractOptions.StripRoot` (Go, `pack`): see OQ-69.
+
+## Frontend building blocks (M4-B)
+`pages/Decrypt.svelte` (+ `decrypt/FilesTab`, `TextTab`), `pages/Inspect.svelte`, `pages/Tools.svelte`; `dialogs/DlgPassphrase`, `DlgPlugin`; `components/ErrorCard`.
+`lib/`: `decrypt.ts` (blocker, previews, paste detection), `errorActions.ts`, `prompts.ts` + `prompts.svelte.ts` (plugin prompt queue), `inspect.ts` (bar segments,
+recipient kinds). Mock: `lib/mock.ts` steers by file name (`wifi` = passphrase file, `board` = not for me, `broken` = damaged, `*.tar.age` = folder,
+`png` = image, `ssh` = SSH recipient); presets `?prompt=secret|confirm|waiting`, `?preview=1`, `?ctext=1`.

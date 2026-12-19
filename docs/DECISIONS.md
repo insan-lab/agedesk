@@ -511,3 +511,55 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
 - Skipped backup check (OQ-59, owner review item 3): a file backup with no passed test is "Backed up, not tested" in My keys, and
   Home keeps the setup step ("Test your key backup") and the Protection row ("Saved, not tested. Test it") until a check passes.
   Paper, restored and "I backed it up" backups can't be tested and count as done.
+
+## D-056 (M4-B) Decrypt, preview, inspect and tool services (`internal/app/decrypt.go`)
+- **Same jobs model as encrypt.** `Crypto.StartDecrypt(req)` returns a job id; `job:progress/done/error` are unchanged. The loop moved into
+  `runItems`, shared by encrypt and decrypt (`JobResult` gained `kind`, `files`, `skipped`, `openedWith`, `openedClass`). `PlanDecrypt(paths,
+  outDir, extract, overwrite)` reads only each header and returns what the file needs (key / passphrase + work factor / packed folder) and the
+  output name (`.age` stripped, `.decrypted` when there is no `.age`, `(2)` when taken, OQ-38/OQ-20). Nothing is written or unlocked.
+- **Keys**: all unlocked identities are tried one at a time, native first (D-009, `crypt.FindFileKey`). A plugin key is used only if its plugin is
+  approved (`trust.Require`); if the file then matches nothing, the error is the plugin's (`plugin-not-trusted` with name/path/SHA-256 for
+  DlgTrustPlugin, or `needs-plugin` when it isn't installed) instead of a misleading "not locked for you". Passphrase files need no vault.
+  The job's result says which key opened each file (label + PQ class) and counts as vault activity while running.
+- **Errors**: a file that fails does not stop the batch; `job:error` is only for "nothing succeeded" and cancel. A `no-match` error carries
+  `keys` (tried), `recipients` and `pq` for the "None of your 3 keys can open this" text, and `stanzaTypes`. Work factor above 22 is refused while
+  planning (`work-factor-too-high`, OQ-22). New kinds: `not-archive`, `zip-armored`, `archive-too-many-entries`, `archive-too-large`,
+  `archive-unsafe`, `archive-unsupported` (from `pack`) and `no-preview`.
+- **Folders (OQ-40, OQ-19)**: "Extract folders" applies only to names ending `.tar.age`/`.zip.age`. It streams through `pack.DecryptAndExtract`
+  into a hidden staging folder that is renamed into place after the whole stream authenticated; unsafe names, links, devices are skipped and
+  counted, never written. AgeDesk's own packs have one top-level folder, so extraction passes the new `ExtractOptions.StripRoot` (otherwise the
+  result would be `contracts/contracts/…`); the default of the `pack` package is unchanged. "Keep as .tar instead" decrypts the same file as a file.
+  Extraction never overwrites (a taken name gets `(2)`), even in Advanced.
+- **Preview (OQ-18)**: `Crypto.Preview(path, passphrase)` decrypts in memory (reader limited to the cap + 1 byte, so a too-big file is
+  refused without reading it all): text ≤ 1 MiB (valid UTF-8, no NUL), png/jpg/gif/webp ≤ 10 MiB whose content sniffs as that type
+  (`data:` URL, CSP already allows `img-src data:`). SVG, PDF, archives and Office files are never previewed. It is opt-in per file; the UI keeps
+  the result only in page state and drops it on Hide, on leaving the screen and when the vault locks.
+- **Text**: `DecryptText({text, passphrase})` trims the paste, reads the header first (`passphrase-required` so the UI can ask, work factor
+  check), then decrypts in memory (`crypt.DecryptText`, ≤ 16 MiB). Non-UTF-8 plaintext is refused (`not-utf8`). The page shows it read-only, Copy
+  uses `Clipboard.CopySecret`, Hide / leaving / lock / 2 minutes drop it. `SavePlainText` writes it only on an explicit Save (owner-only perms).
+- **Inspect**: `Crypto.Inspect(path)` = `inspect.InspectFile` + OQ-06 B: with the vault unlocked, native keys are unwrapped ("Can open: Work key");
+  my keys' and contacts' public keys give "Probably for: … (tag match)" for SSH/tag stanzas; never calls a plugin. `json` is exactly
+  `age-inspect --json`. `checked` says whether the vault was unlocked. Header only, no green "OK" (OQ-17).
+- **Tools** (Advanced): `ConvertArmor(path, out, overwrite)` copies header + payload between armored and binary through a temp file without
+  decrypting; `CheckRecipientsFile(path)` reports each line (key, label, class, or why it was skipped) and the mixing result; "Build a
+  recipients file" uses the existing `Contacts.ExportGroup`. Re-lock for new people, lock whole folder, GitHub keys, protect an identity file,
+  key rotation are shown disabled with "Coming later" (OQ-32 stays post-M6).
+
+## D-057 (M4-B) Decrypt / Inspect / Tools screens, plugin dialogs, ErrorCard
+- `pages/Decrypt.svelte` = Files | Text. Files: list with what each file needs, "Extract folders", output folder, Advanced overwrite (confirmed), a
+  summary bar whose button says why it's disabled (`decryptBlocker`, unit-tested). A passphrase file asks `DlgPassphrase` before the job; a wrong
+  passphrase comes back as that file's result (`wrong-passphrase`) and the dialog opens again for just those files. The passphrase lives in the page
+  variable until the files are done and is dropped on completion, cancel and leaving. Results stay on the page: opened with (key + badge),
+  inside (file / packed folder · N files), saved to; the progress dialog closes itself for decrypt jobs while the Decrypt page is open.
+- `route decrypt` no longer needs the unlocked vault (a passphrase file doesn't); key files show "Your vault is locked" with an Unlock vault button
+  (the paths are handed over through `incoming` so they survive the Unlock screen).
+- `components/ErrorCard.svelte` + `lib/errorActions.ts`: every error kind renders title (if `errors.<kind>.title` exists), what happened, the next step,
+  buttons (Copy my public key, Check this file, Ask for a new copy [copies a ready-made message, nothing is sent], Copy details for IT, Enter
+  passphrase, Unlock vault, Try again, Choose another folder, Plugins / approve plugin via DlgTrustPlugin) and the technical line (D-027).
+  `Alert` stays for inline notices.
+- `dialogs/DlgPlugin.svelte` (mounted in `App.svelte`) shows the current `plugin:prompt` (`lib/prompts.ts` decides the queue: questions first,
+  one "touch your key" notice per plugin, an `error` prompt closes its `ref`). Secret/public values go out through `Plugins.Respond`, Cancel through
+  `Plugins.Cancel`; Cancel on "touch your key" cancels the running job. `message` prompts become toasts. The progress dialog hides while a prompt is up.
+- `pages/Inspect.svelte` follows Inspect.dc.html with the corrected copy (E-03: "Hidden" only for anonymous recipients; ~1.6 KB per PQ recipient;
+  "Header only, contents aren't checked", OQ-17); Advanced adds the JSON view + copy. "Try to unlock" hands the path to Decrypt.
+- `pages/Tools.svelte` (Advanced) implements check / build recipients file, armored ↔ binary, header JSON and links to plugins; the rest is disabled.

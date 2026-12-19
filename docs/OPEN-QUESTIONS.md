@@ -456,3 +456,41 @@ Recommendation: keep, with the explicit confirmation dialog ("N originals will b
 ## OQ-68 Recipients files in the Advanced picker become single key chips
 "+ Add file (-R)" reads the keys of the file and adds each as a pasted-key chip (a 60-key file gives 60 chips) instead of one "file"
 chip. Recommendation: acceptable for M4-A; a grouped chip is a later polish.
+
+---
+
+# M4-B additions (decrypt, inspect, plugin dialogs, tools)
+
+## OQ-69 Extracted folder = the archive's one top-level folder (StripRoot)
+`pack` extracts into `destDir/<name>/` and keeps the archive's own top-level folder inside, so `contracts.tar.age` would unpack to
+`contracts/contracts/…`. Decrypt now strips a single top-level folder (new opt-in `ExtractOptions.StripRoot`); an archive with several top-level
+entries is extracted as is. Recommendation: keep (matches what people expect from "Extract here" in a file manager).
+
+## OQ-70 Decrypt works with the vault locked
+A passphrase file needs no key, so the Decrypt route no longer forces the Unlock screen. Key files show a banner with "Unlock vault". The
+paths are kept across the Unlock screen, but after unlocking the user lands on Home and opens Decrypt again. Recommendation: accept; later,
+return to the page that asked for the unlock.
+
+## OQ-71 Wrong passphrase is a per-file result
+Go can't tell that a passphrase is wrong without spending the scrypt time, so the check happens in the job: the file fails with
+`wrong-passphrase` and the UI reopens the passphrase dialog for those files only (one retry costs one more scrypt run, work factor ≤ 22).
+Recommendation: accept; a separate "check passphrase" call would pay the same cost twice.
+
+## OQ-72 Previews and decrypted text live in JS memory
+Preview text/images and the decrypted text message are plain JS strings in the webview until Hide, navigation, vault lock (and 2 minutes for text).
+They can't be zeroed. This is the OQ-18 B trade-off (caps 1 MiB text / 10 MiB image, allow-list of types, opt-in per file). Recommendation: accept.
+
+## OQ-73 Plugin keys that aren't approved are skipped on decrypt
+Instead of running an unapproved binary, `Decrypt` leaves that key out and, if nothing else matches, returns `plugin-not-trusted` (with the SHA-256) so the
+UI can open the approval dialog. A trusted plugin may still prompt (PIN, touch) through DlgPlugin. Only `trust.Require` stands between a PATH
+binary and execution, as in encrypt. Recommendation: confirm.
+
+## OQ-74 "Open folder" / "Show in folder" after unlocking
+Still M5 with OQ-64 (needs a per-OS call). The result card shows where the file or folder is. Recommendation: add in M5-A/B.
+
+## OQ-75 Preview of passphrase files asks for the passphrase twice
+Preview and Unlock each run scrypt; the page keeps the passphrase it was given until the files are done, so the user types it once per screen visit.
+Recommendation: accept.
+
+## OQ-76 Decrypting a file twice names the second copy "(2)"
+Unlocking a file whose output already exists never replaces it (Advanced can ask to overwrite, with a confirmation). Recommendation: keep.
