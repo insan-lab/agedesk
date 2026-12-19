@@ -272,6 +272,24 @@ func (v *Vault) Create(passphrase []byte, opt Options) error {
 	return nil
 }
 
+func sameKeys(idx []IndexEntry, entries []*entry) bool {
+	want := map[string]bool{}
+	for _, e := range entries {
+		if e.key.Public != "" {
+			want[e.key.Public] = true
+		}
+	}
+	if len(idx) != len(want) {
+		return false
+	}
+	for _, e := range idx {
+		if !want[e.Public] {
+			return false
+		}
+	}
+	return true
+}
+
 // Unlock decrypts the vault with passphrase (copied). If some SSH key files
 // can't be read, Unlock still succeeds and those keys report Unavailable.
 func (v *Vault) Unlock(passphrase []byte) error {
@@ -315,6 +333,10 @@ func (v *Vault) Unlock(passphrase []byte) error {
 	v.wf, v.epoch, v.historyEnabled = meta.WorkFactor, meta.Epoch, meta.HistoryEnabled
 	v.entries, v.history, v.savedSSH = entries, history, saved
 	v.unlocked = true
+	// F-06: heal a tampered or stale index from the authoritative entries.
+	if idx, err := v.PublicIndex(); err != nil || !sameKeys(idx, entries) {
+		_ = v.writeIndexLocked()
+	}
 	v.mu.Unlock()
 	v.Touch()
 	return nil
@@ -586,6 +608,20 @@ func (v *Vault) PublicIndex() ([]IndexEntry, error) {
 // MyRecipients returns the user's own public keys from the index (works
 // while locked), for "Include myself" and Inspect matching.
 func (v *Vault) MyRecipients() ([]*recipients.Recipient, error) {
+	// F-06: index.json is plain JSON anyone with write access to the data dir can
+	// edit; while unlocked the encrypted vault is the only source of truth.
+	v.mu.Lock()
+	if v.unlocked {
+		var out []*recipients.Recipient
+		for _, e := range v.entries {
+			if r, err := recipients.Parse(e.key.Public); e.key.Public != "" && err == nil {
+				out = append(out, r)
+			}
+		}
+		v.mu.Unlock()
+		return out, nil
+	}
+	v.mu.Unlock()
 	idx, err := v.PublicIndex()
 	if err != nil {
 		return nil, err

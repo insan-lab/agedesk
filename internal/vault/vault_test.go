@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/pem"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -583,5 +584,38 @@ func TestLockIfExpiredAfterSuspend(t *testing.T) {
 	offset = 11 * time.Minute // the "laptop lid" gap; the real timer has not fired
 	if !v.LockIfExpired() || v.IsUnlocked() {
 		t.Fatal("not locked after the wall clock passed the deadline")
+	}
+}
+
+// F-06: an attacker key appended to index.json must not become one of "my" keys, and unlocking repairs the file.
+func TestIndexTamperingIgnoredAndHealed(t *testing.T) {
+	v, dir := newVault(t)
+	mine, _ := keys.GeneratePQ("Mine")
+	if _, err := v.AddKey(mine); err != nil {
+		t.Fatal(err)
+	}
+	evil, _ := keys.GeneratePQ("Evil")
+	idxPath := filepath.Join(dir, IndexName)
+	raw := fmt.Sprintf(`{"version":1,"keys":[{"id":%q,"public":%q},{"id":%q,"public":%q}]}`,
+		mine.ID(), mine.Public, evil.ID(), evil.Public)
+	if err := os.WriteFile(idxPath, []byte(raw), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// Unlocked: the vault decides.
+	rs, err := v.MyRecipients()
+	if err != nil || len(rs) != 1 || rs[0].Text != mine.Public {
+		t.Fatalf("unlocked me = %v %v", rs, err)
+	}
+	// Locked: the file is read, but the next unlock rewrites it.
+	v.Lock()
+	if rs, _ := v.MyRecipients(); len(rs) != 2 {
+		t.Fatalf("locked me = %d (test setup)", len(rs))
+	}
+	if err := v.Unlock(pass); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(idxPath)
+	if strings.Contains(string(b), evil.Public) {
+		t.Fatal("tampered index not repaired")
 	}
 }

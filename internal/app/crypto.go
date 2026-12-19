@@ -614,6 +614,11 @@ func (s *CryptoService) runItems(ctx context.Context, id string, items []jobItem
 	one func(i int, report crypt.ProgressFunc) JobResult) {
 	defer s.endJob(id)
 	rt := s.a.runtime()
+	defer func() { // F-10: a panic in a job must not kill the app or print its stack; report a generic failure
+		if recover() != nil {
+			rt.Emit(EventJobError, JobError{ID: id, Error: &Error{Kind: "unknown"}, Results: []JobResult{}})
+		}
+	}()
 	var total int64
 	for _, it := range items {
 		if it.Err == nil {

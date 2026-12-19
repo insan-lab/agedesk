@@ -647,3 +647,14 @@ func TestDeleteOriginalKeepsFolderWithSkippedEntries(t *testing.T) {
 		t.Fatal("symlink was deleted")
 	}
 }
+
+// F-10: a panic inside a job is contained and reported as a generic failure.
+func TestJobPanicIsContained(t *testing.T) {
+	a, rt := newUnlocked(t)
+	a.Crypto.runItems(context.Background(), "j1", []jobItem{{Path: "x"}}, false,
+		func(int, crypt.ProgressFunc) JobResult { panic("secret-passphrase-123") })
+	_, fail := waitJob(t, rt, "j1")
+	if fail == nil || fail.Error.Kind != "unknown" || fail.Error.Technical != "" {
+		t.Fatalf("%+v", fail)
+	}
+}

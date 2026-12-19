@@ -124,3 +124,9 @@ func pidAlive(pid int) bool {
 	err := syscall.Kill(pid, 0)
 	return err == nil || errors.Is(err, syscall.EPERM)
 }
+
+// DisableCoreDumps stops a crash from writing process memory (keys, passphrases)
+// to disk (F-11). Best effort; Windows has no equivalent switch here.
+func DisableCoreDumps() {
+	syscall.Setrlimit(syscall.RLIMIT_CORE, &syscall.Rlimit{})
+}

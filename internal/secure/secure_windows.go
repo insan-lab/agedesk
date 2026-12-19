@@ -144,3 +144,6 @@ func pidAlive(pid int) bool {
 	var code uint32
 	return windows.GetExitCodeProcess(h, &code) != nil || code == 259 // STILL_ACTIVE
 }
+
+// DisableCoreDumps is a no-op on Windows (crash dumps are a WER setting, see SECURITY.md).
+func DisableCoreDumps() {}

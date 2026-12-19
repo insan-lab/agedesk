@@ -1,6 +1,8 @@
 package app
 
 import (
+	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"sync"
@@ -9,17 +11,35 @@ import (
 
 // clipboard copies text and, for secrets, clears it again after a delay
 // (brief: 30–60 s) — but only if the clipboard still holds our value, so
-// something the user copied afterwards is never wiped. Only a SHA-256 of
-// the secret is kept for that comparison, never the secret itself.
+// something the user copied afterwards is never wiped. Only an HMAC-SHA-256 of
+// the secret under a random per-copy key is kept for that comparison, never
+// the secret itself (an unsalted hash of a weak passphrase could be brute-forced
+// from a memory dump, F-13).
 type clipboard struct {
 	rt    func() Runtime
 	delay func() time.Duration
 	after func(time.Duration, func()) stopper
 
 	mu    sync.Mutex
-	hash  *[32]byte
+	hash  *clipMAC
 	timer stopper
 	gen   uint64
+}
+
+type clipMAC struct{ key, mac [32]byte }
+
+func newClipMAC(text string) *clipMAC {
+	m := &clipMAC{}
+	rand.Read(m.key[:])
+	m.mac = m.of(text)
+	return m
+}
+
+func (m *clipMAC) of(text string) (out [32]byte) {
+	h := hmac.New(sha256.New, m.key[:])
+	h.Write([]byte(text))
+	copy(out[:], h.Sum(nil))
+	return
 }
 
 type stopper interface{ Stop() bool }
@@ -42,7 +62,7 @@ func (c *clipboard) copySecret(text string) (time.Duration, error) {
 	if err := c.rt().ClipboardSet(text); err != nil {
 		return 0, err
 	}
-	h := sha256.Sum256([]byte(text))
+	h := newClipMAC(text)
 	d := c.delay()
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -51,7 +71,7 @@ func (c *clipboard) copySecret(text string) (time.Duration, error) {
 	}
 	c.gen++
 	gen := c.gen
-	c.hash = &h
+	c.hash = h
 	c.timer = c.after(d, func() { c.clearIf(gen) })
 	return d, nil
 }
@@ -70,14 +90,14 @@ func (c *clipboard) clearIf(gen uint64) {
 	c.clearMatching(h)
 }
 
-func (c *clipboard) clearMatching(h *[32]byte) {
+func (c *clipboard) clearMatching(h *clipMAC) {
 	rt := c.rt()
 	cur, err := rt.ClipboardGet()
 	if err != nil {
 		return
 	}
-	ch := sha256.Sum256([]byte(cur))
-	if subtle.ConstantTimeCompare(ch[:], h[:]) == 1 {
+	ch := h.of(cur)
+	if subtle.ConstantTimeCompare(ch[:], h.mac[:]) == 1 {
 		if rt.ClipboardSet("") == nil {
 			rt.Emit(EventClipboardClear)
 		}

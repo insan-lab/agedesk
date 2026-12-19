@@ -5,15 +5,19 @@ package main
 
 import (
 	"os"
+	"runtime/debug"
 
 	"github.com/rafidalhaque/agedesk/internal/cli"
 	"github.com/rafidalhaque/agedesk/internal/plugins"
+	"github.com/rafidalhaque/agedesk/internal/secure"
 )
 
 var version = "0.1.0-dev"
 
 func main() {
 	plugins.SanitizeEnv()
+	secure.DisableCoreDumps()
+	debug.SetTraceback("none")
 	args := os.Args[1:]
 	if len(args) == 0 {
 		args = []string{"--help"}

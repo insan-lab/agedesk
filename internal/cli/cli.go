@@ -99,7 +99,13 @@ Exit codes: 0 ok · 1 failure · 2 usage · 3 no matching key / wrong passphrase
 
 // Run executes the CLI with args (after the program name) and returns the
 // process exit code.
-func Run(args []string, e IO) int {
+func Run(args []string, e IO) (code int) {
+	defer func() { // F-10: Go's panic exit status is 2 = "usage error"; a crash is 1, with no stack trace or values
+		if recover() != nil {
+			fmt.Fprintln(e.Stderr, "agedesk: internal error")
+			code = ExitFailure
+		}
+	}()
 	if e.Ctx == nil {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP) // F-03: a killed run must abort and clean up too
 		defer stop()

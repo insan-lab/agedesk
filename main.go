@@ -8,12 +8,14 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"syscall"
 	"time"
 
 	"github.com/rafidalhaque/agedesk/internal/app"
 	"github.com/rafidalhaque/agedesk/internal/cli"
 	"github.com/rafidalhaque/agedesk/internal/plugins"
+	"github.com/rafidalhaque/agedesk/internal/secure"
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
@@ -31,6 +33,8 @@ func main() {
 	// D-010: AGEDEBUG=plugin would copy plugin traffic (file keys, PINs) to
 	// stderr. Remove it before anything can start a plugin.
 	plugins.SanitizeEnv()
+	secure.DisableCoreDumps()
+	debug.SetTraceback("none") // F-10: a crash must not print goroutine stacks (they can show argument values)
 
 	// CLI mode (D-058): a subcommand runs without starting any GUI.
 	if cli.IsCLI(os.Args[1:]) {

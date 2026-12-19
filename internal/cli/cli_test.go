@@ -222,3 +222,15 @@ func newKey(t *testing.T) *keys.Key {
 	}
 	return k
 }
+
+// F-10: a panic exits 1 (not Go's 2 = usage) with no stack trace.
+func TestRunPanicExitsOne(t *testing.T) {
+	var out, errb bytes.Buffer
+	in := filepath.Join(t.TempDir(), "a.txt")
+	os.WriteFile(in, []byte("x"), 0o600)
+	code := Run([]string{"encrypt", "-p", in}, IO{Stdin: strings.NewReader(""), Stdout: &out, Stderr: &errb,
+		Secret: func(string) ([]byte, error) { panic("boom hunter2") }})
+	if code != ExitFailure || strings.Contains(errb.String(), "hunter2") || strings.Contains(errb.String(), "goroutine") {
+		t.Fatalf("code %d stderr %q", code, errb.String())
+	}
+}
