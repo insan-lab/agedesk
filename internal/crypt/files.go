@@ -246,6 +246,12 @@ func DecryptFile(ctx context.Context, inPath, outPath string, identities []age.I
 	if err := checkNotSame(inPath, outPath); err != nil {
 		return "", nil, err
 	}
+	if !opts.Overwrite {
+		// Fail before asking for (and spending scrypt time on) keys.
+		if _, err := os.Lstat(outPath); err == nil {
+			return "", nil, existsError(outPath)
+		}
+	}
 	in, err := os.Open(inPath)
 	if err != nil {
 		return "", nil, err

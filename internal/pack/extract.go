@@ -500,6 +500,10 @@ func DecryptAndExtract(ctx context.Context, agePath, destDir, name string, ids [
 	if name == "" {
 		name = FolderName(agePath)
 	}
+	if final := filepath.Join(destDir, name); fileExists(final) {
+		s, _ := crypt.AvailableName(final)
+		return nil, nil, &crypt.ExistsError{Path: final, Suggestion: s}
+	}
 	f, err := os.Open(agePath)
 	if err != nil {
 		return nil, nil, err
@@ -554,4 +558,9 @@ func withTotal(fn ProgressFunc, total int64) ProgressFunc {
 		return nil
 	}
 	return func(done, _ int64) { fn(done, total) }
+}
+
+func fileExists(p string) bool {
+	_, err := os.Lstat(p)
+	return err == nil
 }
