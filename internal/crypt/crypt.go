@@ -36,6 +36,10 @@ var (
 	ErrArmoredNotSeekable = errors.New("armored files can't be opened for random access")
 	ErrTooLarge           = errors.New("input is too large")
 	ErrHeaderMAC          = errors.New("bad header MAC")
+	// ErrMalformedStanza: a native key (X25519, post-quantum, passphrase)
+	// found a recipient stanza of its own type that is invalid. Like
+	// age.Decrypt, this fails the whole file instead of trying other keys.
+	ErrMalformedStanza = errors.New("the file's header contains a damaged recipient entry")
 )
 
 // ProgressFunc receives the number of bytes processed so far and the total
@@ -260,7 +264,9 @@ func isNative(id age.Identity) bool {
 // identity (missing plugin, cancelled prompt) doesn't stop the others. It
 // returns the file key, which the caller must zero after use, and the index
 // of the matching identity. A bad header MAC after a successful unwrap is
-// returned immediately (wrapping ErrHeaderMAC).
+// returned immediately (wrapping ErrHeaderMAC), and so is an invalid stanza
+// reported by a native identity (wrapping ErrMalformedStanza), except for
+// an scrypt work factor above the limit, which keeps age's own error.
 func FindFileKey(ctx context.Context, h *Header, identities []age.Identity) ([]byte, int, error) {
 	if len(identities) == 0 {
 		return nil, -1, ErrNoIdentities
@@ -296,6 +302,8 @@ func FindFileKey(ctx context.Context, h *Header, identities []age.Identity) ([]b
 			nm.Last = err
 		case err.Error() == "bad header MAC":
 			return nil, i, fmt.Errorf("%w: the file's header was changed or damaged", ErrHeaderMAC)
+		case isNative(id) && !reWorkFactor.MatchString(err.Error()):
+			return nil, i, fmt.Errorf("%w: %v", ErrMalformedStanza, err)
 		default:
 			nm.Failures = append(nm.Failures, &IdentityError{Index: i, Err: err})
 		}

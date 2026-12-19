@@ -152,6 +152,8 @@ func Describe(err error) Info {
 		info.Kind = KindNotPassphraseFile
 	case errors.Is(err, ErrNoIdentities), msg == "no identities specified":
 		info.Kind = KindNoIdentities
+	case errors.Is(err, ErrMalformedStanza):
+		info.Kind = KindMalformedHeader
 	case errors.Is(err, ErrHeaderMAC), strings.Contains(msg, "bad header MAC"):
 		info.Kind = KindTamperedHeader
 	case errors.Is(err, ErrArmoredNotSeekable):
