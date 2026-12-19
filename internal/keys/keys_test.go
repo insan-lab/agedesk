@@ -609,3 +609,21 @@ func TestSOPS(t *testing.T) {
 		t.Log("sops present; end-to-end SOPS test lives in test/ (M2 interop)")
 	}
 }
+
+func TestParseIdentityLine(t *testing.T) {
+	pq, _ := GeneratePQ("")
+	b := append([]byte(nil), pq.Secret...)
+	k, err := ParseIdentityLine(b)
+	if err != nil || k.Public != pq.Public {
+		t.Fatal(err)
+	}
+	for i := range b {
+		b[i] = 0
+	}
+	if !bytes.Equal(k.Secret, pq.Secret) {
+		t.Error("input retained")
+	}
+	if _, err := ParseIdentityLine([]byte("nope")); !errors.Is(err, ErrUnknownIdentity) {
+		t.Error(err)
+	}
+}

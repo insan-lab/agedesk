@@ -61,7 +61,13 @@ func normalizeIdentityLine(line []byte) []byte {
 
 // ParseIdentity parses one identity line (native or plugin).
 func ParseIdentity(s string) (*Key, error) {
-	line := normalizeIdentityLine([]byte(s))
+	return ParseIdentityLine([]byte(s))
+}
+
+// ParseIdentityLine is ParseIdentity for a byte slice; b is not retained
+// (the caller may zero it afterwards).
+func ParseIdentityLine(b []byte) (*Key, error) {
+	line := normalizeIdentityLine(b)
 	k, err := parseIdentityLine(line, "")
 	if err != nil {
 		secure.Zero(line)
