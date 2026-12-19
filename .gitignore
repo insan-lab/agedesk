@@ -1,6 +1,7 @@
 build/bin/
 frontend/node_modules/
-frontend/dist/
+frontend/dist/*
+!frontend/dist/.gitkeep
 *.test
 /tmp/
 .DS_Store

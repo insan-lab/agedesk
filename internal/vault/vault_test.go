@@ -549,3 +549,19 @@ func TestAutoLock(t *testing.T) {
 		t.Error("locked with auto-lock off")
 	}
 }
+
+func TestVerifyPassphrase(t *testing.T) {
+	v, _ := newVault(t)
+	if err := v.VerifyPassphrase(pass); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range [][]byte{nil, []byte("vault passphrase on"), []byte("vault passphrase one!")} {
+		if err := v.VerifyPassphrase(bad); !errors.Is(err, ErrWrongPassphrase) {
+			t.Fatalf("%q: %v", bad, err)
+		}
+	}
+	v.Lock()
+	if err := v.VerifyPassphrase(pass); !errors.Is(err, ErrLocked) {
+		t.Fatal(err)
+	}
+}

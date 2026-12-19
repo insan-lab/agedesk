@@ -736,6 +736,21 @@ func (v *Vault) ChangePassphrase(oldPass, newPass []byte) error {
 	return nil
 }
 
+// VerifyPassphrase checks pass against the unlocked vault's passphrase in
+// constant time, without an scrypt run. Used to confirm secret exports
+// (OQ-28) and to refuse a backup passphrase equal to the vault's (E-23).
+func (v *Vault) VerifyPassphrase(pass []byte) error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if !v.unlocked {
+		return ErrLocked
+	}
+	if len(pass) == 0 || subtle.ConstantTimeCompare(pass, v.pass) != 1 {
+		return ErrWrongPassphrase
+	}
+	return nil
+}
+
 // WorkFactor returns the vault's scrypt logN.
 func (v *Vault) WorkFactor() int {
 	v.mu.Lock()
