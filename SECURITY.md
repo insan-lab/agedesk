@@ -6,7 +6,7 @@ a problem. The detailed audit is in `docs/SECURITY-REVIEW.md`.
 
 ## Reporting a vulnerability
 
-**Contact: `<OWNER: add a security contact address or a private GitHub security-advisory link here before publishing>`**
+**Contact: report privately through GitHub: <https://github.com/insan-lab/agedesk/security/advisories/new>**
 
 Please do not open a public issue for a vulnerability. Send a description, the version (`agedesk --version`), your OS, and steps to reproduce.
 Never attach real keys or passphrases. This project is run by volunteers: expect an acknowledgement within about a week; there is no bug bounty.

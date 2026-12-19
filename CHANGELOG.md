@@ -4,7 +4,7 @@ All notable changes to AgeDesk are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
-## [0.1.0] - unreleased (tag pending owner review)
+## [0.1.0] - 2026-12-19
 
 First release.
 
