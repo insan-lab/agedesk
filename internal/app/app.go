@@ -121,7 +121,7 @@ func New(cfg Config) (*App, error) {
 	a.Plugins = &PluginsService{a}
 	a.Pass = &PassService{a}
 	a.Clipboard = &ClipboardService{a}
-	a.Crypto = &CryptoService{a}
+	a.Crypto = &CryptoService{a: a}
 	return a, nil
 }
 

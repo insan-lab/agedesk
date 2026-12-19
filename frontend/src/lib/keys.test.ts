@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backupFileName, backupState, backupSummary, canPaper, labelOK, primaryKey, publicFileName, safeFileName } from './keys';
+import { backupFileName, backupState, needsBackupTest, backupSummary, canPaper, labelOK, primaryKey, publicFileName, safeFileName } from './keys';
 
 const k = (over: Partial<Parameters<typeof backupState>[0]> = {}) => ({
   type: 'pq', label: 'Work key', backedUp: false, badge: { short: 'PQ', pq: 'yes' }, public: 'age1pq1x', ...over,
@@ -11,6 +11,14 @@ describe('keys helpers', () => {
     expect(backupState(k({ backedUp: true }))).toBe('backedUp');
     expect(backupState(k({ type: 'plugin', badge: { short: 'Plugin', pq: 'unknown' } }))).toBe('onDevice');
     expect(backupState(k({ type: 'plugin', backedUp: true }))).toBe('backedUp');
+  });
+  it('a skipped backup check keeps the key "not tested"', () => {
+    const file = (testedMs: number) => k({ backedUp: true, backup: { timeMs: 1, kind: 'file', testedMs } });
+    expect(backupState(file(0))).toBe('untested');
+    expect(needsBackupTest(file(0))).toBe(true);
+    expect(backupState(file(5))).toBe('backedUp');
+    expect(needsBackupTest(k({ backedUp: true, backup: { timeMs: 1, kind: 'paper', testedMs: 0 } }))).toBe(false);
+    expect(needsBackupTest(k())).toBe(false);
   });
   it('paper only for native keys', () => {
     expect(canPaper(k())).toBe(true);

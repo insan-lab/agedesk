@@ -311,6 +311,9 @@
   .bs {
     font-weight: 600;
   }
+  .bs.untested {
+    color: var(--warn-strong);
+  }
   .bs.backedUp {
     color: var(--accent-text);
   }

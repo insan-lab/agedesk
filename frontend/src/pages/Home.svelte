@@ -9,6 +9,7 @@
   import { navigate, session } from '../lib/session.svelte';
   import { toast, toastError } from '../lib/toasts.svelte';
   import type { AppError } from '../lib/errors';
+  import { needsBackupTest } from '../lib/keys';
   import Icon from '../components/Icon.svelte';
   import Badge, { type BadgeKind } from '../components/Badge.svelte';
   import EmptyState from '../components/EmptyState.svelte';
@@ -65,7 +66,7 @@
   const setup = $derived(session.settings?.setup);
   const steps = $derived([
     { id: 'createKey', done: keys.length > 0, route: 'keys' as const, action: 'home.setup.doIt' },
-    { id: 'backup', done: !!primary?.backedUp, route: 'keys' as const, action: 'home.setup.doIt' },
+    { id: primary && needsBackupTest(primary) ? 'backupTest' : 'backup', done: !!primary?.backedUp && !needsBackupTest(primary), route: 'keys' as const, action: 'home.setup.doIt' },
     { id: 'share', done: !!setup?.publicShared, route: 'keys' as const, action: 'home.setup.doIt' },
     { id: 'team', done: book.groups.length > 0, route: 'contacts' as const, action: 'home.import' },
   ]);
@@ -231,7 +232,9 @@
             <div class="li between">
               <dt>{t('home.backup')}</dt>
               <dd class="strong">
-                {#if primary?.backedUp}
+                {#if primary && needsBackupTest(primary)}
+                  <a href="#/keys">{t('home.backupUntested')}</a>
+                {:else if primary?.backedUp}
                   <span class="good">{t('home.backedUp')}</span>
                 {:else}
                   <a href="#/keys">{t('home.backUpNow')}</a>

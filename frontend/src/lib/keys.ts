@@ -9,13 +9,18 @@ export interface KeyLike {
   public: string;
 }
 
-export type BackupState = 'backedUp' | 'notBackedUp' | 'onDevice';
+export type BackupState = 'backedUp' | 'untested' | 'notBackedUp' | 'onDevice';
 
 /** backupState is the Backup column (Keys.dc.html): hardware/plugin keys live on the device. */
 export function backupState(k: KeyLike): BackupState {
-  if (k.backedUp) return 'backedUp';
+  if (k.backedUp) return needsBackupTest(k) ? 'untested' : 'backedUp';
   if (k.type === 'plugin' || k.badge.short === 'Tag') return 'onDevice';
   return 'notBackedUp';
+}
+
+/** needsBackupTest: a backup file was saved but no check has passed (M4-A step 0, OQ-59). */
+export function needsBackupTest(k: KeyLike): boolean {
+  return k.backedUp && k.backup?.kind === 'file' && !k.backup.testedMs;
 }
 
 /** canPaper: only one-line native keys fit on a paper backup / Reveal. */

@@ -31,6 +31,12 @@ type fakeRuntime struct {
 	openFrom  string
 	shown     int
 	clipError error
+	log       []emitted
+}
+
+type emitted struct {
+	event string
+	data  []any
 }
 
 func newFake() *fakeRuntime { return &fakeRuntime{data: map[string][]any{}} }
@@ -39,6 +45,7 @@ func (f *fakeRuntime) Emit(e string, d ...any) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.events = append(f.events, e)
+	f.log = append(f.log, emitted{e, d})
 	f.data[e] = d
 }
 func (f *fakeRuntime) ClipboardGet() (string, error) {
@@ -456,7 +463,7 @@ func TestPass(t *testing.T) {
 
 func TestCrypoStubs(t *testing.T) {
 	a, _ := newApp(t)
-	for _, err := range []error{a.Crypto.Encrypt(), a.Crypto.Decrypt(), a.Crypto.Inspect()} {
+	for _, err := range []error{a.Crypto.Decrypt(), a.Crypto.Inspect()} {
 		if kindOf(err) != KindNotImplemented {
 			t.Fatal(err)
 		}

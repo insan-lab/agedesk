@@ -43,6 +43,9 @@ const (
 	EventPluginPrompt   = "plugin:prompt"   // plugins.Prompt
 	EventOpenPaths      = "app:open-paths"  // []string (second instance / file drop)
 	EventClipboardClear = "clipboard:cleared"
+	EventJobProgress    = "job:progress" // JobProgress
+	EventJobDone        = "job:done"     // JobDone
+	EventJobError       = "job:error"    // JobError
 )
 
 // nopRuntime is used before Startup and in tests that don't care.
