@@ -10,6 +10,23 @@ installer). Nothing in the repo contains a certificate or key.
 3. **signtool + local token** (hardware EV key): sign on the owner's Windows PC after downloading the unsigned release assets:
    `signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /a agedesk.exe agedesk-cli.exe`, then rebuild the installer around the signed exes
    (`makensis` with the signed paths) and sign the installer too. Re-publish `SHA256SUMS` afterwards.
+4. **SignPath.io Foundation** (free, for qualifying open-source projects): a real CA-issued cert at no cost, but signing runs through SignPath's own CI integration
+   (a GitHub Action that uploads the unsigned artifact and downloads it back signed), not `osslsigncode`/`SIGN_HOOK` as-is — apply at <https://signpath.io/pricing> (Foundation tier),
+   wait for their review, then adapt the "Build, package, sign" step in `release.yml` to call their action instead of `SIGN_HOOK`.
+
+A self-signed certificate (`New-SelfSignedCertificate`) is **not** in this list: it has no reputation with Microsoft, so it does nothing for a public download —
+it only helps if you also push the certificate's public half onto every machine's Trusted Root + Trusted Publishers store yourself (GPO/Intune/`certutil`), which only
+fits a fleet you control, not GitHub Releases users.
+
+## Without a cert: winget and Scoop
+Both skip SmartScreen entirely for users who install through them, signed or not — they download and run the installer themselves, so Windows never applies the
+Mark-of-the-Web that triggers the check. It does nothing for someone who downloads the `.exe` from the GitHub Releases page in a browser; those users still see the warning.
+- **Scoop** (works today, self-hosted bucket, no approval needed): `bucket/agedesk.json` in this repo. Users run `scoop bucket add agedesk https://github.com/insan-lab/agedesk`
+  then `scoop install agedesk/agedesk`. Bump `version`, `url` and `hash` (the zip's `SHA256SUMS` entry) on each release.
+- **winget**: manifests are in `packaging/winget/` (identifier `InsanLab.AgeDesk`), pointed at the real v0.1.0 release asset and its SHA-256. Getting them live needs a PR to
+  the public [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) repo under `manifests/i/InsanLab/AgeDesk/0.1.0/`; their automated validation also runs a
+  SmartScreen check on the download URL itself (GitHub Releases usually has enough domain reputation to pass even unsigned, but it isn't guaranteed). Bump the version,
+  URL and `InstallerSha256` the same way on each release, and copy the three files into a new `manifests/i/InsanLab/AgeDesk/<version>/` folder for the PR.
 
 ## CI wiring (`release.yml`, windows job)
 - GitHub → Settings → Secrets and variables → Actions → **Repository secrets** (or an Environment with required reviewers, better):

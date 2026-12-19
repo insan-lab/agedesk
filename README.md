@@ -21,7 +21,8 @@ Download from the project's *Releases* page and check the file against `SHA256SU
 **Windows 10/11 (64-bit).** Run `AgeDesk-<version>-windows-amd64-setup.exe`. It installs for the current user only (no administrator rights), adds a Start menu entry,
 associates `.age` files and adds *Encrypt with AgeDesk* / *Decrypt with AgeDesk* to the right-click menu (on Windows 11 under "Show more options").
 Or unzip the portable `…-windows-amd64.zip` anywhere. Needs the WebView2 runtime (already part of current Windows; see `docs/WINDOWS.md` for offline machines).
-Until the release is code-signed, Windows SmartScreen will warn: that is expected (`docs/SIGNING.md`).
+Until the release is code-signed, Windows SmartScreen will warn: that is expected (`docs/SIGNING.md`). Installing with `scoop install agedesk/agedesk`
+(`scoop bucket add agedesk https://github.com/insan-lab/agedesk` first) skips that warning, since Scoop downloads and runs the installer itself.
 
 **Linux, `.deb` (Debian, Ubuntu and relatives).** `sudo apt install ./agedesk_<version>_amd64.deb`. Needs `libwebkit2gtk-4.1-0` and `libgtk-3-0` (installed automatically) and glibc 2.34 or newer.
 

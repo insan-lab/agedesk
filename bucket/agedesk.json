@@ -1,0 +1,25 @@
+{
+    "version": "0.1.0",
+    "description": "Offline desktop app (and CLI) for age encryption",
+    "homepage": "https://github.com/insan-lab/agedesk",
+    "license": "BSD-3-Clause",
+    "url": "https://github.com/insan-lab/agedesk/releases/download/v0.1.0/AgeDesk-0.1.0-windows-amd64.zip",
+    "hash": "2cdf0adb5bcf9355873847f184ac7df63c4dddb261f559401def77cb0a5dd2a9",
+    "extract_dir": "AgeDesk",
+    "bin": [
+        "agedesk.exe",
+        "agedesk-cli.exe"
+    ],
+    "shortcuts": [
+        [
+            "agedesk.exe",
+            "AgeDesk"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/insan-lab/agedesk"
+    },
+    "autoupdate": {
+        "url": "https://github.com/insan-lab/agedesk/releases/download/v$version/AgeDesk-$version-windows-amd64.zip"
+    }
+}
