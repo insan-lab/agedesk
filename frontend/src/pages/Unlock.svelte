@@ -10,12 +10,37 @@
   import Button from '../components/Button.svelte';
   import Icon from '../components/Icon.svelte';
   import PassphraseInput from '../components/PassphraseInput.svelte';
+  import ConfirmDialog from '../components/ConfirmDialog.svelte';
+  import Checkbox from '../components/Checkbox.svelte';
+  import { devParam } from '../lib/dev';
 
   const choices = [10, 30, 0, 1, 5, 15, 60];
   let pass = $state('');
   let busy = $state(false);
   let error = $state<AppError | null>(null);
   const errId = $props.id();
+  let startOver = $state(devParam('open') === 'startover');
+  let understood = $state(false);
+  let soBusy = $state(false);
+  let soError = $state<AppError | null>(null);
+
+  // "Forgot it?": move the vault aside (never deleted) and run the wizard,
+  // which restores from a key backup (OQ-45).
+  async function doStartOver() {
+    soBusy = true;
+    soError = null;
+    try {
+      const dest = await call(api.Vault.StartOver());
+      startOver = false;
+      toast('info', 'startOver.done', { path: dest }, 0);
+      applyVault(await call(api.Vault.Status()));
+      navigate('setup');
+    } catch (e) {
+      soError = e as AppError;
+    } finally {
+      soBusy = false;
+    }
+  }
 
   async function submit(e: SubmitEvent) {
     e.preventDefault();
@@ -100,13 +125,32 @@
 
       <p class="forgot">
         {t('unlock.forgot')}
-        <a href="#/keys" onclick={(e) => { e.preventDefault(); toast('info', 'unlock.restoreSoon'); }}>{t('unlock.restore')}</a>
+        <a href="#/setup" onclick={(e) => { e.preventDefault(); understood = false; soError = null; startOver = true; }}>{t('unlock.restore')}</a>
       </p>
     </form>
   </main>
 
   <p class="count">{t('unlock.keyCount', { count: session.vault.keyCount })}</p>
 </div>
+
+<ConfirmDialog
+  open={startOver}
+  title={t('startOver.title')}
+  description={t('startOver.text')}
+  confirmLabel={t('startOver.submit')}
+  busy={soBusy}
+  error={soError}
+  canConfirm={understood}
+  onclose={() => (startOver = false)}
+  onconfirm={doStartOver}
+>
+  <ul class="so">
+    <li>{t('startOver.p1')}</li>
+    <li>{t('startOver.p2')}</li>
+    <li>{t('startOver.p3')}</li>
+  </ul>
+  <Checkbox bind:checked={understood}>{t('startOver.ok')}</Checkbox>
+</ConfirmDialog>
 
 <style>
   .screen {
@@ -207,6 +251,16 @@
   }
   .forgot a {
     font-weight: 600;
+  }
+  .so {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: var(--fs-md);
+    line-height: 1.5;
+    color: var(--text-2);
   }
   .count {
     font-size: var(--fs-sm);

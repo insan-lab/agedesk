@@ -5,6 +5,7 @@ import { parseHash, resolve, type RouteId } from './routes';
 import { setLang, type Lang } from './i18n.svelte';
 import { applyTheme, type ThemeSetting } from './theme';
 import { toast } from './toasts.svelte';
+import { devParam } from './dev';
 
 export const session = $state({
   ready: false,
@@ -21,6 +22,8 @@ export const session = $state({
   epoch: 0,
   /** set while the user presses Lock now (no "locked itself" toast) */
   manualLock: false,
+  /** the first-run wizard is in progress (keeps the setup route) */
+  wizard: false,
 });
 
 export function advanced(): boolean {
@@ -28,7 +31,7 @@ export function advanced(): boolean {
 }
 
 function applyRoute() {
-  const r = resolve(session.requested, session.vault, advanced());
+  const r = resolve(session.requested, session.vault, advanced(), session.wizard);
   session.route = r;
   if (r !== session.requested) {
     // Keep the URL honest without adding history entries.
@@ -39,6 +42,12 @@ function applyRoute() {
 export function navigate(id: RouteId) {
   session.requested = id;
   if (location.hash !== `#/${id}`) location.hash = `#/${id}`;
+  applyRoute();
+}
+
+/** setWizard starts/ends the first-run wizard. */
+export function setWizard(on: boolean) {
+  session.wizard = on;
   applyRoute();
 }
 
@@ -94,6 +103,8 @@ export async function init() {
     ]);
     session.info = info;
     session.requested = parseHash(location.hash);
+    // Screenshots of later wizard steps (mock builds only).
+    if (devParam('step')) session.wizard = true;
     applySettings(settings);
     applyVault(vault);
   } catch {

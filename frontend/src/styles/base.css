@@ -206,3 +206,24 @@ select.field-select:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Scrollbars that match the theme (WebKitGTK / Firefox). */
+:root[data-theme='dark'] {
+  scrollbar-color: #3a4352 transparent;
+}
+
+/* Paper backup printing: only the sheet is printed. */
+@media print {
+  body:has(.print-root) #app-shell,
+  body:has(.print-root) .no-print,
+  body:has(.print-root) [role='region'] {
+    display: none !important;
+  }
+  body:has(.print-root) {
+    background: #fff;
+  }
+  @page {
+    size: A4;
+    margin: 0;
+  }
+}

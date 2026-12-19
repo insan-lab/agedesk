@@ -10,8 +10,10 @@
     head?: number;
     tail?: number;
     label?: string;
+    /** head…tail only, without the "N more characters" text (tables) */
+    compact?: boolean;
   }
-  let { value, head = 16, tail = 8, label }: Props = $props();
+  let { value, head = 16, tail = 8, label, compact = false }: Props = $props();
   const s = $derived(shortKey(value, head, tail));
   const aria = $derived(
     t('key.aria', {
@@ -27,9 +29,13 @@
   <span class="key mono">{value}</span>
 {:else}
   <span class="key mono" role="img" aria-label={aria}>
-    <span aria-hidden="true">{s.head}…</span>
-    <span class="more" aria-hidden="true">{t('key.more', { count: s.hidden })}</span>
-    <span aria-hidden="true">…{s.tail}</span>
+    {#if compact}
+      <span aria-hidden="true">{s.head}…{s.tail}</span>
+    {:else}
+      <span aria-hidden="true">{s.head}…</span>
+      <span class="more" aria-hidden="true">{t('key.more', { count: s.hidden })}</span>
+      <span aria-hidden="true">…{s.tail}</span>
+    {/if}
   </span>
 {/if}
 

@@ -27,4 +27,9 @@ describe('routes', () => {
     expect(navRoutes(false).map((r) => r.id)).toEqual(['home', 'encrypt', 'decrypt', 'inspect', 'keys', 'contacts', 'settings']);
     expect(navRoutes(true).map((r) => r.id)).toContain('tools');
   });
+  it('keeps the wizard on setup once the vault exists', () => {
+    expect(resolve('home', { exists: true, unlocked: true }, false, true)).toBe('setup');
+    expect(resolve('setup', { exists: true, unlocked: true }, false, false)).toBe('home');
+    expect(resolve('keys', { exists: true, unlocked: false }, false, true)).toBe('unlock');
+  });
 });

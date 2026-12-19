@@ -89,6 +89,7 @@
     flex-direction: column;
     gap: 18px;
     box-shadow: var(--shadow-dialog);
+    scrollbar-color: var(--border-strong) transparent;
   }
   .head {
     display: flex;

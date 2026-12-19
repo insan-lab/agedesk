@@ -24,6 +24,14 @@
     disabled?: boolean;
     /** reports the strength verdict (score ≥ policy) to the parent */
     onstrength?: (ok: boolean) => void;
+    /** "New words" as a button next to the field (Backup.dc.html) */
+    inlineGenerator?: boolean;
+    /** fill in generated words when the field appears */
+    generateOnMount?: boolean;
+    /** extra text after the strength label (e.g. the policy tip) */
+    tip?: string;
+    /** called after "New words" filled the field */
+    ongenerate?: () => void;
   }
   const uid = $props.id();
   let {
@@ -38,11 +46,16 @@
     autofocus = false,
     disabled = false,
     onstrength,
+    inlineGenerator = false,
+    generateOnMount = false,
+    tip,
+    ongenerate,
   }: Props = $props();
 
   let input: HTMLInputElement;
   onMount(() => {
     if (autofocus) input.focus();
+    if (generateOnMount && words > 0 && !value) generate();
   });
 
   let shown = $state(false);
@@ -86,6 +99,7 @@
       value = await call(api.Pass.Generate(words));
       shown = true;
       generated = true;
+      ongenerate?.();
     } catch (e) {
       toastError(e as AppError);
     }
@@ -124,7 +138,11 @@
       data-autofocus={autofocus || undefined}
       onkeydown={onkey}
       onkeyup={onkey}
+      oninput={() => (generated = false)}
     />
+    {#if inlineGenerator && words > 0}
+      <button type="button" class="gen-btn" onclick={generate}>{t('passphrase.newWords')}</button>
+    {/if}
     <button
       type="button"
       class="icon-btn"
@@ -145,16 +163,18 @@
           <span class="bar" class:on={score > i} data-score={score}></span>
         {/each}
       </div>
-      <span class="meter-text" aria-live="polite">
+      <span class="meter-text" class:good={score >= 3} aria-live="polite">
         {score < 0 ? t('passphrase.strengthEmpty') : t('passphrase.strength', { label: t(`passphrase.strength.${score}`) })}
         {#if score >= 0 && score < 3 && feedback.length}
           · {t(`passphrase.feedback.${feedback[0]}`)}
+        {:else if score >= 3 && tip}
+          {tip}
         {/if}
       </span>
     </div>
   {/if}
 
-  {#if words > 0}
+  {#if words > 0 && !inlineGenerator}
     <div class="gen">
       <button type="button" class="link-btn" onclick={generate}>
         <Icon name="refresh" size={16} />{t('passphrase.newWords')}
@@ -245,6 +265,25 @@
     font-weight: 600;
     font-size: var(--fs-13);
     cursor: pointer;
+  }
+  .meter-text.good {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .gen-btn {
+    flex-shrink: 0;
+    height: var(--input-h);
+    padding: 0 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-13);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .gen-btn:hover {
+    border-color: var(--accent);
   }
   .note {
     flex-basis: 100%;

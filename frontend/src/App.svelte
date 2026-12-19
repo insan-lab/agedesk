@@ -14,6 +14,9 @@
   import Unlock from './pages/Unlock.svelte';
   import Setup from './pages/Setup.svelte';
   import Placeholder from './pages/Placeholder.svelte';
+  import Keys from './pages/Keys.svelte';
+  import Contacts from './pages/Contacts.svelte';
+  import Settings from './pages/Settings.svelte';
 
   let locking = $state(false);
 
@@ -89,6 +92,12 @@
             <G />
           {:else if session.route === 'home'}
             <Home />
+          {:else if session.route === 'keys'}
+            <Keys />
+          {:else if session.route === 'contacts'}
+            <Contacts />
+          {:else if session.route === 'settings'}
+            <Settings />
           {:else}
             <Placeholder title={t(`page.${session.route}.title`)} />
           {/if}

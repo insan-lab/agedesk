@@ -40,10 +40,13 @@ export interface VaultState {
 /**
  * resolve applies the guards: no vault → setup; a route that needs the
  * vault while it's locked → unlock; Advanced-only routes in Simple → home;
- * setup/unlock when they make no sense → home.
+ * setup/unlock when they make no sense → home. While the first-run wizard
+ * is running (wizard = true) it keeps the setup route after the vault has
+ * been created at step 2.
  */
-export function resolve(id: RouteId, v: VaultState, advanced: boolean): RouteId {
+export function resolve(id: RouteId, v: VaultState, advanced: boolean, wizard = false): RouteId {
   if (!v.exists) return 'setup';
+  if (wizard && v.unlocked) return 'setup';
   if (id === 'setup') return v.unlocked ? 'home' : 'unlock';
   if (id === 'unlock' && v.unlocked) return 'home';
   const r = byId.get(id)!;
