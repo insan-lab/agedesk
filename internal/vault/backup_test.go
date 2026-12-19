@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rafidalhaque/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/keys"
 )
 
 func TestRecordBackupPersists(t *testing.T) {

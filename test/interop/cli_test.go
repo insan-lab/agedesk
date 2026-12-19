@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rafidalhaque/agedesk/test/testutil"
+	"github.com/insan-lab/agedesk/test/testutil"
 )
 
 // CLI mode (agedesk-cli = the same internal/cli as `agedesk encrypt …`) against
@@ -17,7 +17,7 @@ import (
 func buildCLI(t *testing.T) string {
 	t.Helper()
 	bin := filepath.Join(t.TempDir(), "agedesk-cli")
-	cmd := exec.Command("go", "build", "-o", bin, "github.com/rafidalhaque/agedesk/cmd/agedesk-cli")
+	cmd := exec.Command("go", "build", "-o", bin, "github.com/insan-lab/agedesk/cmd/agedesk-cli")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("build agedesk-cli: %v\n%s", err, out)
 	}

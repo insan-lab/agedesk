@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rafidalhaque/agedesk/internal/crypt"
-	"github.com/rafidalhaque/agedesk/internal/keys"
-	"github.com/rafidalhaque/agedesk/internal/plugins"
-	"github.com/rafidalhaque/agedesk/internal/recipients"
-	"github.com/rafidalhaque/agedesk/internal/vault"
+	"github.com/insan-lab/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/plugins"
+	"github.com/insan-lab/agedesk/internal/recipients"
+	"github.com/insan-lab/agedesk/internal/vault"
 )
 
 // fakeRuntime records events and holds a clipboard.

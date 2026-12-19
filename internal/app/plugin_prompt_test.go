@@ -12,8 +12,8 @@ import (
 
 	"filippo.io/age"
 	"filippo.io/age/plugin"
-	"github.com/rafidalhaque/agedesk/internal/crypt"
-	"github.com/rafidalhaque/agedesk/internal/plugins"
+	"github.com/insan-lab/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/plugins"
 )
 
 // The test binary doubles as a fake plugin "age-plugin-uitest" (like the

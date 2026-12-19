@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"filippo.io/age"
-	"github.com/rafidalhaque/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/secure"
 )
 
 // ErrSameFile is returned when the output path refers to the input file.

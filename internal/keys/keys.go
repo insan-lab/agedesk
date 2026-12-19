@@ -20,8 +20,8 @@ import (
 	"filippo.io/age/plugin"
 	"golang.org/x/crypto/ssh"
 
-	"github.com/rafidalhaque/agedesk/internal/recipients"
-	"github.com/rafidalhaque/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/recipients"
+	"github.com/insan-lab/agedesk/internal/secure"
 )
 
 // Type is the identity type.

@@ -8,10 +8,10 @@ import (
 	_ "image/jpeg" // QR photo formats
 	"image/png"
 
+	"github.com/insan-lab/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/secure"
 	"github.com/makiuchi-d/gozxing"
 	gzqr "github.com/makiuchi-d/gozxing/qrcode"
-	"github.com/rafidalhaque/agedesk/internal/keys"
-	"github.com/rafidalhaque/agedesk/internal/secure"
 	"github.com/skip2/go-qrcode"
 	_ "golang.org/x/image/webp" // QR photo formats
 )

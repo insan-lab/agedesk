@@ -7,7 +7,7 @@ import (
 	"runtime/debug"
 	"strings"
 
-	"github.com/rafidalhaque/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/crypt"
 )
 
 // SystemService has app-wide calls: version info, file dialogs, launch

@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"filippo.io/age"
-	"github.com/rafidalhaque/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/crypt"
 )
 
 // The CLI idiom `age -d x.tar.age | tar x` must work on our archives.

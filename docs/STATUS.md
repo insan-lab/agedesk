@@ -108,7 +108,7 @@ Provisional items D-041 … D-053 and OQ-45 … OQ-61. Lead recommendations:
 - A real YubiKey (hardware tag recipients, OQ-44).
 - Phone scanning of the PQ public-key QR and the paper-backup QR.
 - Windows code-signing certificate.
-- A GitHub remote (`rafidalhaque/agedesk`?) so CI can run; fix what the first run reports (the `.nsi` was never compiled, `release.yml` never ran).
+- A GitHub remote (`insan-lab/agedesk` (created)) so CI can run; fix what the first run reports (the `.nsi` was never compiled, `release.yml` never ran).
 - Fill the security contact in `SECURITY.md`; `make vulncheck` once; decide the M3/M4 review items; then tag `v0.1.0` (the release workflow creates a draft).
 
 **Deferred until after M6:** GitHub SSH key fetch, key rotation and re-locking files, live camera QR scanning, Bengali translation.

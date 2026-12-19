@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/rafidalhaque/agedesk/internal/passgen"
+	"github.com/insan-lab/agedesk/internal/passgen"
 )
 
 // PassService generates passphrases and estimates their strength (for the

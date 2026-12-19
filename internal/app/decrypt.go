@@ -16,13 +16,13 @@ import (
 
 	"filippo.io/age"
 	"filippo.io/age/armor"
-	"github.com/rafidalhaque/agedesk/internal/crypt"
-	"github.com/rafidalhaque/agedesk/internal/inspect"
-	"github.com/rafidalhaque/agedesk/internal/keys"
-	"github.com/rafidalhaque/agedesk/internal/pack"
-	"github.com/rafidalhaque/agedesk/internal/recipients"
-	"github.com/rafidalhaque/agedesk/internal/secure"
-	"github.com/rafidalhaque/agedesk/internal/vault"
+	"github.com/insan-lab/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/inspect"
+	"github.com/insan-lab/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/pack"
+	"github.com/insan-lab/agedesk/internal/recipients"
+	"github.com/insan-lab/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/vault"
 )
 
 var errNoPreview = errors.New("this file can't be previewed")

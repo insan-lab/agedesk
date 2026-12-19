@@ -15,8 +15,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/rafidalhaque/agedesk/internal/crypt"
-	"github.com/rafidalhaque/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/secure"
 )
 
 // Exit codes (documented in docs/CLI.md).

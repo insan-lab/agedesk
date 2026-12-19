@@ -11,12 +11,12 @@ import (
 	"strings"
 
 	"filippo.io/age"
-	"github.com/rafidalhaque/agedesk/internal/crypt"
-	"github.com/rafidalhaque/agedesk/internal/inspect"
-	"github.com/rafidalhaque/agedesk/internal/keys"
-	"github.com/rafidalhaque/agedesk/internal/recipients"
-	"github.com/rafidalhaque/agedesk/internal/secure"
-	"github.com/rafidalhaque/agedesk/internal/vault"
+	"github.com/insan-lab/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/inspect"
+	"github.com/insan-lab/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/recipients"
+	"github.com/insan-lab/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/vault"
 )
 
 // multi is a repeatable string flag.

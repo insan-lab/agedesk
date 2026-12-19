@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rafidalhaque/agedesk/internal/keys"
-	"github.com/rafidalhaque/agedesk/internal/plugins"
+	"github.com/insan-lab/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/plugins"
 )
 
 func pqPub(t *testing.T) string {

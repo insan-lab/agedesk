@@ -16,7 +16,7 @@ import (
 	"filippo.io/age/agessh"
 	"filippo.io/age/plugin"
 	"filippo.io/age/tag"
-	"github.com/rafidalhaque/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/secure"
 )
 
 func pqID(t testing.TB) *age.HybridIdentity {

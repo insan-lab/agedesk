@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rafidalhaque/agedesk/internal/keys"
-	"github.com/rafidalhaque/agedesk/internal/vault"
+	"github.com/insan-lab/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/vault"
 )
 
 type run struct {

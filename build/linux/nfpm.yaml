@@ -13,7 +13,7 @@ description: |
   SSH keys, with no network access. Also provides "agedesk encrypt|decrypt|
   inspect|keygen" on the command line and Encrypt/Decrypt entries in the
   Nautilus-compatible and Dolphin file managers.
-homepage: https://github.com/rafidalhaque/agedesk
+homepage: https://github.com/insan-lab/agedesk
 license: BSD-3-Clause
 depends:
   - libwebkit2gtk-4.1-0

@@ -17,7 +17,7 @@ import (
 	"filippo.io/age"
 	"filippo.io/age/armor"
 
-	"github.com/rafidalhaque/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/secure"
 )
 
 func commentSafe(s string) string {

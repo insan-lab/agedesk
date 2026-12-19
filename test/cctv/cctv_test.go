@@ -21,8 +21,8 @@ import (
 	"testing"
 
 	"filippo.io/age"
-	"github.com/rafidalhaque/agedesk/internal/crypt"
-	"github.com/rafidalhaque/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/keys"
 )
 
 const dir = "../testdata/cctv/age"

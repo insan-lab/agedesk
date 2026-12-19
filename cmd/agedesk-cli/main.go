@@ -7,9 +7,9 @@ import (
 	"os"
 	"runtime/debug"
 
-	"github.com/rafidalhaque/agedesk/internal/cli"
-	"github.com/rafidalhaque/agedesk/internal/plugins"
-	"github.com/rafidalhaque/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/cli"
+	"github.com/insan-lab/agedesk/internal/plugins"
+	"github.com/insan-lab/agedesk/internal/secure"
 )
 
 var version = "0.1.0-dev"

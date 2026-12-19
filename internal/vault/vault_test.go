@@ -21,7 +21,7 @@ import (
 	"filippo.io/age/plugin"
 	"golang.org/x/crypto/ssh"
 
-	"github.com/rafidalhaque/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/keys"
 )
 
 func init() { minWorkFactor = 10 } // fast scrypt in tests

@@ -4,13 +4,13 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/rafidalhaque/agedesk/internal/crypt"
-	"github.com/rafidalhaque/agedesk/internal/keys"
-	"github.com/rafidalhaque/agedesk/internal/pack"
-	"github.com/rafidalhaque/agedesk/internal/plugins"
-	"github.com/rafidalhaque/agedesk/internal/recipients"
-	"github.com/rafidalhaque/agedesk/internal/secure"
-	"github.com/rafidalhaque/agedesk/internal/vault"
+	"github.com/insan-lab/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/pack"
+	"github.com/insan-lab/agedesk/internal/plugins"
+	"github.com/insan-lab/agedesk/internal/recipients"
+	"github.com/insan-lab/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/vault"
 )
 
 // Error is what the frontend receives when a bound method fails (via the

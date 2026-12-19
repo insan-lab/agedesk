@@ -4,9 +4,9 @@ import (
 	"crypto/subtle"
 	"errors"
 
-	"github.com/rafidalhaque/agedesk/internal/passgen"
-	"github.com/rafidalhaque/agedesk/internal/secure"
-	"github.com/rafidalhaque/agedesk/internal/vault"
+	"github.com/insan-lab/agedesk/internal/passgen"
+	"github.com/insan-lab/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/vault"
 )
 
 // MinScore is the minimum passgen score for the vault and backup

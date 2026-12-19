@@ -6,7 +6,7 @@ import (
 
 	"filippo.io/age"
 	"filippo.io/age/armor"
-	"github.com/rafidalhaque/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/crypt"
 )
 
 // M6-A fuzz target: header parsing (armored and binary) must never panic or

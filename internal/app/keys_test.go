@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"filippo.io/age"
-	"github.com/rafidalhaque/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/keys"
 )
 
 func secretOf(t *testing.T, a *App, id string) string {

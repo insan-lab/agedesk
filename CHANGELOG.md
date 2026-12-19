@@ -38,5 +38,5 @@ Findings of the M6 audit (`docs/SECURITY-REVIEW.md`) fixed before this release:
 - No lock on OS screen-lock; no warning when saving secret files to FAT/exFAT drives; unsigned contacts/trust/settings files (`SECURITY.md`).
 - Windows builds are unsigned until the owner supplies a certificate.
 
-[Unreleased]: https://github.com/rafidalhaque/agedesk/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/rafidalhaque/agedesk/releases/tag/v0.1.0
+[Unreleased]: https://github.com/insan-lab/agedesk/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/insan-lab/agedesk/releases/tag/v0.1.0

@@ -12,7 +12,7 @@ for exact colours, spacing, fonts, radii). Sidebar.dc.html is the shared compone
    with SSH recipients, `sops` is installed) and record the result in DECISIONS/OPEN-QUESTIONS.
 1. Install the wails CLI; scaffold the Wails v2 + Svelte + TS app at the repo root (`main.go`,
    `app.go` or `internal/app/`, `frontend/`, `wails.json`, `build/`). `wails build -tags webkit2_41`
-   must work on Linux. Module path stays github.com/rafidalhaque/agedesk.
+   must work on Linux. Module path stays github.com/insan-lab/agedesk.
 2. Go API layer (`internal/app`), bound to Wails: a thin service per area (Vault, Keys,
    Recipients/Contacts, Settings, Plugins; stub Encrypt/Decrypt/Inspect for M4). Rules:
    - Secrets never go to JS: no private key/plaintext-secret return values. Passphrases come IN from

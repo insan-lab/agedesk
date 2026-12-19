@@ -14,7 +14,7 @@ import (
 	"filippo.io/age"
 	"filippo.io/age/armor"
 	"filippo.io/age/plugin"
-	"github.com/rafidalhaque/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/secure"
 )
 
 // Kind is a plain-language error category. Its String() value is a stable key

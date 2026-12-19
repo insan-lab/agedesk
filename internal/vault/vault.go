@@ -37,9 +37,9 @@ import (
 	"filippo.io/age"
 	"filippo.io/age/plugin"
 
-	"github.com/rafidalhaque/agedesk/internal/keys"
-	"github.com/rafidalhaque/agedesk/internal/recipients"
-	"github.com/rafidalhaque/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/recipients"
+	"github.com/insan-lab/agedesk/internal/secure"
 )
 
 // File names inside the data dir.

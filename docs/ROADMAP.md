@@ -275,7 +275,7 @@ Audit against the "Security requirements" section of `docs/prompt.md` and `docs/
 - A real YubiKey: hardware tag recipients (OQ-44), PIN/touch dialogs.
 - 2–3 phones: scanning the PQ public-key QR (version 37) and the paper-backup QR (on screen and printed).
 - Code-signing certificate + GitHub secrets.
-- Create the GitHub repo (`rafidalhaque/agedesk`), push, and let CI build the release artefacts.
+- Create the GitHub repo (`insan-lab/agedesk`), push, and let CI build the release artefacts.
 
 ## 6. Backlog (after v0.1.0)
 - Fetch SSH keys from a GitHub username (OQ-15; Advanced, off by default, HTTPS only, 64 KiB cap, fingerprint confirmation).

@@ -4,8 +4,8 @@ import (
 	"errors"
 	"unicode/utf8"
 
-	"github.com/rafidalhaque/agedesk/internal/recipients"
-	"github.com/rafidalhaque/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/recipients"
+	"github.com/insan-lab/agedesk/internal/secure"
 )
 
 // ContactsService manages the address book (Contacts & groups). Everything

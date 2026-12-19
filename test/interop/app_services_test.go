@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rafidalhaque/agedesk/internal/app"
-	"github.com/rafidalhaque/agedesk/test/testutil"
+	"github.com/insan-lab/agedesk/internal/app"
+	"github.com/insan-lab/agedesk/test/testutil"
 )
 
 // evRuntime is a minimal app.Runtime that keeps job events.

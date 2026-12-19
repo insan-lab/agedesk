@@ -14,8 +14,8 @@ import (
 	"testing"
 
 	"filippo.io/age"
-	"github.com/rafidalhaque/agedesk/internal/crypt"
-	"github.com/rafidalhaque/agedesk/internal/pack"
+	"github.com/insan-lab/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/pack"
 )
 
 // lockForMe locks path for my keys and returns the .age file.

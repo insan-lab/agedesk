@@ -110,7 +110,7 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
   new file can be fully decrypted and authenticated before the original is removed.
 
 ## D-019 (M2) Go module + package layout
-- Module `github.com/rafidalhaque/agedesk`, Go toolchain >= 1.25 (age v1.4.0 requirement).
+- Module `github.com/insan-lab/agedesk`, Go toolchain >= 1.25 (age v1.4.0 requirement).
 - Backend lives in `internal/` (one package per concern) so the Wails app and the CLI mode
   share it: `secure` (atomic write, perms/ACL, zeroing), `keys`, `vault`, `recipients`
   (parsing, mixing rule, contacts/groups store), `crypt` (stream encrypt/decrypt, progress,

@@ -1,4 +1,4 @@
-module github.com/rafidalhaque/agedesk
+module github.com/insan-lab/agedesk
 
 go 1.26.0
 

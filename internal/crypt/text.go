@@ -7,7 +7,7 @@ import (
 	"os"
 
 	"filippo.io/age"
-	"github.com/rafidalhaque/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/secure"
 )
 
 // MaxTextSize bounds in-memory text decryption (plaintext bytes).

@@ -3,7 +3,7 @@ package vault
 import (
 	"time"
 
-	"github.com/rafidalhaque/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/secure"
 )
 
 // wipeLocked zeroes and drops all secrets and decrypted state.

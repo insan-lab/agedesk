@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/rafidalhaque/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/crypt"
 )
 
 // TestErrorKindsTranslated checks that every error kind the backend can

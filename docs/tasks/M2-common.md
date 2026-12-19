@@ -3,7 +3,7 @@
 - Repo: /home/cm/Documents/lab/agedesk. Read `docs/prompt.md`, `docs/DECISIONS.md` (binding,
   esp. D-018/D-019), `docs/FEATURE-MATRIX.md`, `docs/OPEN-QUESTIONS.md` (all recommendations ACCEPTED).
   age source is at /tmp/age-src (v1.4.0); re-clone if missing.
-- Go module `github.com/rafidalhaque/agedesk`, toolchain go1.26. Only these deps unless truly
+- Go module `github.com/insan-lab/agedesk`, toolchain go1.26. Only these deps unless truly
   needed: filippo.io/age (+ subpackages), golang.org/x/crypto, golang.org/x/sys. If you need
   another dep, run `go get` then `go mod tidy` and mention it in your summary.
 - Another agent works IN PARALLEL on other `internal/` packages. Only create/edit files in the

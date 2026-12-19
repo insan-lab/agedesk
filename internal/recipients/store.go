@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/rafidalhaque/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/secure"
 )
 
 // StoreFileName is the contacts/groups file inside the AgeDesk data dir.

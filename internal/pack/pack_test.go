@@ -17,7 +17,7 @@ import (
 	"time"
 
 	"filippo.io/age"
-	"github.com/rafidalhaque/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/crypt"
 )
 
 func makeTree(t *testing.T) string {

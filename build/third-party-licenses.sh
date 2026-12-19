@@ -10,7 +10,7 @@ echo "Also bundled: the Go standard library and runtime (BSD-3-Clause, https://g
 echo "(MIT, https://github.com/bitcoin/bips, embedded as internal/passgen/wordlist_bip39.txt, same list as age v1.4.0)."
 for os in linux windows; do
   GOOS=$os GOFLAGS=-mod=mod go list -deps -tags webkit2_41 -f '{{if .Module}}{{.Module.Path}} {{.Module.Version}} {{.Module.Dir}}{{end}}' . ./cmd/agedesk-cli
-done | sort -u | grep -v '^github.com/rafidalhaque/agedesk ' | while read -r p v d; do
+done | sort -u | grep -v '^github.com/insan-lab/agedesk ' | while read -r p v d; do
   f=$(ls "$d" | grep -iE '^(licen[sc]e|copying|unlicense)' | head -1)
   printf '\n================================================================================\nGo module %s %s\n================================================================================\n' "$p" "$v"
   cat "$d/$f"

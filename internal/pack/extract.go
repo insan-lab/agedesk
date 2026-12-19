@@ -17,8 +17,8 @@ import (
 	"time"
 
 	"filippo.io/age"
-	"github.com/rafidalhaque/agedesk/internal/crypt"
-	"github.com/rafidalhaque/agedesk/internal/secure"
+	"github.com/insan-lab/agedesk/internal/crypt"
+	"github.com/insan-lab/agedesk/internal/secure"
 )
 
 // Default extraction limits (OQ-19). Callers may tighten them (e.g. to the

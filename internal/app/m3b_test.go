@@ -12,7 +12,7 @@ import (
 	"testing"
 
 	"filippo.io/age/plugin"
-	"github.com/rafidalhaque/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/keys"
 	"github.com/skip2/go-qrcode"
 )
 

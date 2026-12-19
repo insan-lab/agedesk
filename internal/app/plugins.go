@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/rafidalhaque/agedesk/internal/plugins"
+	"github.com/insan-lab/agedesk/internal/plugins"
 )
 
 // PluginsService lists age-plugin-* binaries, manages their approval

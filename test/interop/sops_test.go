@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rafidalhaque/agedesk/internal/keys"
-	"github.com/rafidalhaque/agedesk/internal/recipients"
-	"github.com/rafidalhaque/agedesk/test/testutil"
+	"github.com/insan-lab/agedesk/internal/keys"
+	"github.com/insan-lab/agedesk/internal/recipients"
+	"github.com/insan-lab/agedesk/test/testutil"
 )
 
 // TestSOPSCommaList checks OQ-35: the comma list from recipients.CommaList,
