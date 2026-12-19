@@ -1,221 +1,346 @@
-# AgeDesk — UI Sitemap (M1)
+# AgeDesk — UI Sitemap (M1, reconciled with the mockup export of commit 2d0da6c)
 
-This sitemap is checked against the mockups in `design/*.dc.html` (text taken from the markup) and
-`design/canvas.json`. The mockups are the **Simple-mode** reference (D-003). Feature references
-(`§n`) point to `docs/FEATURE-MATRIX.md`.
+Sources: all 32 `design/*.dc.html` artboards (text taken from the markup, with `<script>`/`<style>` stripped, plus
+`data-props`, `href` and `value` attributes) and `design/canvas.json` (titles and notes). Feature references (`§n`)
+point to `docs/FEATURE-MATRIX.md`. Copy and behaviour problems found in the mockups are listed in
+`docs/OPEN-QUESTIONS.md` → **Mockup errata** (E-nn), and new owner questions are OQ-25 and up. `design/` was not edited (D-018).
 
-Legend: **[S]** shown in Simple mode, **[A]** only in Advanced mode, **[S+A]** Simple with more controls in Advanced.
-"Mockup" means a matching `design/` artboard exists. "New" means there's no mockup yet and one needs to be designed.
+Legend: **[S]** Simple mode, **[A]** Advanced mode only, **[S+A]** Simple with more controls in Advanced,
+**[OS]** outside the app window (OS integration, M5). "Mockup" means a matching artboard exists. "NEW" means one still needs to be designed.
+
+Note on `canvas.json`: it places 23 artboards. **9 artboards exist as files but aren't on the canvas**: AdvEncrypt, AdvKey,
+AdvTools, DecryptText, EmptyHome, Errors, Explorer, SetupDone, VaultPass. They are treated as part of the design anyway (D-018).
+The canvas note "Missing screens: app start, text, settings, first run, paper backup" is out of date, because all of those now exist.
+The canvas title still says "(Simple mode)". The Adv* artboards render the Sidebar with `advanced={{ true }}`, so they are the Advanced references.
+
+## 0. Artboard index (every `.dc.html`)
+
+| # | Artboard | Canvas title | Screen / dialog | Mode | Sitemap § |
+|---|---|---|---|---|---|
+| 1 | Sidebar | Sidebar component | Shared sidebar | S (+A item "Tools") | §1 |
+| 2 | Unlock | Unlock vault (app start) | Vault unlock screen | S | §2 |
+| 3 | Welcome | First run: create your key | Wizard step 1 | S | §3 |
+| 4 | VaultPass | *(not on canvas)* | Wizard step 2 | S | §3 |
+| 5 | Backup | First run: back up your key | Wizard step 3 | S | §3 |
+| 6 | SharePub | First run: share your public key | Wizard step 4 | S | §3 |
+| 7 | SetupDone | *(not on canvas)* | Wizard step 5 | S | §3 |
+| 8 | PaperBackup | Paper backup (print, A4) | Printed page (A4, 794×1123) | S | §3.1 |
+| 9 | Main | Home | Home (returning user) | S | §4 |
+| 10 | EmptyHome | *(not on canvas)* | Home (new user / setup unfinished) | S | §4 |
+| 11 | Encrypt | Encrypt | Encrypt → Files & folders | S | §5 |
+| 12 | EncryptText | Encrypt text with a passphrase | Encrypt → Text | S | §5 |
+| 13 | AdvEncrypt | *(not on canvas)* | Encrypt, Advanced variant | A | §5 |
+| 14 | Decrypt | Decrypt | Decrypt → Files (success + "not for you") | S | §6 |
+| 15 | DecryptText | *(not on canvas)* | Decrypt → Text | S | §6 |
+| 16 | Errors | *(not on canvas)* | Decrypt error cards (catalogue) | S | §6.1 |
+| 17 | Inspect | Inspect | Inspect ("Check a file") | S | §7 |
+| 18 | Keys | My keys | My keys list + detail | S | §8 |
+| 19 | AdvKey | *(not on canvas)* | My keys → key detail, Advanced | A | §8 |
+| 20 | Contacts | Contacts & groups | Contacts & groups | S | §9 |
+| 21 | Settings | Settings | Settings | S | §10 |
+| 22 | AdvTools | *(not on canvas)* | Tools | A | §11 |
+| 23 | DlgPassphrase | Dialog: passphrase needed | File passphrase prompt | S | §12 |
+| 24 | DlgNewKey | Dialog: new key | Create key | S (Classic option = A) | §12 |
+| 25 | DlgImport | Dialog: import key | Import key | S | §12 |
+| 26 | DlgAddContact | Dialog: add contact | Add contact | S | §12 |
+| 27 | DlgQR | Dialog: public key QR | Public key QR | S | §12 |
+| 28 | DlgPlugin | Dialog: hardware key prompt | Plugin PIN / touch | S | §12 |
+| 29 | DlgProgress | Dialog: large file progress | Encrypt/decrypt progress | S | §12 |
+| 30 | DlgExportPlain | Dialog: export unprotected key | Export plain keys.txt / SOPS | S (danger) | §12 |
+| 31 | DlgDelete | Dialog: delete key | Delete key | S (danger) | §12 |
+| 32 | Explorer | *(not on canvas)* | Windows Explorer context menu | OS | §13 |
 
 ```
 App window
-├── Sidebar (persistent)                                   [S]   mockup: Sidebar.dc.html
-├── Vault unlock screen (startup / after auto-lock)        [S]   NEW
-├── First-run wizard (only when no vault exists)           [S]   mockup: Backup.dc.html (step 3)
-│   ├── 1 Create key
-│   ├── 2 Vault passphrase
-│   ├── 3 Back up key
-│   ├── 4 Share public key
-│   └── 5 Done
-├── Home                                                   [S]   mockup: Main.dc.html
-├── Encrypt ("Lock files")                                 [S+A] mockup: Encrypt.dc.html
-│   ├── Tab: Files & folders
-│   └── Tab: Text
-├── Decrypt ("Unlock files")                               [S+A] mockup: Decrypt.dc.html
-│   ├── Tab: Files
-│   └── Tab: Text
-├── Inspect ("Check a file")                               [S+A] mockup: Inspect.dc.html
-├── My keys                                                [S+A] mockup: Keys.dc.html
-├── Contacts & groups                                      [S+A] mockup: Contacts.dc.html
-├── Settings                                               [S+A] NEW
-├── Advanced tools (sidebar item visible in Advanced only)  [A]   NEW
-└── Global dialogs (modal)                                 [S]   NEW
+├── Sidebar (persistent)                          [S]   Sidebar
+├── Vault unlock screen (startup / after auto-lock) [S]  Unlock
+├── First-run wizard (no vault yet)               [S]   Welcome → VaultPass → Backup → SharePub → SetupDone
+│   └── Paper backup print page                   [S]   PaperBackup
+├── Home                                          [S]   Main (returning) / EmptyHome (new user)
+├── Encrypt ("Lock files")                        [S+A] Encrypt, EncryptText, AdvEncrypt
+├── Decrypt ("Unlock files")                      [S+A] Decrypt, DecryptText, Errors
+├── Inspect ("Check a file")                      [S+A] Inspect
+├── My keys                                       [S+A] Keys, AdvKey
+├── Contacts & groups                             [S+A] Contacts
+├── Tools (sidebar item only in Advanced)         [A]   AdvTools
+├── Settings                                      [S+A] Settings (Simple; Advanced sections NEW)
+└── Dialogs (modal)                               [S]   Dlg* (9 mockups) + NEW ones in §12
+OS integration (M5)
+└── Explorer right-click submenu                  [OS]  Explorer
+CLI mode                                           —    no mockup (by design)
 ```
 
 ---
 
-## 1. Sidebar [S] (mockup: Sidebar.dc.html)
+## 1. Sidebar [S] (Sidebar.dc.html)
 
-Items (from the mockup): **Home, Encrypt, Decrypt, Inspect, My keys, Contacts, Settings**. Plain-language
-subtitles come from Home ("Lock a file", "Unlock a file", "Check a file").
+Props (from `data-props`): `active` ∈ {home, encrypt, decrypt, inspect, keys, contacts, tools, settings}, `advanced` (bool).
+Items in order: **Home, Encrypt, Decrypt, Inspect, My keys, Contacts, [Tools, only when advanced], Settings** (D-019).
 
-| Element | Feature | Mode |
+| Element | Feature (matrix row) | Mode |
 |---|---|---|
-| Brand + "age v1.4.0 · offline" | `--version`, taken from the linked `filippo.io/age` build info (§2) | S |
-| Nav items, with the active item as a prop | — | S |
-| **Advanced tools** item (extra) | §18 below | A |
-| "Vault unlocked · Locks itself in 9 min · Lock now" | Vault auto-lock (brief §1) | S |
-| Simple / Advanced segmented toggle | Mode switch | S |
+| Brand + "age v1.4.0 · offline" | §2 "Version" (linked library version from build info) | S |
+| Nav items, active item is a prop | — | S |
+| **Tools** item | §11 below | A |
+| "Vault unlocked · Locks itself in 9 min · Lock now" | vault auto-lock (brief §1, OQ-02) | S |
+| Simple / Advanced segmented toggle | mode switch | S |
 
-Reconciliation: the mockup has no "locked" state. Add a variant "Vault locked · Unlock" that opens the Vault unlock screen.
+Gaps: no "Vault locked · Unlock" variant (NEW, opens §2). The "offline" badge must change if GitHub fetching is enabled (E-14).
 
-## 2. Vault unlock screen [S] (new)
+## 2. Vault unlock screen [S] (Unlock.dc.html)
 
-- Passphrase field, an Unlock button, and a "Forgot passphrase? Restore from backup" link (goes to My keys → Import backup).
-- Works while locked: Inspect (header only, §6), Encrypt to contacts (needs no secrets), and Encrypt with a passphrase.
-  Needs the vault unlocked: Decrypt with keys, backup, and export.
-- Scrypt runs on the vault file (work factor per D-011 / OQ-02). Show progress if it takes longer than about 1 s.
+Entry points: app start when a vault exists; auto-lock timeout; "Lock now" in the sidebar; "Vault locked · Unlock" sidebar variant.
+Exit: Home (`Main.dc.html`).
 
-## 3. First-run wizard [S] (mockup: Backup.dc.html shows step 3; steps 1, 2, 4, 5 are new)
-
-Stepper from the mockup: **Create key ✓ → Vault passphrase ✓ → Back up key → Share public key → Done**.
-
-| Step | Content | Features |
+| Element | Feature | Notes |
 |---|---|---|
-| 1 Create key | Key name (label), with a "Post-quantum (recommended)" fixed badge. No classic option here. | `age.GenerateHybridIdentity` (§5, §8) |
-| 2 Vault passphrase | Passphrase + confirm, strength meter, generator (BIP39 words like the CLI) | Vault = scrypt-encrypted identity file (§8, OQ-01/02) |
-| 3 Back up key (mockup) | Choice: **Encrypted backup file (Recommended)** or **Paper backup**. Backup passphrase with "New words" generator. "After saving, check that the backup opens (recommended)" checkbox. Buttons Back / Remind me later / Save backup file… | Backup = scrypt-encrypted identity file, CLI-compatible (`age -d -i backup.age …`). Paper = secret key text + QR (77 chars, easy to fit). Backup test = decrypt the backup, then compare the recipient. |
-| 4 Share public key | Copy (with a "safe to share" note), Save as .txt, Show QR (OQ-05) | `HybridRecipient.String()` (1959 chars) |
-| 5 Done | Summary, with "Go to Home" | — |
+| Vault passphrase + "Caps Lock is off" hint | §8 "Passphrase-encrypted identity file" (vault = scrypt identity file, OQ-01), §11 | Show progress if scrypt takes over ~1 s (D-011/OQ-02) |
+| "Lock again after: 10 min idle / 30 min idle / When I close AgeDesk" | auto-lock setting (also in Settings) | |
+| **"Unlock with YubiKey"** | §8 "Plugin identity" | **Conflicts with a scrypt-only vault** (an scrypt stanza must be the only one, §11). OQ-25 |
+| "Forgot it? Restore from your key backup" | DlgImport → Backup file | |
+| "3 keys in vault · encrypted with age (scrypt)" | public index (OQ-01) | Count must match My keys (Keys shows 4: E-07) |
 
-Reconciliation:
-- The mockup says "Write these **6** words down". The CLI auto-generates **10** words (about 110 bits). The word count is an owner decision (OQ-10).
-- The mockup's copy "Your secret key never leaves this computer unless you save a backup. AgeDesk has no servers." matches the offline policy.
+While locked, these work: Inspect (header only, §6), Encrypt to contacts and with a passphrase (public keys only), Explorer "Lock for…".
+Needs the vault: Decrypt with keys, backups, exports, Reveal.
 
-## 4. Home [S] (mockup: Main.dc.html)
+## 3. First-run wizard [S] (Welcome, VaultPass, Backup, SharePub, SetupDone)
 
-| Element | Features |
-|---|---|
-| "What do you want to do?" with three big actions: **Lock a file / Unlock a file / Check a file** | Encrypt / Decrypt / Inspect |
-| Drop zone: "Drop anything here. .age files get unlocked, everything else gets locked." | Routing by **content sniffing** (age intro or armor header, §3), not by extension (D-012) |
-| Recent activity table (File, Action, Protection, When) | App-level history. **Privacy question OQ-11.** "Protection" values: Post-quantum / Passphrase / Classic key, taken from the §6 classification. |
-| "Your protection" panel: Your key (Work key · PQ), Backup status, Team list, "Old classic key — Retire it" | Key metadata. Backup reminder. Classic-key retirement nudge (§8, v1.4.0 deprecation). |
+Entry point: app start when no vault exists. Stepper on every step: **Create key → Vault passphrase → Back up key → Share public key → Done**.
+"Remind me later" (step 3) and an unfinished step 4 leave a checklist on Home (EmptyHome, D-022).
 
-## 5. Encrypt — "Lock files" [S+A] (mockup: Encrypt.dc.html)
+| Step | Artboard | Content (from mockup) | Features | Problems |
+|---|---|---|---|---|
+| 1 Create key | Welcome | Lock/key explainer, "Name this key", fixed **Post-quantum** choice, links "I already have a key backup" and "Use a YubiKey", **Create my key** | §5 "Generate PQ key", §8 "PQ hybrid identity". "I already have…" → DlgImport (Backup file / Paper). | "Use a YubiKey" makes a **classic-only** first key: OQ-26. Prototype link skips VaultPass (E-24). |
+| 2 Vault passphrase | VaultPass | Passphrase + strength ("four or more words"), confirm, "Different from your backup passphrase", recovery note, Back / Continue | §8 vault, §11 "Passphrase rules", OQ-02 | No generator shown (sitemap had one). The "different from backup" check can only run at step 3 (E-23). |
+| 3 Back up key | Backup | **Encrypted backup file (Recommended)** or **Paper backup**. Backup passphrase + "New words". "Write these 6 words down". "After saving, check that the backup opens". Back / Remind me later / Save backup file… | Backup = scrypt identity file, `age -d -i backup.age` compatible (§8). Paper → PaperBackup. Test = decrypt the backup and compare the recipient. | 6 words vs CLI 10 (OQ-10). Sample words aren't BIP39 (E-22). |
+| 4 Share public key | SharePub | Shortened `age1pq1…` ("1,950 more characters"), Copy / **Save to Desktop** / Show QR. "Got a team list from IT?" → recipients.txt import showing "IT team · 8 post-quantum keys checked". Back / Finish setup | §9 "PQ hybrid" (1959 chars), §2 "Recipients file" (`-R` parsing, D-014), DlgQR (OQ-05) | Wrong hidden-character count (E-01). "Save to Desktop" vs "Save as .txt" elsewhere (E-25). |
+| 5 Done | SetupDone | Checklist: PQ key in vault, backup saved and tested ("USB stick"), public key copied ("Send it now"), team list imported. Tip about right-click "Lock with AgeDesk". **Lock a test file** → Encrypt, **Open AgeDesk** → Home | — | Tip wording doesn't match the Explorer menu. "Open AgeDesk" from inside the app (E-26). |
 
-**Tab: Files & folders** [S]
-1. *What to lock*: drop or browse. Each row shows the size and the output name (`name.ext.age`). Folders show "N files · packed into name.tar.age" (OQ-04).
-   Options: **Text-safe output (armor)** (§12), **Save next to the originals** (otherwise choose a folder), **Delete originals after checking the locked copy** (off by default, with an SSD warning: OQ-16).
-2. *Who can open it?*: segmented **People | Passphrase** (they can't be combined, §2 `-p`).
-   - People: chips for contacts, groups, "Me (…)" (Include myself, on by default), pasted keys. Add field: "Add a person, group or pasted key".
-   - **Mixing block** (mockup): "Nadia's key can't be mixed with the others…", with actions "Ask Nadia for a new key" / "Remove her for now" (§10).
-   - Count line: "10 people can open these files. Anyone not listed, including AgeDesk, can't."
-   - Passphrase: field + confirm, generator, meter (§11).
-3. Summary bar: protection badge (Post-quantum / Classic / Passphrase), "2 items · 44 MB · ML-KEM-768 + X25519", and the primary button, which is disabled with a reason ("Fix the key warning to lock").
-4. Progress dialog: per-file progress, speed, ETA, Cancel. The partial output is deleted on cancel (brief §3, D-013).
+### 3.1 Paper backup page [S] (PaperBackup.dc.html, A4 print)
 
-**Tab: Text** [S]: textarea → recipients (same picker) → armored output with a Copy button (armor on by default).
+Entry points: wizard step 3 (Paper backup), My keys → "Paper backup". Content: key name, type, created date, QR of the
+secret key, the secret key "in groups of four", restore instructions (AgeDesk, or `age -d -i key.txt file.age` with age ≥ 1.3, check with
+`age-keygen -y key.txt` → `age1pq1…`), rules, "Stored at / Checked on" blanks.
+Features: §8 "PQ hybrid identity" (77 chars, uppercase only), §5 "Identity → recipient". Correct: "(age 1.3 or newer)", "all capitals", "the long public key is rebuilt from it".
+Problems: grouped key can't be pasted into `key.txt` as-is (E-11). "Shred old copies when you make a new key" is unsafe (E-12).
 
-**Advanced additions** [A]:
-- Classic recipients allowed according to the PQ policy setting (§4, OQ-09), with a verbose list of non-PQ keys.
-- "Use a recipients file once" (`-R` without importing). "Encrypt to a key file / identity" (`-e -i`). "Use a plugin without a key" (`-j`).
-- Scrypt work factor (15–22, §11). Archive format tar/zip (OQ-04). "Show equivalent age command".
+## 4. Home [S] (Main.dc.html, EmptyHome.dc.html)
 
-Reconciliation:
-- The mockup shows "Nadia · classic key" in Simple mode. So Simple mode **does** list classic contacts and explains the mixing rule. Whether Simple may encrypt to an all-classic set is OQ-09.
+Entry points: sidebar Home, after unlock, after the wizard. EmptyHome is shown when there's no history yet and/or the setup checklist is unfinished.
 
-## 6. Decrypt — "Unlock files" [S+A] (mockup: Decrypt.dc.html)
+| Element | Artboard | Features |
+|---|---|---|
+| "What do you want to do?" / "Welcome, let's lock your first file": Lock / Unlock / Check a file | both | Encrypt / Decrypt / Inspect |
+| Drop zone: ".age files get unlocked, everything else gets locked" | Main | content sniffing, not extension (§3 "Armor auto-detect", D-012) |
+| Recent activity (File, Action, Protection, When) | Main | app history (OQ-11). Protection = §6 classification |
+| "Nothing locked yet… Only names and dates are kept, never contents" + "Lock your first file" | EmptyHome | OQ-11. Copy is incomplete (E-19) |
+| "Your protection": key, backup status, team list, "Old classic key — Retire it" (→ My keys) | Main | §8, OQ-24 |
+| "Finish setting up · 2 of 4": create key, back up, send public key to IT (**Do it** → SharePub), import team list (**Import** → Contacts) | EmptyHome | wizard steps 3–4 deferred (D-022). "Until the team list is in, you can only lock files for yourself or with a passphrase" is too strong (E-19) |
 
-**Tab: Files** [S]: drop `.age` (binary or armored, detected by content). Each file gets a result card:
-- Success: "Unlocked · 41.8 MB in 1.2 s", **Opened with** <key label · type>, **Inside** (a packed folder · N files), **Saved to** <path>, Open folder, "Keep as .tar instead", and the note "Unpacked straight to disk. No plain copy was left in a temp folder." (OQ-04, OQ-19).
-- Failure "Not locked for you": "None of your 3 keys can open this file. It was locked for 3 people with post-quantum keys…", with next steps (copy my public key, check this file), and the raw error line in small text (§16).
-- Passphrase files: a passphrase dialog (only when the header has exactly one `scrypt` stanza, §3).
-- Hardware keys: plugin dialogs (§14, Global dialogs below).
-- Preview [S]: small text or images in memory, no disk write (`DecryptReaderAt` for big binaries, §15.1; OQ-18).
+## 5. Encrypt — "Lock files" [S+A] (Encrypt, EncryptText, AdvEncrypt)
 
-**Tab: Text** [S]: paste the armored block, the output is shown in a read-only box with Copy (clipboard auto-clear, brief §Security).
+Entry points: sidebar Encrypt, Home "Lock a file", Home drop zone (non-age files), SetupDone "Lock a test file", Explorer "Lock for…".
 
-**Advanced additions** [A]: "Use an identity file once" (`-i` without importing, including encrypted identity files and SSH keys),
-`-j` data-less plugin, "Extract one file from a packed zip" (`DecryptReaderAt`), the PQ policy `YES` blocking classic decrypts.
+**Tab Files & folders [S] (Encrypt.dc.html)**
+1. *What to lock*: drop/browse. Rows show size and output name (`Q4-budget.xlsx → Q4-budget.xlsx.age`, `contracts/ 38 files → packed into contracts.tar.age`).
+   Toggles: **Text-safe output (armor)** (§2 "Armor", §12), **Save next to the originals** (§2 "Output path", D-013), **Delete originals after checking the locked copy** (OQ-16).
+2. *Who can open it?*: **People | Passphrase** (§2 "Passphrase": exclusive). Chips: IT team · 8, Me (work key), IT recovery key, Nadia · classic key. Field "Add a person, group or pasted key" (§2 "Recipient" dispatch, D-014).
+   Mixing block for Nadia with "Ask Nadia for a new key" / "Remove her for now" (§10 "Label equality", D-008).
+   Count "10 people can open these files" (wrong after de-duplication: E-05).
+3. Summary bar: **Post-quantum** badge, "2 items · 44 MB · ML-KEM-768 + X25519", disabled **Fix the key warning to lock**.
+4. → DlgProgress.
 
-Reconciliation: the mockup's "It was locked for 3 people" should say **"3 keys"**. The header has stanzas, not people, and a plugin may emit more than one stanza per recipient (§16).
+**Tab Text [S] (EncryptText.dc.html)**: message box → "Lock with People | Passphrase" → passphrase + "New words" + separate-channel warning →
+"Locked text · Armored · 612 characters" with Copy / Save as .age and "cleared from the clipboard after 45 seconds".
+Features: §2 "Armor" (always on for text), §11 scrypt, §2 "Passphrase" generator.
+Problems: size is wrong (E-04), 5-word sample passphrase (OQ-10, E-22), auto-clearing *ciphertext* (OQ-31).
 
-## 7. Inspect — "Check a file" [S+A] (mockup: Inspect.dc.html)
+**Advanced [A] (AdvEncrypt.dc.html)** "Lock files · Advanced": recipient list with types (`-R FILE` C:\IT\team-recipients.txt "8 PQ keys", `age1pq1` ×2, `ssh-ed25519` "Can't mix with PQ"),
+"+ Add file (-R)", "+ Paste", toggles **Armor (-a)**, **Pack folders as tar | zip** (OQ-04), **Output name `[name].age`**, **Overwrite existing**, and
+"Same thing on the command line" with **Copy command** ("Long post-quantum keys are shortened here. The copied command has them in full.").
+Features: §2 "Recipients file" (use once), §2 "Recipient", §2 "Armor", §2 "Output path", §10, OQ-04, OQ-20.
+Problems: "Overwrite existing" vs D-013 (OQ-30). The command uses POSIX `\` continuation with a Windows path, and full PQ keys overflow `cmd.exe`'s 8191-char limit (E-08, D-021).
+Not in the mockup (still [A], NEW): passphrase work factor (§11), `-e -i` encrypt to an identity file, `-j` data-less plugin, PQ-policy note (§4).
+
+## 6. Decrypt — "Unlock files" [S+A] (Decrypt, DecryptText)
+
+Entry points: sidebar Decrypt, Home "Unlock a file", Home drop zone (.age content), Inspect "Try to unlock", Explorer (Unlock on .age files), `.age` file association (M5).
+
+**Tab Files [S] (Decrypt.dc.html)**: drop/browse. Result cards:
+- Success "contracts.tar.age · Unlocked · 41.8 MB in 1.2 s", Opened with "Work key · post-quantum", Inside "A packed folder · 38 files", Saved to, Open folder, **Keep as .tar instead**,
+  "Unpacked straight to disk. No plain copy was left in a temp folder." Features: §15.1 "Streaming decrypt", D-009, OQ-04, OQ-19. Extraction uses a staging folder (D-020).
+- Failure "board-minutes.pdf.age · Not locked for you": "None of your 3 keys… locked for 3 people with post-quantum keys", steps, **Copy my public key**, **Check this file** (→ Inspect), raw line
+  `age error: no identity matched any of the recipients`. Features: §15.1 "Errors" (`NoIdentityMatchError.StanzaTypes`), §16. Problems: "people" → "keys" (E-06), key count (E-07).
+
+**Tab Text [S] (DecryptText.dc.html)** "Unlock text": paste box with detection chip "age text · passphrase", Paste / Clear,
+"Unlocked message · Opened with your passphrase", Copy / Hide / Save as .txt, "Hidden again after 2 minutes or when you leave this screen. Never saved unless you choose Save."
+Features: §3 "Armor auto-detect", §3 "Passphrase auto-detect" (→ DlgPassphrase), §12 "Reader", clipboard auto-clear (brief), OQ-18 (plaintext in the webview).
+Problem: the sample armor has 48-char lines, which the strict reader would reject (E-21, cosmetic).
+
+**Advanced [A] (NEW, no mockup)**: "Use an identity file once" (§2 "Identity (decrypt)"), `-j` (§2 "Data-less plugin"), "Extract one file from a packed zip" (§15.1 "Seekable decrypt"), PQ policy `YES` (§4).
+
+### 6.1 Decrypt error catalogue [S] (Errors.dc.html)
+
+"Every age error gets a plain explanation and one next step. The technical message stays visible for IT."
+
+| Card | Action | Technical line in mockup | Real source (§16) |
+|---|---|---|---|
+| File is damaged or incomplete | Ask for a new copy | `failed to decrypt payload` | `failed to decrypt and authenticate payload chunk, file may be corrupted or tampered with` (also `…final chunk`) — E-09 |
+| File was changed after locking | Report to IT | `header MAC mismatch` | `bad header MAC` — E-09 |
+| Not a locked file | Open normally | `no age header found` | `parsing age header: unexpected intro…` — E-09. "Open normally" is risky (E-10) |
+| Needs your YubiKey | I plugged it in | `plugin: age-plugin-yubikey` | the plugin's own `error` text (§14) |
+| Can't save the unlocked file | Choose another folder | `write: no space left on device` | OS error text (Windows wording differs) — E-09 |
+| Locked for an SSH key | Import SSH key | `recipient type: ssh-ed25519` | derived from stanza types, not an age message — E-09 |
+
+Missing cards (NEW): wrong passphrase (in DlgPassphrase), scrypt work factor > 22, armor error (text), PowerShell-damaged file, plugin not installed
+(`plugin.NotFoundError`), PQ policy refusal, header > 2 MiB / > 1024 stanzas.
+
+## 7. Inspect — "Check a file" [S+A] (Inspect.dc.html)
+
+Entry points: sidebar Inspect, Home "Check a file", Decrypt "Check this file", Explorer "Check file".
 
 | Mockup field | Source (§6) |
 |---|---|
-| Badge "Quantum-safe" / (new) "Not quantum-safe" / "Unknown" | `postquantum` yes/no/unknown |
+| Badge "Quantum-safe" (NEW: "Not quantum-safe" / "Unknown") | `postquantum` yes/no/unknown |
 | Format "age-encryption.org/v1" | `version` |
-| Encoding "Binary (not armored)" / "Text (armored)" | `armor` |
+| Encoding "Binary (not armored)" | `armor` |
 | Locked for "3 recipients" | count of `stanza_types` |
-| Recipient type "mlkem768x25519 × 3" | grouped `stanza_types`, with friendly names (§6) |
+| Recipient type "mlkem768x25519 × 3" | grouped `stanza_types` |
 | Post-quantum "Yes. ML-KEM-768 + X25519 hybrid" | classification |
-| Passphrase Yes/No | `stanza_types == ["scrypt"]` |
-| Who are they? | **Anonymous** for X25519/PQ/scrypt. **Linkable** for ssh-* and tag stanzas, matched against contacts and keys by their 4-byte tag (OQ-06) |
-| Size breakdown: Your data / Encryption overhead / Header | `sizes.min_payload`, `sizes.overhead`, `sizes.header` (+ `sizes.armor`) |
-| "Try to unlock" | goes to Decrypt |
-| (new) "Which of my keys can open this?" | needs the vault unlocked. Per-key `DecryptHeader` (§15.1, OQ-06) |
-| (new) "Header checked only — the contents aren't verified until you unlock" | inspect doesn't authenticate (OQ-17) |
+| Passphrase "No" | `stanza_types == ["scrypt"]` |
+| Who are they? "Hidden. age recipients are anonymous by design." | true only for X25519/PQ/scrypt (E-03) |
+| Size breakdown 2.39 MB / 18.7 KB / 3.4 KB | `sizes.*` — wrong numbers (E-02) |
+| Try to unlock | → Decrypt |
+| NEW: "Which of my keys can open this?" | OQ-06 |
+| NEW: "Header checked only, contents not verified" | OQ-17 |
 
-[A]: "Copy as JSON" (`age-inspect --json` schema) and the raw stanza list (type + args, no bodies).
+[A] (NEW): Copy as JSON, raw stanza list.
 
-Mockup copy that needs fixing (checked against the CLI):
-- "about **1.1 KB** each" PQ recipient → measured **≈1.6 KB** (1627 B header for 1 recipient, +1557 B for each extra). Classic X25519 ≈ 0.1 KB is correct.
-- "Header (3 PQ recipients) 3.4 KB" → it would be about **4.7 KB** (V: 4741 B).
-- "Encryption overhead 18.7 KB" for 2.39 MB → about **0.6 KB** (16 B per 64 KiB chunk + 16 B nonce; V: 2.5 MB → 640 B).
-- "Hidden. age recipients are anonymous by design." Only true for X25519/PQ/scrypt. Show different copy for SSH and tag stanzas.
+## 8. My keys [S+A] (Keys.dc.html, AdvKey.dc.html)
 
-## 8. My keys [S+A] (mockup: Keys.dc.html)
+Entry points: sidebar My keys, Home "Your protection" (key / backup / Retire it).
 
-List columns (mockup): Name · Type · Public key (shortened) · Created · Backup.
-Type badges: **Post-quantum**, **Classic X25519**, **Hardware** (plugin / tag), **SSH ed25519 / SSH RSA**.
-Backup values: Backed up / Not backed up / "On the device" (hardware).
-Top buttons: **Import key**, **+ New key**.
+**Simple (Keys)**: "Import key" (→ DlgImport), "+ New key" (→ DlgNewKey). Table Name · Type · Public key · Created · Backup:
+Work key (Post-quantum, Backed up), Old key (Classic X25519), YubiKey 5C (Hardware, `age1yubikey1q…`, On the device), Laptop SSH (SSH ed25519, Imported, Not backed up).
+Detail: **Share your public key** (Copy, Save as .txt, Show QR → DlgQR) and **Backup & private key** ("Last backup: 12 Dec 2026, encrypted file. Test passed.",
+Backup file, Paper backup → PaperBackup, Test a backup, Export plain keys.txt → DlgExportPlain, Add to SOPS keys.txt → DlgExportPlain, Delete key… → DlgDelete).
+Features: §5, §8 (all identity types), §9 (shown public keys), D-016 badges, OQ-08 (SOPS), OQ-05 (QR).
+Problems: "1,950 more characters" (E-01). "Hardware" badge with no PQ status: a YubiKey (`piv-p256`) key is classic (E-15, D-016).
 
-Detail panel:
-- **Share your public key** (Safe to share): shortened display "age1pq1qz7…, 1,950 more characters, …k3d9", **Copy**, **Save as .txt**, **Show QR** (OQ-05).
-- **Backup & private key** (Never share): last backup status, **Backup file**, **Paper backup**, **Test a backup**, **Export plain keys.txt** (danger confirmation), **Add to SOPS keys.txt** (append-only, OQ-08), **Delete key…** (type the label to confirm).
+**Advanced (AdvKey)** "Work key · Advanced details": Type "Hybrid ML-KEM-768 + X25519", full recipient (shortened), Identity prefix `AGE-SECRET-KEY-PQ-1`,
+Created, Stored "Vault, scrypt passphrase", In groups. **Secret key** masked with **Reveal for 30 s** ("Asks for your vault passphrase. Screen capture is blocked while it's shown.") — OQ-27.
+Actions: **Export recipient (age-keygen -y)** (§5 "Identity → recipient"), **Export identity, passphrase-protected** (§8 "Passphrase-encrypted identity file"),
+**Add to SOPS keys.txt** (OQ-08), **Rename**, **Replace this key / Start key rotation** ("Makes a new key, then helps you lock your files again for it") — OQ-24 B, OQ-32.
+Not in the mockup (still [A], NEW): "Export as AGE-PLUGIN-PQ-1 for older age versions" (§7), SSH fingerprint, plugin identity import details.
 
-Dialogs:
-- New key [S]: label → PQ key. [A]: a "Classic X25519 (not quantum-safe)" option with an explanation.
-- Import key [S]: paste text / identity file (keys.txt with several keys) / passphrase-encrypted key file / SSH private key (ed25519, RSA, optionally passphrase-protected, plus its `.pub` when needed) / restore from AgeDesk backup.
-  [A]: plugin identity file (AGE-PLUGIN-…), plugin detection, and a "Run plugin setup" hint (plugins such as age-plugin-yubikey have their own interactive setup in a terminal).
-- [A] per key: "Export as AGE-PLUGIN-PQ-1 for older age versions" (§7), "Show public key derivation" (`age-keygen -y`).
+## 9. Contacts & groups [S+A] (Contacts.dc.html, DlgAddContact.dc.html)
 
-Reconciliation: the mockup lists "YubiKey 5C | Hardware | age1yubikey1q…". Current plugins (v1.3+) may present `age1tag1…`/`age1tagpq1…` instead. Show whichever recipient the plugin gives, and badge PQ-ness by prefix and labels.
+Entry points: sidebar Contacts, EmptyHome "Import the team list", SharePub team-list import, Encrypt "Add a person…".
+Top: **Import recipients.txt** (§2 "Recipients file", D-014), **+ Add contact** (→ DlgAddContact). Groups: IT team 8, Board "1 classic" 3, IT recovery 1, All contacts 14, **+ New group**.
+Group header: "All post-quantum" chip, **Export as recipients.txt** (D-014), **Add member**. Table Name · Key type · Public key · Added (IT team contains **Me (work key)** and **IT recovery key**).
+Footer: "Showing 6 of 8. Every key was checked when it was added. Groups can't mix post-quantum and classic keys."
+Features: §2 "Recipient"/"Recipients file", §9, §10, OQ-09. Problem: "Board · 1 classic" vs "can't mix" (OQ-09, already open).
+[A] (NEW): GitHub SSH-key fetch is mocked in **Tools**, not here (§11). Per-contact SSH fingerprint, import-result dialog (skipped unsupported SSH keys, §2), New group dialog.
 
-## 9. Contacts & groups [S+A] (mockup: Contacts.dc.html)
+## 10. Settings [S+A] (Settings.dc.html)
 
-- Top: **Import recipients.txt**, **+ Add contact** (paste or file. Every entry is validated using the CLI dispatch, §2 `-r`/`-R`).
-- Left: Groups (IT team 8, Board "1 classic" 3, IT recovery 1, All contacts 14), **+ New group**.
-- Group header: a PQ status chip ("All post-quantum" / "Mixed, can't be used together"), **Export as recipients.txt** (LF, no BOM, `# name` comments, D-014), **Add member**.
-- Table: Name · Key type · Public key · Added.
-- Footer copy (mockup): "Every key was checked when it was added. Groups can't mix post-quantum and classic keys."
-- [A]: **Fetch SSH keys from GitHub username** (off by default, explicit opt-in. The only network call. OQ-15), and per-contact SSH fingerprint display.
+Entry point: sidebar Settings. Header: "AgeDesk never connects to the internet. These settings stay on this computer."
 
-Reconciliation: the mockup shows group "Board" with "1 classic", while the footer says groups can't mix. Decide whether a mixed group can be **saved** (as an error state) or is blocked when adding (OQ-09). Recommendation: block when adding a member, but keep imported mixed groups with a red "can't be used until fixed" state.
-
-## 10. Settings [S+A] (new)
-
-| Section | Controls | Mode |
+| Section (mockup) | Controls | Features / notes |
 |---|---|---|
-| General | Language (English; Bengali-ready), Theme (light/dark/system), Simple/Advanced | S |
-| Security | Auto-lock timeout, clipboard clear (30–60 s), recent activity history on/off/clear (OQ-11), "Change vault passphrase" | S |
-| Defaults | Armor default for files, output location, archive format (OQ-04) | S / A |
-| Post-quantum policy | Allow classic (warn) / Encrypt PQ only / PQ only for both (mirrors `AGE_PQC_REQUIRED`, §4) | A |
-| Passphrases | Scrypt work factor for new passphrase files (15–22) | A |
-| Plugins | Detected `age-plugin-*` on PATH: name, path, SHA-256, allow/deny (OQ-14) | A |
-| Network | "Allow fetching SSH keys from GitHub" (off) | A |
-| OS integration | Context menu, `.age` association (M5) | S |
-| About | age library version, AgeDesk version, license, build checksums | S |
+| Security | Lock the vault after (10 minutes idle); Clear copied secrets after (45 seconds); **Ask for vault passphrase before any key export** (checkbox); Change vault passphrase › | OQ-02, OQ-23. Export toggle: OQ-28 |
+| Defaults | New keys are (Post-quantum, recommended); Lock files for (IT team + me); Text-safe output (armor) for files | §5, §2 "Armor" |
+| Language | English / বাংলা | i18n |
+| This computer | Right-click menu in File Explorer; Open .age files with AgeDesk; SOPS key file `%AppData%\sops\age\keys.txt` | M5, OQ-08 (must show the `SOPS_AGE_KEY_FILE` override) |
+| Hardware & plugins | age-plugin-yubikey "Found · v0.5.0", age-plugin-tpm "Not installed", age-plugin-pq "Not needed, built in" | §7, §14 "Plugin discovery", OQ-14. Version display: E-13 |
+| About | "AgeDesk 0.1.0 · age library 1.4.0", Licenses, "Network access: None. No telemetry, no updates." | §2 "Version". Network copy vs GitHub fetch: E-14 |
 
-## 11. Advanced tools [A] (new)
+Not in the mockup (NEW): Theme; recent-activity on/off/clear (OQ-11); Advanced sections: PQ policy (§4, OQ-09), scrypt work factor (§11, D-011),
+archive format (OQ-04), output location, plugin path/SHA-256/allow (OQ-14), network opt-in for GitHub (OQ-15).
 
-| Tool | age feature |
+## 11. Tools [A] (AdvTools.dc.html)
+
+Entry point: sidebar **Tools** (Advanced only). "Power features for admins. Each one maps to a plain age command."
+
+| Card (mockup) | Button | Feature | Notes |
+|---|---|---|---|
+| Build a recipients file | Build file | §2 "Recipients file" export (D-014) | "that age -R and SOPS can read": SOPS takes comma-separated `--age` / `.sops.yaml`, not a file (E-16) |
+| Re-lock files for new people | Choose folder | Decrypt + Encrypt (app-level) | not in the matrix. OQ-32 |
+| Lock a whole folder | Choose folder | §15.1 "Streaming encrypt" per file | not in the matrix (app-level batch) |
+| SSH keys from GitHub | Fetch keys | §2 "`github:` recipients" replacement, OQ-15 | "The only feature that uses the internet. Off until you turn it on." |
+| Protect an identity file | Choose keys.txt | §8 "Passphrase-encrypted identity file" (= `age -p keys.txt`) | must refuse SSH PEM content (§8) |
+| Plugins: "Found: age-plugin-yubikey 0.5.0" | Manage plugins | §14 "Plugin discovery" | E-13 |
+
+Matrix [A] tools with no mockup yet (NEW): `age-keygen -y` on an arbitrary file / pasted key, `-e -i` encrypt to identity file, `-j` data-less plugin,
+`-i` identity file once, Inspect JSON / raw stanzas, extract one file from a zip, convert to AGE-PLUGIN-PQ-1.
+
+## 12. Dialogs
+
+| Dialog | Artboard | Trigger (entry points) | Features | Problems |
+|---|---|---|---|---|
+| Passphrase needed | DlgPassphrase | Decrypt/DecryptText when the only stanza is `scrypt`. Also backups and encrypted key files | §3 "Passphrase auto-detect", §11, §16 "wrong passphrase" | — |
+| Create a new key | DlgNewKey | My keys "+ New key" | §5 "Generate PQ key" [S], "Generate classic key" (marked "Advanced." in the dialog), **Hardware key (YubiKey)** | Classic is visible in Simple (E-17). Hardware option = OQ-26 |
+| Import a key | DlgImport | My keys "Import key", Unlock "Forgot it?", Welcome "I already have a key backup" | Tabs **Backup file** (§8 encrypted identity file), **Paste text** (§8 identity file format), **SSH key** (§8, §13, OQ-03), **Paper / QR** (§8 PQ identity) | Plugin identity import [A] not shown. QR camera scanning: OQ-33 |
+| Add a contact | DlgAddContact | Contacts "+ Add contact", Encrypt paste | §2 "Recipient" dispatch, §9, "Valid post-quantum key. Not already in your contacts." | "(1,950 more characters)" (E-01) |
+| Public key QR | DlgQR | "Show QR" in Keys, SharePub | OQ-05: "about 2,000 characters… dense QR code", Save as image / Save as .txt | "Scan it with AgeDesk on another device" needs a camera scanner (OQ-33) |
+| Hardware key prompt | DlgPlugin | `plugin.ClientUI` callbacks during decrypt/encrypt | §14 "Client UI callbacks", D-007 | Shows PIN and touch at the same time, tries-left and "once per session" claims, plugin version (E-13, E-18) |
+| Large file progress | DlgProgress | Encrypt/decrypt of big or many files | §15.1 streaming, D-013 ("If you cancel, the half-written file is deleted"), **Run in background** | "IT team (10 people)" (E-05) |
+| Export unprotected key | DlgExportPlain | My keys "Export plain keys.txt" / "Add to SOPS keys.txt" | §5 "Output file" (0600, no overwrite), OQ-07, OQ-08. Vault passphrase to confirm | — |
+| Delete key | DlgDelete | My keys "Delete key…" | type the name + "I have a backup" checkbox | — |
+
+Dialogs with **no mockup** (NEW): SSH key passphrase (§13), plugin **Confirm** (yes/no and acknowledge-only) and **DisplayMessage** toast (§14),
+first use of a plugin binary (OQ-14), name clash / overwrite (D-013), classic-recipient confirmation (OQ-09 B), import results (skipped keys),
+backup test result, change vault passphrase, new group, GitHub fetch confirmation with fingerprints (OQ-15), delete-originals confirmation (OQ-16).
+
+## 13. OS integration [OS] (Explorer.dc.html)
+
+"Right-click in File Explorer. AgeDesk adds one submenu, so people don't have to open the app at all."
+Submenu **AgeDesk ›**: Lock for IT team · Lock for… · Lock with a passphrase · Check file. "On .age files this menu shows Unlock first."
+Features: Settings "Lock files for" default, Encrypt (public keys only, works with the vault locked), Inspect, Decrypt. M5.
+Note: on Windows 11 a classic submenu sits under "Show more options" unless AgeDesk ships an `IExplorerCommand` handler with package identity (M5, UNVERIFIED).
+
+## 14. CLI mode (`agedesk encrypt|decrypt|inspect|keygen …`) — no mockup by design
+
+Same backend, `plugin.NewTerminalUI` for prompts, honours `AGE_PQC_*` (D-010). Details in M5.
+
+---
+
+## 15. Coverage check
+
+### 15.1 Matrix features with no mockup
+
+| Matrix row | Planned placement |
 |---|---|
-| Get public key from a key file / pasted key | `age-keygen -y` (+ SSH, plugin) |
-| Encrypt to an identity file (symmetric) | `age -e -i` |
-| Use a data-less plugin | `age -e/-d -j NAME` |
-| Use an identity file once | `age -d -i PATH` |
-| Inspect JSON / raw stanzas | `age-inspect --json` |
-| Extract one file from a packed zip | `DecryptReaderAt` + `zip.NewReader` |
-| Convert key for older clients | `age-plugin-pq -identity` |
-| Equivalent CLI command panel (shown in Encrypt/Decrypt) | all flags (shows a command line, never runs it) |
+| §2 Identity (encrypt) `-e -i` | Encrypt [A] / Tools |
+| §2 Data-less plugin `-j` | Encrypt/Decrypt [A] / Tools |
+| §2 Identity (decrypt) "use once" `-i` | Decrypt [A] / Tools |
+| §3 PowerShell mangling detection, §16 armor / work factor / not-found / too-many errors | Errors catalogue (more cards) |
+| §4 PQ policy (`AGE_PQC_REQUIRED`) | Settings [A] |
+| §4 PQ warnings (verbose non-PQ list) | Encrypt / Decrypt badges; Inspect "Not quantum-safe" variant |
+| §5 Generate classic key | DlgNewKey [A] only (E-17) |
+| §5 Identity → recipient on any file/pasted key | Tools [A] (AdvKey covers only vault keys) |
+| §6 JSON output, raw stanzas | Inspect [A] |
+| §6 Inspect "Not quantum-safe"/"Unknown"; "Which of my keys" (OQ-06); "header only" (OQ-17) | Inspect variants |
+| §7 age-plugin-pq conversion | My keys [A] / Tools |
+| §8 SSH encrypted-key passphrase prompt | Dialog |
+| §8 Plugin identity import | DlgImport [A] tab |
+| §9 Tag recipients (`age1tag1`/`age1tagpq1`, Hardware · PQ / classic badges), OQ-21 note | Contacts, Keys |
+| §9 Unsupported SSH keys "Skipped" list | Import results dialog |
+| §11 Scrypt work factor | Settings / Encrypt [A] |
+| §14 ClientUI Confirm and DisplayMessage | Dialogs |
+| §14 Plugin trust / hashes (OQ-14) | Settings [A] |
+| §15.1 Seekable decrypt: preview (OQ-18), extract one file | Decrypt |
+| Vault locked sidebar variant; name-clash dialog (D-013) | Sidebar, dialog |
 
-## 12. Global dialogs [S] (new)
+### 15.2 Mockup features not in the matrix (app-level, no age API beyond Encrypt/Decrypt)
 
-| Dialog | Trigger | Feature |
-|---|---|---|
-| Passphrase prompt | scrypt file, or an encrypted identity/backup | §11 |
-| SSH key passphrase | a matching encrypted SSH key | §13 |
-| Plugin: request value | `ClientUI.RequestValue`, masked when `secret` | §14 |
-| Plugin: confirm | `ClientUI.Confirm` (Yes/No, or acknowledge-only if `no == ""`) | §14 |
-| Plugin: message toast | `ClientUI.DisplayMessage` | §14 |
-| Plugin: waiting ("Touch your security key…") | `ClientUI.WaitTimer` | §14 |
-| Overwrite / name clash | output exists: "Keep both (rename)", "Choose another folder" (no silent overwrite) | D-013 |
-| Danger confirmations | export plain keys, delete key (type the label), delete originals | brief §1/§3 |
-| Progress | encrypt/decrypt streams | brief §3 |
+Key rotation / re-lock a folder for a new recipient list (AdvKey, AdvTools → OQ-32), lock a whole folder file by file (AdvTools),
+"Run in background" (DlgProgress), Unlock with YubiKey (Unlock → OQ-25), Reveal secret key (AdvKey → OQ-27), QR camera scanning (DlgImport, DlgQR → OQ-33),
+Explorer submenu (M5), default recipients "IT team + me" (Settings).
 
-## 13. CLI mode (`agedesk encrypt|decrypt|inspect|keygen …`) — CLI-mode only
+### 15.3 Conflicts with FEATURE-MATRIX facts
 
-The same backend, `plugin.NewTerminalUI` for prompts, honours `AGE_PQC_*`. Details come in M5.
+All listed with fixes in `OPEN-QUESTIONS.md` → **Mockup errata**: E-01 (shortened-key character counts), E-02 (Inspect sizes), E-03 (anonymity),
+E-04 (armored text size), E-05 ("10 people" after de-dup), E-06 ("people" vs keys), E-07 (key counts), E-08 (command line), E-09 (error strings),
+E-13 (plugin version), E-14 (network wording), E-15 (hardware key PQ status), E-16 (SOPS recipients file), E-18 (plugin dialog sequence),
+E-21 (armor line length). Plus behaviour conflicts raised as OQ-25 … OQ-33.

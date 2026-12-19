@@ -102,3 +102,23 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
 - Only `ssh-ed25519` and `ssh-rsa` (≥ 2048 bits), as recipients and as private key files (OpenSSH, PKCS#1,
   PKCS#8, optionally passphrase-protected). ECDSA, `sk-*`, ssh-agent and hardware SSH keys are rejected with an
   explanation (the library doesn't support them).
+
+## D-018 (M2) Open questions resolved
+- Owner accepted **all recommendations** in `docs/OPEN-QUESTIONS.md` (OQ-01 … OQ-24) as binding.
+- Sub-questions decided by lead: OQ-15 GitHub key fetch is deferred to after M4 (Advanced,
+  off by default). OQ-16 "Delete original after verifying" requires "Include myself" so the
+  new file can be fully decrypted and authenticated before the original is removed.
+
+## D-019 (M2) Go module + package layout
+- Module `github.com/rafidalhaque/agedesk`, Go toolchain >= 1.25 (age v1.4.0 requirement).
+- Backend lives in `internal/` (one package per concern) so the Wails app and the CLI mode
+  share it: `secure` (atomic write, perms/ACL, zeroing), `keys`, `vault`, `recipients`
+  (parsing, mixing rule, contacts/groups store), `crypt` (stream encrypt/decrypt, progress,
+  cancel, human errors), `pack` (streaming tar/zip, safe extraction), `inspect`, `plugins`
+  (discovery, trust, ClientUI bridge), `passgen` (generator + strength).
+- Interop/vector/negative tests in `test/` (build tag-free, skip when `age` CLI missing).
+
+## D-020 (M2) Sub-agent runs
+- Sub-agents are launched fully detached (`setsid nohup pi -p …`) with logs under
+  `/tmp/agedesk-logs/`. Parallel agents own disjoint package directories and commit only
+  their own paths.
