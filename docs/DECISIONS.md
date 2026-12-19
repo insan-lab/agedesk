@@ -292,3 +292,19 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
   repo (not tmpfs `/tmp`), removed afterwards and git-ignored. 2 GiB run: encrypt 7.3 s (280 MiB/s), decrypt 6.2 s
   (332 MiB/s), peak HeapInuse 2.9/3.8 MiB, VmHWM 13.4/14.1 MiB.
 - `Makefile`: `test`, `test-interop`, `test-large`, `vet` (linux, windows, darwin).
+
+## D-039 (M3) M2 review outcome (owner approved)
+- Every provisional item (OQ-25 … OQ-44, D-031 … D-038) is accepted as recommended, with two changes:
+  1. Decrypted output files: owner-only (0600) by default on Linux/macOS. Windows keeps normal
+     inherited ACLs so sharing in Documents still works. Advanced setting to change it.
+  2. Activity history may be lost on a crash (no flush per operation, because each vault save
+     costs a full scrypt run). Accepted.
+- The "ask for passphrase before export" setting is removed; export always requires it (OQ-28).
+- Copied ciphertext is not auto-cleared (OQ-31); secrets always are (30–60 s).
+- OQ-43: new error kind `unsupported-version` ("made by a newer version, update AgeDesk").
+- OQ-44 plus the Windows ACL, plugin console and Explorer checks go on the M5 manual-test checklist.
+
+## D-040 (M3) Frontend build environment
+- Wails v2 CLI via `go install github.com/wailsapp/wails/v2/cmd/wails@latest`; Linux builds
+  use `-tags webkit2_41` (system has webkit2gtk-4.1, not 4.0).
+- Svelte + TypeScript + Vite. Visual checks: Vite dev server + `firefox --headless --screenshot`.
