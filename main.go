@@ -9,6 +9,7 @@ import (
 	"os"
 
 	"github.com/rafidalhaque/agedesk/internal/app"
+	"github.com/rafidalhaque/agedesk/internal/cli"
 	"github.com/rafidalhaque/agedesk/internal/plugins"
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -27,6 +28,11 @@ func main() {
 	// D-010: AGEDEBUG=plugin would copy plugin traffic (file keys, PINs) to
 	// stderr. Remove it before anything can start a plugin.
 	plugins.SanitizeEnv()
+
+	// CLI mode (D-058): a subcommand runs without starting any GUI.
+	if cli.IsCLI(os.Args[1:]) {
+		os.Exit(cli.Run(os.Args[1:], cli.Stdio(version)))
+	}
 
 	a, err := app.New(app.Config{Version: version, Args: os.Args[1:]})
 	if err != nil {
