@@ -178,7 +178,7 @@ func TestBackupAndPaper(t *testing.T) {
 	if strings.Contains(string(js), "AGE-SECRET-KEY") {
 		t.Fatal("secret as text in paper backup DTO")
 	}
-	if g := groups("ABCDEFGHIJ", 4); g[0] != "ABCD EFGH" || g[1] != "IJ" {
+	if g := groups("AGE-SECRET-KEY-PQ-1ABCDEFGHIJ", 4); g[0] != "AGE-SECRET-KEY-PQ-1 ABCD EFGH" || g[1] != "IJ" {
 		t.Fatalf("groups %v", g)
 	}
 }

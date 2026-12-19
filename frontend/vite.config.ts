@@ -32,8 +32,8 @@ function keepDist(): Plugin {
     name: 'agedesk-keep-dist',
     apply: 'build',
     closeBundle() {
-      mkdirSync(resolve(__dirname, 'dist'), { recursive: true });
-      writeFileSync(resolve(__dirname, 'dist/.gitkeep'), '');
+      mkdirSync(resolve(import.meta.dirname, 'dist'), { recursive: true });
+      writeFileSync(resolve(import.meta.dirname, 'dist/.gitkeep'), '');
     },
   };
 }

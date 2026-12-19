@@ -17,7 +17,8 @@ JOBS=$(mktemp)
   echo '['
   sep=''
   for spec in "home mock=full home" "home-new mock=new home" "unlock mock=locked unlock" \
-    "placeholder mock=full keys" "locked-sidebar mock=locked encrypt" "setup mock=setup setup"; do
+    "placeholder mock=full keys" "locked-sidebar mock=locked encrypt" "setup mock=setup setup" \
+    "gallery mock=full gallery" "dialog mock=full&dialog=1 gallery"; do
     set -- $spec
     for theme in light dark; do
       printf '%s{"out":"%s/%s-%s.png","url":"http://localhost:%s/?%s&theme=%s#/%s"}\n' \

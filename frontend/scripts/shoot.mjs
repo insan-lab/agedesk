@@ -2,6 +2,9 @@
 // WebSocket, no extra dependencies). Waits until the page reports it's
 // rendered and fonts are loaded, which `firefox --screenshot` doesn't.
 // Usage: node scripts/shoot.mjs <out.png> <url> [width] [height] [waitMs]
+//        node scripts/shoot.mjs --batch jobs.json
+// SHOOT_TITLE=1 prints document.title after the "before" script (used to
+// report results of scripted checks, e.g. the dialog focus trap).
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -56,6 +59,12 @@ try {
   await send('session.new', { capabilities: {} });
   const { contexts } = await send('browsingContext.getTree', {});
   const context = contexts[0].context;
+  // Record CSP violations (printed after each shot; the run fails if any).
+  await send('script.addPreloadScript', {
+    functionDeclaration:
+      "() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); }",
+  });
+  let violations = 0;
   for (const j of jobs) {
     await send('browsingContext.setViewport', { context, viewport: { width: j.width ?? 1280, height: j.height ?? 820 } });
     await send('browsingContext.navigate', { context, url: j.url, wait: 'complete' });
@@ -69,11 +78,18 @@ try {
       // Optional page script (e.g. fill a form) awaited before the shot.
       await send('script.evaluate', { target: { context }, awaitPromise: true, expression: j.before });
     }
-    if (process.env.SHOOT_TITLE) { const r = await send("script.evaluate", { target: { context }, awaitPromise: true, expression: "new Promise(r=>setTimeout(()=>r(document.title),3000))" }); console.log(JSON.stringify(r.result)); }
+    if (process.env.SHOOT_TITLE) {
+      const r = await send('script.evaluate', { target: { context }, awaitPromise: false, expression: 'document.title' });
+      console.log(r.result.value);
+    }
     const { data } = await send('browsingContext.captureScreenshot', { context, origin: 'viewport' });
     writeFileSync(j.out, Buffer.from(data, 'base64'));
-    console.log(j.out);
+    const csp = await send('script.evaluate', { target: { context }, awaitPromise: false, expression: 'JSON.stringify(window.__csp || [])' });
+    const list = JSON.parse(csp.result.value);
+    violations += list.length;
+    console.log(j.out + (list.length ? '  CSP VIOLATIONS: ' + list.join(', ') : ''));
   }
+  if (violations) process.exitCode = 1;
 } finally {
   try {
     await send('session.end', {});

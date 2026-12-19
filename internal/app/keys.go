@@ -325,15 +325,24 @@ func (s *KeysService) PaperBackup(id, vaultPass string) (PaperBackup, error) {
 	return out, wrap(err)
 }
 
-// groups splits s into space-separated groups of n characters on two lines
-// (a reading aid on the paper backup; the one-line form is what you type).
+// groups splits a Bech32 key into its prefix (up to the last "1") and
+// space-separated groups of n characters of the data part, on two lines (a
+// reading aid on the paper backup; the one-line form is what you type).
 func groups(s string, n int) [2]string {
+	prefix, data := "", s
+	if i := strings.LastIndex(s, "1"); i >= 0 {
+		prefix, data = s[:i+1], s[i+1:]
+	}
 	var gs []string
-	for i := 0; i < len(s); i += n {
-		gs = append(gs, s[i:min(i+n, len(s))])
+	for i := 0; i < len(data); i += n {
+		gs = append(gs, data[i:min(i+n, len(data))])
 	}
 	half := (len(gs) + 1) / 2
-	return [2]string{strings.Join(gs[:half], " "), strings.Join(gs[half:], " ")}
+	first := strings.Join(gs[:half], " ")
+	if prefix != "" {
+		first = prefix + " " + first
+	}
+	return [2]string{first, strings.Join(gs[half:], " ")}
 }
 
 // ExportPlain writes the keys as an unprotected keys.txt to path (danger

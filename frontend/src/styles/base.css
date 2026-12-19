@@ -119,12 +119,17 @@ textarea::placeholder {
 }
 
 .field-input {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text);
   height: var(--input-h);
   padding: 0 14px;
   font-size: var(--fs-15);
   width: 100%;
   min-width: 0;
 }
+.field-input:focus,
 .field-input:focus-visible {
   outline: none;
   border: 2px solid var(--accent);

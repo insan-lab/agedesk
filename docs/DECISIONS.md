@@ -321,3 +321,57 @@ Short, dated entries. Newest at the bottom. Each entry: context → decision →
   recipient, so age's mixing rule doesn't apply across them). Decryption uses `SOPS_AGE_KEY_FILE` for age keys and
   `SOPS_AGE_SSH_PRIVATE_KEY_FILE` (or `~/.ssh/id_ed25519` / `id_rsa`, per sops docs, not tested) for SSH keys.
   `recipients.CommaList` now includes SSH keys (canonical `type base64`, no comment). Test: `test/interop/sops_test.go`.
+
+## D-042 (M3-A) Go ↔ UI API layer (`internal/app`)
+- Layout: `main.go` (Wails v2.17.3) at the root; `internal/app` holds one bound service per area: System, Vault, Keys,
+  Contacts, Settings, Plugins, Pass, Clipboard, Crypto (M4 stub). Surface and events: `docs/APP-API.md`. The Wails runtime is
+  behind a `Runtime` interface (emit, clipboard, dialogs, show window), so all of `internal/app` is unit-tested with a fake (86 % coverage).
+- Errors reach JS as `{kind, message, next, technical, params}` with i18n keys `errors.<kind>.message|next`. Wails 2.17 wraps the
+  `ErrorFormatter` result in `new Error(x)`, so the formatter returns the JSON text and `lib/errors.ts` parses `Error.message`.
+- Secrets: DTOs are public data only (tests marshal DTOs and assert no `AGE-SECRET-KEY`). Passphrases arrive as JS strings, are copied
+  to `[]byte` and zeroed after use; the UI clears its variable right after the call (JS strings themselves can't be wiped).
+  Deliberate exception: `Pass.Generate` returns the generated words, which the user must see and write down.
+  Paper backup: Go renders the QR (level M) and the key text (Go Mono via `golang.org/x/image`) as PNG data URLs; the UI shows them once.
+- Secret exports need the vault passphrase (`vault.VerifyPassphrase`, constant-time, no scrypt run): plain keys.txt, SOPS, paper backup
+  (OQ-28). The encrypted backup file needs a new passphrase with score ≥ 3 that differs from the vault passphrase (E-23); a successful
+  export or `CheckBackup` marks the key backed up. Labels: 1–80 characters, one line. Deleting needs the exact label typed.
+- Passphrase policy (OQ-02/OQ-39): vault create/change and backups require passgen score ≥ 3 (≥ 55 estimated bits) and a matching confirmation.
+- Clipboard: `CopySecret` clears after `clipboardClearSeconds` (default 45, 30–60) only if the clipboard still holds the value (compared by
+  SHA-256; the secret isn't retained), and immediately on lock / exit. Public keys and ciphertext are never cleared (OQ-31).
+- Auto-lock: the vault's own timer; the UI pings `Vault.Touch` at most every 10 s on pointer/key/wheel/touch input; `vault:countdown` every
+  5 s plus a local 1 s tick; `vault:locked` sends the UI to the Unlock screen; Shutdown locks (flushes history). Lock on screen lock / suspend is M5.
+- Settings live in `settings.json` (owner-only, outside the vault because theme/language/auto-lock are needed before unlocking): theme,
+  language, mode, `autoLockMinutes` ∈ {0 (= when AgeDesk closes), 1, 5, 10, 15, 30, 60}, `clipboardClearSeconds`, `privateOutput` (D-039),
+  `pqPolicy` (`allow-insecure` | `allow-only-decrypt` | `yes`, OQ-09), `armorFiles`, setup-checklist state. A damaged file falls back to defaults.
+- Plugins: `Approve(name, sha256)` only approves the binary whose hash the user was shown; prompts go out as `plugin:prompt`
+  (`plugins.Prompt`), answers via `Respond/Cancel`; pending prompts are cancelled on lock.
+- Startup: `plugins.SanitizeEnv()` first; Wails `SingleInstanceLock` (`io.github.rafidalhaque.agedesk`); file paths from argv, a second
+  instance and Wails file drop (webview drop disabled) are queued (`System.TakeOpenPaths`) and announced (`app:open-paths`) for M4/M5.
+  `AGEDESK_DATA_DIR` overrides the data directory.
+- New dependencies: `github.com/wailsapp/wails/v2` v2.17.3, `github.com/skip2/go-qrcode` (MIT; picks the best mask, unlike rsc.io/qr),
+  `golang.org/x/image` (BSD; Go Mono font + rendering).
+- QR (OQ-05): a 1959-char PQ public key at level M is QR version 37 (165 modules); both it and the paper-backup QR (77 chars, alphanumeric
+  mode) decode with a software decoder (jsQR). Phone scanning is still to be tested.
+
+## D-043 (M3-A) Frontend shell
+- Svelte 5 (runes) + TypeScript + Vite 8, no UI framework. Fonts bundled (@fontsource Inter + JetBrains Mono, latin/latin-ext); nothing remote.
+- CSP `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none';
+  base-uri 'none'; form-action 'none'; frame-ancestors 'none'` (+ worker/frame/media none) as an asset-server header (all builds except
+  `wails dev`, which relaxes style-src/connect-src for Vite) and as a `<meta>` in production builds. **No inline style attributes**: component
+  CSS is compiled to the bundled stylesheet (`css: 'external'`); the few dynamic values use Svelte `style:` directives, which set CSSOM
+  properties and aren't subject to CSP. No eval. Verified: the headless screenshot run records `securitypolicyviolation` events (none), and
+  the production binary renders under the header.
+- Design tokens (`styles/tokens.css`) are the mockup values; the dark palette is derived (no dark mockups). `html[data-theme]` follows the
+  OS (`prefers-color-scheme`, live) unless Settings overrides it. Body line-height is `normal` like the mockups.
+- Hash router with guards: no vault → `#/setup` (wizard placeholder for M3-B); locked → `#/unlock` for Home, Decrypt, My keys; Encrypt,
+  Inspect, Contacts and Settings stay reachable while locked (sidebar "Vault locked · Unlock" variant); Tools only in Advanced.
+- i18n: flat `src/i18n/en.json` / `bn.json` (same keys; bn values empty → English fallback), `t(key, {params})`, plurals via `.one/.other`
+  and `Intl.PluralRules`. `npm run check` = svelte-check + key parity + unknown-key scan; vitest covers the pure helpers.
+- a11y: skip link, `nav`/`main` landmarks, focus moves to `#main` on navigation, one `:focus-visible` ring, toasts in polite/assertive
+  live regions with the technical line, Dialog with focus trap, `inert` app shell, Esc and focus restore (scripted check `make ui-check`).
+- Dev tooling: in-memory mock backend (`lib/mock.ts`) only in `vite dev` and `--mode mock` builds (absent from production bundles);
+  `#/gallery` shows the components; screenshots use `scripts/shoot.mjs` (WebDriver BiDi on headless Firefox) because
+  `firefox --screenshot` captures before web fonts render (the mockup screenshots had the same blank-text problem).
+- Home follows Main.dc.html when there is history and EmptyHome.dc.html otherwise; the right column is the setup checklist (D-025, with a
+  "Hide this list" dismiss) until done, then "Your protection". The Unlock screen has no YubiKey button (OQ-25) and adds
+  "Continue without unlocking" (OQ-46).

@@ -9,6 +9,7 @@
 #   make build-linux   production build -> build/bin/agedesk (webkit2gtk-4.1)
 #   make frontend-check  svelte-check + i18n key check + vitest
 #   make screenshots   UI screenshots with the mock backend -> /tmp/agedesk-shots
+#   make ui-check      scripted UI checks (dialog focus trap, CSP violations) in headless Firefox
 
 GO         ?= go
 LARGE_SIZE ?= 10GiB
@@ -21,7 +22,7 @@ WAILS      ?= $(shell command -v wails 2>/dev/null || echo $(HOME)/go/bin/wails)
 WAILS_TAGS ?= webkit2_41
 VERSION    ?= 0.1.0-dev
 
-.PHONY: test test-interop test-large vet dev build-linux frontend-install frontend-check frontend-build screenshots
+.PHONY: test test-interop test-large vet dev build-linux frontend-install frontend-check frontend-build screenshots ui-check
 
 test:
 	$(GO) test ./...
@@ -63,3 +64,6 @@ build-linux: frontend/node_modules
 
 screenshots: frontend/node_modules
 	cd frontend && ./scripts/screenshots.sh
+
+ui-check: frontend/node_modules
+	cd frontend && ./scripts/a11y-check.sh

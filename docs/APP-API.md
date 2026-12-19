@@ -1,0 +1,55 @@
+# AgeDesk Go ↔ UI API (M3-A)
+
+Go: `internal/app` (one service per area, bound to Wails in `main.go`).
+JS: `frontend/src/lib/api.ts` → `api.<Service>.<Method>()`; generated bindings in
+`frontend/src/lib/wailsjs/` (regenerate with `wails generate module`). Wrap calls in
+`call()` so failures reject with an `AppError` (`lib/errors.ts`).
+
+## Rules
+- DTOs carry public data only. Secret keys never leave Go: exports are written to files by Go,
+  the paper backup is two PNG data URLs (QR + key text), shown once and dropped.
+- Passphrases/PINs go *in* as strings; Go converts to `[]byte` and zeroes them. The UI clears its
+  own variable right after the call. Exception: `Pass.Generate` returns the words (the user must see them).
+- Errors: `{kind, message, next, technical?, params?}`; `message`/`next` are i18n keys
+  (`errors.<kind>.message|next` in `frontend/src/i18n/en.json`); `technical` is the exact library/OS
+  text (D-027). Every kind has strings (Go test `TestErrorKindsTranslated`).
+- File paths come from `System.*Dialog` (native dialogs) and are passed back to the service.
+  Nothing is ever overwritten silently (`exists` error with `params.suggestion`).
+
+## Events (`api.on(event, cb)`)
+| Event | Payload | When |
+|---|---|---|
+| `vault:locked` | – | manual lock, auto-lock, shutdown |
+| `vault:unlocked` | – | after Create / Unlock |
+| `vault:countdown` | `{deadlineMs, secondsLeft}` | every 5 s while unlocked |
+| `plugin:prompt` | `plugins.Prompt {id, kind, plugin, text, yes, no, ref}` | plugin ClientUI callback; kinds `message` `secret` `public` `confirm` `waiting` `error` |
+| `app:open-paths` | `string[]` | file drop on the window, second instance with paths |
+| `clipboard:cleared` | – | a copied secret was cleared |
+
+## Services
+- **System**: `Info()`, `TakeOpenPaths()`, `ClassifyPaths(paths)` (age by content), `OpenFileDialog/OpenFilesDialog/OpenDirDialog/SaveFileDialog(FileDialog)` ("" = cancelled; Save defaults to Desktop).
+- **Vault**: `Status()`, `Create(pass, confirm)` (score ≥ 3), `Unlock(pass)`, `Lock()`, `Touch()` (activity ping),
+  `ChangePassphrase(old, new, confirm)`, `History()` (newest first), `ClearHistory()`, `SetHistoryEnabled(on)`.
+- **Keys**: `List()`, `Generate(label, "pq"|"x25519")` (x25519 Advanced only), `Rename(id, label)`,
+  `Delete(id, typedLabel)`, `SetBackedUp(id, bool)`, `CopyPublic(id)`, `SavePublic(id, path, overwrite)`,
+  `PublicQR(id)` (level M), `ExportBackup(ids, pass, confirm, path, armored)` (strong, ≠ vault passphrase; marks backed up),
+  `CheckBackup(id, path, pass)`, `PaperBackup(id, vaultPass)`, `ExportPlain(ids, vaultPass, path)`,
+  `SOPSPath()`, `AddToSOPS(ids, vaultPass)`, `ImportText(text, ImportOptions)`, `ImportFile(path, ImportOptions)`.
+- **Contacts**: `List()`, `Validate(text)` (live check; secret keys rejected, never echoed), `Add(name, key, note)`,
+  `Update(id, name, note)`, `Remove(id)`, `ImportFile(path, namePrefix, groupName)` (per-line results),
+  `AddGroup(name, members)`, `UpdateGroup(id, name, members)`, `RemoveGroup(id)`, `CanAddToGroup(group, contact)`,
+  `ExportGroup(id, path, overwrite)`, `GroupCommaList(id)` (SOPS), `Me()` (own public keys, works locked), `CheckMix(keys)`.
+- **Settings**: `Get()`, `Save(Settings)`, `SetMode`, `SetTheme`, `SetLanguage`, `SetAutoLock(minutes)` (0 = on close),
+  `MarkPublicShared()`, `DismissSetup()`.
+- **Plugins**: `List()` (name, path, SHA-256, trust), `Approve(name, sha256)`, `Revoke(name)`,
+  `Respond(promptId, {value, yes, cancel})`, `Cancel(promptId)`, `CancelAll()`.
+- **Pass**: `Policy()` (8 vault / 10 backup / 10 file words, min score 3), `Generate(words)`, `Estimate(pass)`.
+- **Clipboard**: `CopyPublic(text)` (no clear), `CopySecret(text)` (cleared after 30–60 s if unchanged).
+- **Crypto**: `Encrypt/Decrypt/Inspect` → `not-implemented` until M4 (Go side: `App.Bridge().ClientUI()` for plugins).
+
+## Frontend building blocks (M3-A)
+`components/`: Button, Dialog (focus trap, Esc, inert shell), Toaster (+ `lib/toasts.svelte.ts`), Badge (+ `badgeFor`),
+KeyText, PassphraseInput (show/hide, Caps Lock, strength, generator, copy-with-clear), EmptyState, Sidebar, Icon.
+`lib/`: `session.svelte.ts` (vault/settings/route state, `navigate`), `routes.ts`, `i18n.svelte.ts` (`t`), `format.ts`,
+`focus.ts`, `theme.ts`, `mock.ts` (dev/mock builds only). Dev: `npm run dev` (mock backend at `?mock=full|new|locked|setup`),
+`make dev` (real backend), `#/gallery` in mock builds, `scripts/screenshots.sh`, `scripts/a11y-check.sh`.

@@ -17,6 +17,13 @@
 
   let locking = $state(false);
 
+  // Component gallery: development / mock builds only (tree-shaken otherwise).
+  const devTools = import.meta.env.DEV || import.meta.env.VITE_MOCK === '1';
+  let gallery = $state<typeof import('./pages/Gallery.svelte').default | null>(null);
+  if (devTools && location.hash === '#/gallery') {
+    import('./pages/Gallery.svelte').then((m) => (gallery = m.default));
+  }
+
   async function lockNow() {
     locking = true;
     session.manualLock = true;
@@ -77,7 +84,10 @@
           onmode={setMode}
         />
         {#key session.route}
-          {#if session.route === 'home'}
+          {#if gallery}
+            {@const G = gallery}
+            <G />
+          {:else if session.route === 'home'}
             <Home />
           {:else}
             <Placeholder title={t(`page.${session.route}.title`)} />

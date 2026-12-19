@@ -340,3 +340,46 @@ Should AgeDesk detect the `age-encryption.org/` prefix with another version and 
 `age1tag1`/`age1tagpq1` interop is tested for encryption and headers only (AgeDesk ↔ CLI, `age-inspect`, tag matching);
 decryption needs a hardware plugin (yubikey/se/tpm). Recommendation: accept; add a manual test with a real YubiKey to
 the release checklist.
+
+---
+
+# M3-A additions (app shell, Go ↔ UI API)
+
+## OQ-45 [SEC] "Forgot it? Restore from your key backup" (Unlock)
+Without the vault passphrase the vault can't be opened, so "restore" means: start a new vault and import the backup. The old vault
+(and any key not in the backup) would be lost. Recommendation (M3-B): "Start over from a backup" moves the old data dir aside
+(`AgeDesk.old-<date>`, never deleted automatically), runs Create with a new passphrase and imports the backup file. M3-A shows a
+"coming soon" toast.
+
+## OQ-46 "Continue without unlocking" on the Unlock screen
+Not in the mockup. Encrypt to contacts/passphrase, Inspect, Contacts and Settings work while locked (sitemap §2), and the sidebar's
+"Vault locked · Unlock" variant (D-022) is only reachable this way. Recommendation: keep it; designer to confirm wording/placement.
+
+## OQ-47 [SEC] Which exports need the vault passphrase
+Implemented (D-042): plain keys.txt, Add to SOPS, paper backup. Not required: the encrypted backup file (it requires a new strong
+passphrase instead) and public-key copy/save/QR. Confirm, or also require it for the backup file.
+
+## OQ-48 Secret shown as an image is not screen-reader accessible
+The paper backup (and later Reveal, OQ-27) shows the secret key as a PNG so it never becomes DOM text/JS state. Screen readers can't
+read it, and alt text mustn't contain it. Recommendation: accept; alt text says what it is and how many characters it has.
+
+## OQ-49 Backup date and test result aren't stored
+Home ("Backed up 12 Dec") and My keys ("Last backup: … Test passed.") need a date, kind (file/paper) and last test result; the vault only
+keeps `backedUp` (bool). Recommendation: M3-B adds `backup: {time, kind, testedAt}` to the per-key vault metadata.
+
+## OQ-50 Bengali translations
+`bn.json` has every key with an empty value (English fallback). A translator is needed before Bengali can be offered in Settings.
+
+## OQ-51 [SEC] Clipboard history keeps copied secrets
+KDE Klipper / GNOME clipboard managers and Windows clipboard history (Win+V, cloud sync) store copies regardless of the 45 s clear. Windows
+supports opt-out formats (`ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory`=0, `CanUploadToCloudClipboard`=0),
+which the Wails clipboard API can't set. Recommendation: M5 native Windows clipboard write with those formats; document the Linux limitation.
+
+## OQ-52 Second-instance working directory
+Wails' `SecondInstanceData.WorkingDirectory` is the executable's folder, not the caller's current directory, so relative paths passed to a
+second `agedesk` launch resolve wrongly. File-manager integrations pass absolute paths. Recommendation: M5 CLI/launcher makes paths absolute
+before handing them over.
+
+## OQ-53 What counts as activity for auto-lock
+Only input inside the AgeDesk window (pointer, keys, wheel, touch) restarts the countdown, throttled to one ping per 10 s; background work
+(a long encryption) doesn't. Recommendation: M4 also touches the vault while a job that uses vault keys is running.
