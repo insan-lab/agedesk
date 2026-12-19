@@ -30,8 +30,8 @@ var (
 	errOutputNotFolder = errors.New("the output folder doesn't exist")
 )
 
-// CryptoService is Encrypt / EncryptText (M4-A) and, later, Decrypt /
-// Inspect (M4-B). Long work runs as a job: Start* returns an id at once and
+// CryptoService is Encrypt / EncryptText (M4-A), and Decrypt / Inspect
+// (M4-B, decrypt.go). Long work runs as a job: Start* returns an id at once and
 // the progress arrives as job:progress, job:done and job:error events.
 type CryptoService struct {
 	a    *App
@@ -482,6 +482,12 @@ type JobResult struct {
 	Deleted     bool   `json:"deleted,omitempty"`
 	Error       *Error `json:"error,omitempty"`
 	DeleteError *Error `json:"deleteError,omitempty"` // the copy is fine, the original stayed
+	// Decrypt only: what was opened and how.
+	Kind        string `json:"kind,omitempty"`        // "file" | "folder"
+	Files       int    `json:"files,omitempty"`       // files extracted from a folder
+	Skipped     int    `json:"skipped,omitempty"`     // archive entries not extracted (links, devices, unsafe names)
+	OpenedWith  string `json:"openedWith,omitempty"`  // key label, or "" for a passphrase
+	OpenedClass string `json:"openedClass,omitempty"` // pq | classic | passphrase | unknown
 }
 
 // JobDone is the payload of job:done (some items may have failed).
@@ -583,11 +589,33 @@ func (s *CryptoService) StartEncrypt(req EncryptRequest) (string, error) {
 }
 
 func (s *CryptoService) runEncrypt(ctx context.Context, id string, p *prepared) {
+	jobs := make([]jobItem, len(p.items))
+	for i, it := range p.items {
+		jobs[i] = jobItem{Path: it.Path, Name: it.Name, Size: it.Size, Err: it.Error}
+	}
+	s.runItems(ctx, id, jobs, p.del, func(i int, report crypt.ProgressFunc) JobResult {
+		return s.encryptOne(ctx, p, p.items[i], report)
+	})
+}
+
+// jobItem is one input of a job (encrypt or decrypt); Err is a problem
+// found while planning, reported without running it.
+type jobItem struct {
+	Path, Name string
+	Size       int64
+	Err        *Error
+}
+
+// runItems runs one(i, report) for every item in order and emits the job
+// events (progress, then done or error). touch counts a long job as vault
+// activity (OQ-53). Shared by encrypt and decrypt.
+func (s *CryptoService) runItems(ctx context.Context, id string, items []jobItem, touch bool,
+	one func(i int, report crypt.ProgressFunc) JobResult) {
 	defer s.endJob(id)
 	rt := s.a.runtime()
 	var total int64
-	for _, it := range p.items {
-		if it.Error == nil {
+	for _, it := range items {
+		if it.Err == nil {
 			total += it.Size
 		}
 	}
@@ -596,9 +624,9 @@ func (s *CryptoService) runEncrypt(ctx context.Context, id string, p *prepared) 
 	var done int64
 	var touched time.Time
 	n := 0
-	for _, it := range p.items {
-		if it.Error != nil {
-			res.Results = append(res.Results, JobResult{Input: it.Path, Error: it.Error})
+	for i, it := range items {
+		if it.Err != nil {
+			res.Results = append(res.Results, JobResult{Input: it.Path, Error: it.Err})
 			res.Failed++
 			continue
 		}
@@ -607,14 +635,14 @@ func (s *CryptoService) runEncrypt(ctx context.Context, id string, p *prepared) 
 		report := func(d, _ int64) {
 			sp := rm.add(time.Now(), base+d)
 			rt.Emit(EventJobProgress, JobProgress{ID: id, Bytes: base + d, Total: total, Speed: sp,
-				ETA: eta(total, base+d, sp), Item: n, Items: len(p.items), Name: it.Name})
-			if p.del && time.Since(touched) > time.Second { // OQ-53: a long job counts as activity
+				ETA: eta(total, base+d, sp), Item: n, Items: len(items), Name: it.Name})
+			if touch && time.Since(touched) > time.Second {
 				touched = time.Now()
 				s.a.vault.Touch()
 			}
 		}
 		report(0, 0)
-		r := s.encryptOne(ctx, p, it, report)
+		r := one(i, report)
 		if ctx.Err() != nil {
 			rt.Emit(EventJobError, JobError{ID: id, Error: ToError(context.Canceled), Results: res.Results})
 			return
@@ -781,9 +809,3 @@ func (s *CryptoService) ReadRecipientsFile(path string) (RecipientsFile, error) 
 	}
 	return out, nil
 }
-
-// Decrypt (M4-B).
-func (s *CryptoService) Decrypt() error { return wrap(errNotImplemented) }
-
-// Inspect (M4-B).
-func (s *CryptoService) Inspect() error { return wrap(errNotImplemented) }

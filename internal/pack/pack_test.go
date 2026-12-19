@@ -522,3 +522,31 @@ func TestExtractPrivate(t *testing.T) {
 		}
 	}
 }
+
+func TestExtractStripRoot(t *testing.T) {
+	id, _ := age.GenerateHybridIdentity()
+	root := makeTree(t)
+	want := treeOf(t, root)
+	for _, f := range []Format{FormatTar, FormatZip} {
+		out := filepath.Join(t.TempDir(), "c.age")
+		if _, _, err := EncryptDir(context.Background(), root, out, []age.Recipient{id.Recipient()}, Options{Format: f}, crypt.FileOptions{}); err != nil {
+			t.Fatal(err)
+		}
+		dest := t.TempDir()
+		rep, _, err := DecryptAndExtract(context.Background(), out, dest, "", []age.Identity{id}, crypt.DecryptOptions{}, ExtractOptions{StripRoot: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		equalTrees(t, want, treeOf(t, rep.Dir))
+		if es, _ := os.ReadDir(dest); len(es) != 1 {
+			t.Fatalf("%v: staging left over: %v", f, es)
+		}
+	}
+	// Two top-level entries are kept as they are.
+	b := buildTar(t, []tarEntry{{h: tar.Header{Name: "one.txt", Typeflag: tar.TypeReg}, body: "1"}, {h: tar.Header{Name: "two.txt", Typeflag: tar.TypeReg}, body: "2"}})
+	dest := t.TempDir()
+	rep, err := ExtractTar(context.Background(), bytes.NewReader(b), dest, "x", ExtractOptions{StripRoot: true})
+	if err != nil || rep.Files != 2 {
+		t.Fatalf("%+v %v", rep, err)
+	}
+}

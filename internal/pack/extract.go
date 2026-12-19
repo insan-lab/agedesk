@@ -40,6 +40,10 @@ type ExtractOptions struct {
 	// folders 0700) on Unix, like crypt.DecryptFileOptions.Private (D-039).
 	// On Windows the extracted tree inherits the destination's ACL either way.
 	Private bool
+	// StripRoot: if the archive has exactly one top-level folder (as AgeDesk's
+	// own packs do), its content becomes the extracted folder instead of
+	// nesting it as "name/name/…".
+	StripRoot bool
 }
 
 func (o *ExtractOptions) limits() (int, int64) {
@@ -164,6 +168,7 @@ type extractor struct {
 	prog     *progress
 	modTimes map[string]time.Time
 	private  bool
+	strip    bool
 }
 
 func newExtractor(ctx context.Context, destDir, name string, opts ExtractOptions, total int64) (*extractor, error) {
@@ -195,6 +200,7 @@ func newExtractor(ctx context.Context, destDir, name string, opts ExtractOptions
 		prog:     &progress{fn: opts.Progress, total: total},
 		modTimes: map[string]time.Time{},
 		private:  opts.Private,
+		strip:    opts.StripRoot,
 	}, nil
 }
 
@@ -291,8 +297,16 @@ func (e *extractor) commit() error {
 		e.root.Chtimes(filepath.FromSlash(name), mt, mt)
 	}
 	e.root.Close()
-	os.Chmod(e.staging, e.dirPerm())
-	if err := renameDirNoClobber(e.staging, e.rep.Dir); err != nil {
+	src := e.staging
+	if es, err := os.ReadDir(e.staging); err == nil && e.strip && len(es) == 1 && es[0].IsDir() {
+		src = filepath.Join(e.staging, es[0].Name())
+	}
+	os.Chmod(src, e.dirPerm())
+	err := renameDirNoClobber(src, e.rep.Dir)
+	if src != e.staging {
+		os.RemoveAll(e.staging) // the now empty wrapper
+	}
+	if err != nil {
 		os.RemoveAll(e.staging)
 		if errors.Is(err, fs.ErrExist) || errors.Is(err, secure.ErrExists) {
 			s, _ := crypt.AvailableName(e.rep.Dir)

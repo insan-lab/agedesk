@@ -201,6 +201,134 @@ export namespace app {
 	        this.secondsLeft = source["secondsLeft"];
 	    }
 	}
+	export class Error {
+	    kind: string;
+	    message: string;
+	    next: string;
+	    technical?: string;
+	    params?: Record<string, any>;
+	
+	    static createFrom(source: any = {}) {
+	        return new Error(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.kind = source["kind"];
+	        this.message = source["message"];
+	        this.next = source["next"];
+	        this.technical = source["technical"];
+	        this.params = source["params"];
+	    }
+	}
+	export class DecryptItem {
+	    path: string;
+	    name: string;
+	    size: number;
+	    armor: boolean;
+	    passphrase: boolean;
+	    workFactor?: number;
+	    canExtract: boolean;
+	    extract: boolean;
+	    output: string;
+	    outName: string;
+	    renamed: boolean;
+	    replaces: boolean;
+	    error?: Error;
+	
+	    static createFrom(source: any = {}) {
+	        return new DecryptItem(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.path = source["path"];
+	        this.name = source["name"];
+	        this.size = source["size"];
+	        this.armor = source["armor"];
+	        this.passphrase = source["passphrase"];
+	        this.workFactor = source["workFactor"];
+	        this.canExtract = source["canExtract"];
+	        this.extract = source["extract"];
+	        this.output = source["output"];
+	        this.outName = source["outName"];
+	        this.renamed = source["renamed"];
+	        this.replaces = source["replaces"];
+	        this.error = this.convertValues(source["error"], Error);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class DecryptRequest {
+	    paths: string[];
+	    passphrase: string;
+	    outDir: string;
+	    extract: boolean;
+	    overwrite: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new DecryptRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.paths = source["paths"];
+	        this.passphrase = source["passphrase"];
+	        this.outDir = source["outDir"];
+	        this.extract = source["extract"];
+	        this.overwrite = source["overwrite"];
+	    }
+	}
+	export class DecryptTextRequest {
+	    text: string;
+	    passphrase: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new DecryptTextRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.text = source["text"];
+	        this.passphrase = source["passphrase"];
+	    }
+	}
+	export class DecryptedText {
+	    text: string;
+	    chars: number;
+	    openedWith?: string;
+	    openedClass: string;
+	    passphrase: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new DecryptedText(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.text = source["text"];
+	        this.chars = source["chars"];
+	        this.openedWith = source["openedWith"];
+	        this.openedClass = source["openedClass"];
+	        this.passphrase = source["passphrase"];
+	    }
+	}
 	export class RecipientSel {
 	    contacts: string[];
 	    groups: string[];
@@ -267,26 +395,7 @@ export namespace app {
 		    return a;
 		}
 	}
-	export class Error {
-	    kind: string;
-	    message: string;
-	    next: string;
-	    technical?: string;
-	    params?: Record<string, any>;
 	
-	    static createFrom(source: any = {}) {
-	        return new Error(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.kind = source["kind"];
-	        this.message = source["message"];
-	        this.next = source["next"];
-	        this.technical = source["technical"];
-	        this.params = source["params"];
-	    }
-	}
 	export class FileFilter {
 	    name: string;
 	    pattern: string;
@@ -559,6 +668,95 @@ export namespace app {
 	        this.network = source["network"];
 	    }
 	}
+	export class InspectSizes {
+	    header: number;
+	    armor: number;
+	    overhead: number;
+	    minPayload: number;
+	    maxPayload: number;
+	    minPadding: number;
+	    maxPadding: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new InspectSizes(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.header = source["header"];
+	        this.armor = source["armor"];
+	        this.overhead = source["overhead"];
+	        this.minPayload = source["minPayload"];
+	        this.maxPayload = source["maxPayload"];
+	        this.minPadding = source["minPadding"];
+	        this.maxPadding = source["maxPadding"];
+	    }
+	}
+	export class InspectResult {
+	    path: string;
+	    name: string;
+	    dir: string;
+	    size: number;
+	    version: string;
+	    postquantum: string;
+	    armor: boolean;
+	    stanza_types: string[];
+	    sizes: InspectSizes;
+	    types: inspect.TypeCount[];
+	    passphrase: boolean;
+	    workFactor?: number;
+	    workFactorTooHigh?: boolean;
+	    recipients: number;
+	    matches: inspect.Match[];
+	    checked: boolean;
+	    headerTampered?: boolean;
+	    json: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new InspectResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.path = source["path"];
+	        this.name = source["name"];
+	        this.dir = source["dir"];
+	        this.size = source["size"];
+	        this.version = source["version"];
+	        this.postquantum = source["postquantum"];
+	        this.armor = source["armor"];
+	        this.stanza_types = source["stanza_types"];
+	        this.sizes = this.convertValues(source["sizes"], InspectSizes);
+	        this.types = this.convertValues(source["types"], inspect.TypeCount);
+	        this.passphrase = source["passphrase"];
+	        this.workFactor = source["workFactor"];
+	        this.workFactorTooHigh = source["workFactorTooHigh"];
+	        this.recipients = source["recipients"];
+	        this.matches = this.convertValues(source["matches"], inspect.Match);
+	        this.checked = source["checked"];
+	        this.headerTampered = source["headerTampered"];
+	        this.json = source["json"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
 	
 	export class MixDTO {
 	    class: string;
@@ -747,6 +945,28 @@ export namespace app {
 	        this.minScore = source["minScore"];
 	    }
 	}
+	export class Preview {
+	    kind: string;
+	    name: string;
+	    size: number;
+	    text?: string;
+	    dataUrl?: string;
+	    mime?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Preview(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.kind = source["kind"];
+	        this.name = source["name"];
+	        this.size = source["size"];
+	        this.text = source["text"];
+	        this.dataUrl = source["dataUrl"];
+	        this.mime = source["mime"];
+	    }
+	}
 	export class PromptAnswer {
 	    value: string;
 	    yes: boolean;
@@ -803,6 +1023,46 @@ export namespace app {
 		}
 	}
 	
+	export class RecipientLine {
+	    line: number;
+	    text?: string;
+	    kind?: string;
+	    class?: string;
+	    label?: string;
+	    error?: Error;
+	
+	    static createFrom(source: any = {}) {
+	        return new RecipientLine(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.line = source["line"];
+	        this.text = source["text"];
+	        this.kind = source["kind"];
+	        this.class = source["class"];
+	        this.label = source["label"];
+	        this.error = this.convertValues(source["error"], Error);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	
 	export class RecipientsCheck {
 	    keys: number;
@@ -861,6 +1121,42 @@ export namespace app {
 	        this.keys = source["keys"];
 	        this.skipped = source["skipped"];
 	    }
+	}
+	export class RecipientsReport {
+	    lines: RecipientLine[];
+	    keys: number;
+	    class: string;
+	    error?: Error;
+	
+	    static createFrom(source: any = {}) {
+	        return new RecipientsReport(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.lines = this.convertValues(source["lines"], RecipientLine);
+	        this.keys = source["keys"];
+	        this.class = source["class"];
+	        this.error = this.convertValues(source["error"], Error);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class Reveal {
 	    keyImage: string;
@@ -1087,6 +1383,49 @@ export namespace app {
 		    }
 		    return a;
 		}
+	}
+
+}
+
+export namespace inspect {
+	
+	export class Match {
+	    index: number;
+	    label: string;
+	    confidence: string;
+	    stanza: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Match(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.index = source["index"];
+	        this.label = source["label"];
+	        this.confidence = source["confidence"];
+	        this.stanza = source["stanza"];
+	    }
+	}
+	export class TypeCount {
+	    type: string;
+	    count: number;
+	    postquantum: string;
+	    algorithm?: string;
+	    linkable: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new TypeCount(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.type = source["type"];
+	        this.count = source["count"];
+	        this.postquantum = source["postquantum"];
+	        this.algorithm = source["algorithm"];
+	        this.linkable = source["linkable"];
+	    }
 	}
 
 }

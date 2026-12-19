@@ -10,28 +10,52 @@ export function CheckRecipients(arg1) {
   return window['go']['app']['CryptoService']['CheckRecipients'](arg1);
 }
 
-export function Decrypt() {
-  return window['go']['app']['CryptoService']['Decrypt']();
+export function CheckRecipientsFile(arg1) {
+  return window['go']['app']['CryptoService']['CheckRecipientsFile'](arg1);
+}
+
+export function ConvertArmor(arg1, arg2, arg3) {
+  return window['go']['app']['CryptoService']['ConvertArmor'](arg1, arg2, arg3);
+}
+
+export function DecryptText(arg1) {
+  return window['go']['app']['CryptoService']['DecryptText'](arg1);
 }
 
 export function EncryptText(arg1) {
   return window['go']['app']['CryptoService']['EncryptText'](arg1);
 }
 
-export function Inspect() {
-  return window['go']['app']['CryptoService']['Inspect']();
+export function Inspect(arg1) {
+  return window['go']['app']['CryptoService']['Inspect'](arg1);
 }
 
 export function Plan(arg1, arg2, arg3, arg4) {
   return window['go']['app']['CryptoService']['Plan'](arg1, arg2, arg3, arg4);
 }
 
+export function PlanDecrypt(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['CryptoService']['PlanDecrypt'](arg1, arg2, arg3, arg4);
+}
+
+export function Preview(arg1, arg2) {
+  return window['go']['app']['CryptoService']['Preview'](arg1, arg2);
+}
+
 export function ReadRecipientsFile(arg1) {
   return window['go']['app']['CryptoService']['ReadRecipientsFile'](arg1);
 }
 
+export function SavePlainText(arg1, arg2, arg3) {
+  return window['go']['app']['CryptoService']['SavePlainText'](arg1, arg2, arg3);
+}
+
 export function SaveText(arg1, arg2, arg3) {
   return window['go']['app']['CryptoService']['SaveText'](arg1, arg2, arg3);
+}
+
+export function StartDecrypt(arg1) {
+  return window['go']['app']['CryptoService']['StartDecrypt'](arg1);
 }
 
 export function StartEncrypt(arg1) {

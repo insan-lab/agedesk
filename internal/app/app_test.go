@@ -460,12 +460,3 @@ func TestPass(t *testing.T) {
 		t.Fatal("empty ok")
 	}
 }
-
-func TestCrypoStubs(t *testing.T) {
-	a, _ := newApp(t)
-	for _, err := range []error{a.Crypto.Decrypt(), a.Crypto.Inspect()} {
-		if kindOf(err) != KindNotImplemented {
-			t.Fatal(err)
-		}
-	}
-}

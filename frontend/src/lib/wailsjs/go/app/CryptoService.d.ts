@@ -6,16 +6,28 @@ export function Cancel(arg1:string):Promise<void>;
 
 export function CheckRecipients(arg1:app.RecipientSel):Promise<app.RecipientsCheck>;
 
-export function Decrypt():Promise<void>;
+export function CheckRecipientsFile(arg1:string):Promise<app.RecipientsReport>;
+
+export function ConvertArmor(arg1:string,arg2:string,arg3:boolean):Promise<boolean>;
+
+export function DecryptText(arg1:app.DecryptTextRequest):Promise<app.DecryptedText>;
 
 export function EncryptText(arg1:app.TextRequest):Promise<app.TextResult>;
 
-export function Inspect():Promise<void>;
+export function Inspect(arg1:string):Promise<app.InspectResult>;
 
 export function Plan(arg1:Array<string>,arg2:string,arg3:string,arg4:boolean):Promise<Array<app.PlanItem>>;
 
+export function PlanDecrypt(arg1:Array<string>,arg2:string,arg3:boolean,arg4:boolean):Promise<Array<app.DecryptItem>>;
+
+export function Preview(arg1:string,arg2:string):Promise<app.Preview>;
+
 export function ReadRecipientsFile(arg1:string):Promise<app.RecipientsFile>;
 
+export function SavePlainText(arg1:string,arg2:string,arg3:boolean):Promise<void>;
+
 export function SaveText(arg1:string,arg2:string,arg3:boolean):Promise<void>;
+
+export function StartDecrypt(arg1:app.DecryptRequest):Promise<string>;
 
 export function StartEncrypt(arg1:app.EncryptRequest):Promise<string>;

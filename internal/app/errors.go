@@ -6,6 +6,7 @@ import (
 
 	"github.com/rafidalhaque/agedesk/internal/crypt"
 	"github.com/rafidalhaque/agedesk/internal/keys"
+	"github.com/rafidalhaque/agedesk/internal/pack"
 	"github.com/rafidalhaque/agedesk/internal/plugins"
 	"github.com/rafidalhaque/agedesk/internal/recipients"
 	"github.com/rafidalhaque/agedesk/internal/secure"
@@ -83,6 +84,13 @@ var kindTable = []struct {
 	{errOutputNotFolder, "output-not-folder"},
 	{errEmptyText, "empty-text"},
 	{errNotAgeText, "not-locked-text"},
+	{errNoPreview, "no-preview"},
+	{pack.ErrNotArchive, "not-archive"},
+	{pack.ErrZipArmored, "zip-armored"},
+	{pack.ErrTooManyEntries, "archive-too-many-entries"},
+	{pack.ErrTooLarge, "archive-too-large"},
+	{pack.ErrUnsafePath, "archive-unsafe"},
+	{pack.ErrUnsupportedType, "archive-unsupported"},
 	{errQRUnreadable, "qr-unreadable"},
 	{errNotImage, "not-image"},
 	{errSeveralKeys, "several-keys"},
