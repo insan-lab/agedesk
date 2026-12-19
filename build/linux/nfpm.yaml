@@ -1,0 +1,67 @@
+# nfpm config for the .deb (D-060). Variables come from package-linux.sh:
+#   VERSION (Debian form, 0.1.0~dev), ARCH (amd64), OUT is chosen on the command line.
+name: agedesk
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: utils
+priority: optional
+maintainer: rafidalhaque <git@mail.rafidalhaque.qzz.io>
+description: |
+  Offline GUI for age file encryption.
+  Lock and unlock files and folders with post-quantum age keys, passphrases or
+  SSH keys, with no network access. Also provides "agedesk encrypt|decrypt|
+  inspect|keygen" on the command line and Encrypt/Decrypt entries in the
+  Nautilus-compatible and Dolphin file managers.
+homepage: https://github.com/rafidalhaque/agedesk
+license: BSD-3-Clause
+depends:
+  - libwebkit2gtk-4.1-0
+  - libgtk-3-0
+recommends:
+  - shared-mime-info
+contents:
+  - src: build/bin/agedesk
+    dst: /usr/bin/agedesk
+    file_info: {mode: 0755}
+  - src: build/linux/agedesk.desktop
+    dst: /usr/share/applications/agedesk.desktop
+  - src: build/linux/agedesk.xml
+    dst: /usr/share/mime/packages/agedesk.xml
+  - src: build/linux/icons/agedesk.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/agedesk.svg
+  - src: build/linux/icons/agedesk-16.png
+    dst: /usr/share/icons/hicolor/16x16/apps/agedesk.png
+  - src: build/linux/icons/agedesk-24.png
+    dst: /usr/share/icons/hicolor/24x24/apps/agedesk.png
+  - src: build/linux/icons/agedesk-32.png
+    dst: /usr/share/icons/hicolor/32x32/apps/agedesk.png
+  - src: build/linux/icons/agedesk-48.png
+    dst: /usr/share/icons/hicolor/48x48/apps/agedesk.png
+  - src: build/linux/icons/agedesk-64.png
+    dst: /usr/share/icons/hicolor/64x64/apps/agedesk.png
+  - src: build/linux/icons/agedesk-128.png
+    dst: /usr/share/icons/hicolor/128x128/apps/agedesk.png
+  - src: build/linux/icons/agedesk-256.png
+    dst: /usr/share/icons/hicolor/256x256/apps/agedesk.png
+  - src: build/linux/icons/agedesk-512.png
+    dst: /usr/share/icons/hicolor/512x512/apps/agedesk.png
+  # KDE service menus work system-wide; Nautilus scripts are per-user only, so
+  # the scripts and install-user.sh ship under /usr/share/agedesk/integration.
+  - src: build/linux/dolphin/agedesk-encrypt.desktop
+    dst: /usr/share/kio/servicemenus/agedesk-encrypt.desktop
+    file_info: {mode: 0755}
+  - src: build/linux/dolphin/agedesk-decrypt.desktop
+    dst: /usr/share/kio/servicemenus/agedesk-decrypt.desktop
+    file_info: {mode: 0755}
+  - src: build/linux/nautilus/encrypt
+    dst: /usr/share/agedesk/integration/nautilus/encrypt
+    file_info: {mode: 0755}
+  - src: build/linux/nautilus/decrypt
+    dst: /usr/share/agedesk/integration/nautilus/decrypt
+    file_info: {mode: 0755}
+  - src: build/linux/install-user.sh
+    dst: /usr/share/agedesk/integration/install-user.sh
+    file_info: {mode: 0755}
+  - src: LICENSE
+    dst: /usr/share/doc/agedesk/copyright

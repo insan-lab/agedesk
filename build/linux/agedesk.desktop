@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=AgeDesk
+GenericName=File encryption
+Comment=Lock and unlock files with age encryption, offline
+Exec=agedesk %F
+Icon=agedesk
+Terminal=false
+Categories=Utility;Security;
+MimeType=application/x-age;
+Keywords=age;encrypt;decrypt;encryption;lock;passphrase;
+StartupWMClass=agedesk
+Actions=Encrypt;Decrypt;
+
+[Desktop Action Encrypt]
+Name=Encrypt files…
+Exec=agedesk --encrypt %F
+
+[Desktop Action Decrypt]
+Name=Decrypt files…
+Exec=agedesk --decrypt %F

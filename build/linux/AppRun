@@ -1,0 +1,14 @@
+#!/bin/sh
+# AppImage entry point. AgeDesk needs the system's GTK 3 and WebKitGTK 4.1
+# (they can't be bundled sensibly); say so plainly if they are missing.
+here=$(dirname "$(readlink -f "$0")")
+need() { ldconfig -p 2>/dev/null | grep -q "$1" || /sbin/ldconfig -p 2>/dev/null | grep -q "$1"; }
+if ! need libwebkit2gtk-4.1.so.0 || ! need libgtk-3.so.0; then
+  msg="AgeDesk needs the system packages libwebkit2gtk-4.1-0 and libgtk-3-0.
+Debian/Ubuntu: sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0"
+  echo "$msg" >&2
+  command -v zenity >/dev/null && zenity --error --title=AgeDesk --text="$msg" 2>/dev/null
+  command -v kdialog >/dev/null && kdialog --error "$msg" 2>/dev/null
+  exit 1
+fi
+exec "$here/usr/bin/agedesk" "$@"

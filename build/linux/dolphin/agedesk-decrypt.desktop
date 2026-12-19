@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+MimeType=application/x-age;
+Actions=agedeskDecrypt
+X-KDE-Priority=TopLevel
+
+[Desktop Action agedeskDecrypt]
+Name=Decrypt with AgeDesk
+Icon=agedesk
+Exec=agedesk --decrypt %F

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Encrypt with AgeDesk: Nautilus script (GNOME Files). Installed by install-user.sh.
+IFS='
+'
+set -f
+set --
+for f in $NAUTILUS_SCRIPT_SELECTED_FILE_PATHS; do set -- "$@" "$f"; done
+[ $# -gt 0 ] || exit 0
+exec agedesk --encrypt "$@"

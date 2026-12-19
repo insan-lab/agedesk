@@ -9,3 +9,5 @@ frontend/dist/*
 frontend/dist-mock/
 /.tmp-seed/
 frontend/package.json.md5
+dist/
+build/appimage/
