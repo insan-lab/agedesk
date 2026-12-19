@@ -40,9 +40,26 @@ var levelNames = map[qrcode.RecoveryLevel]string{
 // renderQR encodes text at the given level (OQ-05: M for public keys) as a
 // PNG data URL with a 4-module quiet zone and px pixels per module.
 func renderQR(text string, level qrcode.RecoveryLevel, px int) (QRImage, error) {
-	q, err := qrcode.New(text, level)
+	img, q, err := qrImage(text, level, px)
 	if err != nil {
 		return QRImage{}, err
+	}
+	url, err := pngDataURL(img)
+	if err != nil {
+		return QRImage{}, err
+	}
+	modules := img.Bounds().Dx()/px - 8
+	return QRImage{
+		DataURL: url, Modules: modules, Version: q.VersionNumber,
+		Level: levelNames[level], Dense: q.VersionNumber > 25,
+	}, nil
+}
+
+// qrImage draws the QR code of text (4-module quiet zone, px per module).
+func qrImage(text string, level qrcode.RecoveryLevel, px int) (*image.Gray, *qrcode.QRCode, error) {
+	q, err := qrcode.New(text, level)
+	if err != nil {
+		return nil, nil, err
 	}
 	bm := q.Bitmap() // includes the 4-module border
 	n := len(bm)
@@ -56,15 +73,7 @@ func renderQR(text string, level qrcode.RecoveryLevel, px int) (QRImage, error) 
 			draw.Draw(img, image.Rect(x*px, y*px, (x+1)*px, (y+1)*px), &image.Uniform{c}, image.Point{}, draw.Src)
 		}
 	}
-	url, err := pngDataURL(img)
-	if err != nil {
-		return QRImage{}, err
-	}
-	modules := n - 8
-	return QRImage{
-		DataURL: url, Modules: modules, Version: q.VersionNumber,
-		Level: levelNames[level], Dense: q.VersionNumber > 25,
-	}, nil
+	return img, q, nil
 }
 
 func pngDataURL(img image.Image) (string, error) {

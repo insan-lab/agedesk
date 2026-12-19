@@ -6,6 +6,8 @@ export function AddToSOPS(arg1:Array<string>,arg2:string):Promise<app.SOPSResult
 
 export function CheckBackup(arg1:string,arg2:string,arg3:string):Promise<void>;
 
+export function ConfirmPaperBackup(arg1:string):Promise<void>;
+
 export function CopyPublic(arg1:string):Promise<void>;
 
 export function Delete(arg1:string,arg2:string):Promise<void>;
@@ -18,6 +20,8 @@ export function Generate(arg1:string,arg2:string):Promise<app.KeyDTO>;
 
 export function ImportFile(arg1:string,arg2:app.ImportOptions):Promise<app.ImportResult>;
 
+export function ImportQRImage(arg1:string,arg2:app.ImportOptions):Promise<app.ImportResult>;
+
 export function ImportText(arg1:string,arg2:app.ImportOptions):Promise<app.ImportResult>;
 
 export function List():Promise<Array<app.KeyDTO>>;
@@ -28,8 +32,12 @@ export function PublicQR(arg1:string):Promise<app.QRImage>;
 
 export function Rename(arg1:string,arg2:string):Promise<void>;
 
+export function Reveal(arg1:string,arg2:string):Promise<app.Reveal>;
+
 export function SOPSPath():Promise<app.SOPSInfo>;
 
 export function SavePublic(arg1:string,arg2:string,arg3:boolean):Promise<void>;
+
+export function SavePublicQR(arg1:string,arg2:string,arg3:boolean):Promise<void>;
 
 export function SetBackedUp(arg1:string,arg2:boolean):Promise<void>;

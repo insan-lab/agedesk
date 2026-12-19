@@ -10,6 +10,10 @@ export function CheckBackup(arg1, arg2, arg3) {
   return window['go']['app']['KeysService']['CheckBackup'](arg1, arg2, arg3);
 }
 
+export function ConfirmPaperBackup(arg1) {
+  return window['go']['app']['KeysService']['ConfirmPaperBackup'](arg1);
+}
+
 export function CopyPublic(arg1) {
   return window['go']['app']['KeysService']['CopyPublic'](arg1);
 }
@@ -34,6 +38,10 @@ export function ImportFile(arg1, arg2) {
   return window['go']['app']['KeysService']['ImportFile'](arg1, arg2);
 }
 
+export function ImportQRImage(arg1, arg2) {
+  return window['go']['app']['KeysService']['ImportQRImage'](arg1, arg2);
+}
+
 export function ImportText(arg1, arg2) {
   return window['go']['app']['KeysService']['ImportText'](arg1, arg2);
 }
@@ -54,12 +62,20 @@ export function Rename(arg1, arg2) {
   return window['go']['app']['KeysService']['Rename'](arg1, arg2);
 }
 
+export function Reveal(arg1, arg2) {
+  return window['go']['app']['KeysService']['Reveal'](arg1, arg2);
+}
+
 export function SOPSPath() {
   return window['go']['app']['KeysService']['SOPSPath']();
 }
 
 export function SavePublic(arg1, arg2, arg3) {
   return window['go']['app']['KeysService']['SavePublic'](arg1, arg2, arg3);
+}
+
+export function SavePublicQR(arg1, arg2, arg3) {
+  return window['go']['app']['KeysService']['SavePublicQR'](arg1, arg2, arg3);
 }
 
 export function SetBackedUp(arg1, arg2) {

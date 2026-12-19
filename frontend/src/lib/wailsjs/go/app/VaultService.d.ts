@@ -14,6 +14,8 @@ export function Lock():Promise<void>;
 
 export function SetHistoryEnabled(arg1:boolean):Promise<void>;
 
+export function StartOver():Promise<string>;
+
 export function Status():Promise<app.VaultStatus>;
 
 export function Touch():Promise<app.Countdown>;

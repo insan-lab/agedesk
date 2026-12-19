@@ -88,18 +88,36 @@ func DefaultDir() (string, error) {
 
 // KeyInfo is the non-secret view of a vault key.
 type KeyInfo struct {
-	ID             string     `json:"id"`
-	Label          string     `json:"label"`
-	Created        time.Time  `json:"created"`
-	Type           keys.Type  `json:"type"`
-	Public         string     `json:"public"`
-	Badge          keys.Badge `json:"badge"`
-	BackedUp       bool       `json:"backedUp"`
-	SSHEncrypted   bool       `json:"sshEncrypted"`
-	SSHFingerprint string     `json:"sshFingerprint,omitempty"`
-	Plugin         string     `json:"plugin,omitempty"`
+	ID       string     `json:"id"`
+	Label    string     `json:"label"`
+	Created  time.Time  `json:"created"`
+	Type     keys.Type  `json:"type"`
+	Public   string     `json:"public"`
+	Badge    keys.Badge `json:"badge"`
+	BackedUp bool       `json:"backedUp"`
+	// Backup describes the last recorded backup (nil if none, OQ-49).
+	Backup         *BackupInfo `json:"backup,omitempty"`
+	SSHEncrypted   bool        `json:"sshEncrypted"`
+	SSHFingerprint string      `json:"sshFingerprint,omitempty"`
+	Plugin         string      `json:"plugin,omitempty"`
 	// Unavailable is set when an SSH key file couldn't be read at unlock.
 	Unavailable string `json:"unavailable,omitempty"`
+}
+
+// Backup kinds recorded by RecordBackup.
+const (
+	BackupFile      = "file"      // passphrase-encrypted backup file
+	BackupPaper     = "paper"     // printed paper backup
+	BackupRestored  = "restored"  // the key was imported from a backup
+	BackupConfirmed = "confirmed" // the user said they backed it up elsewhere
+)
+
+// BackupInfo is the backup status of a key (OQ-49): when and how it was
+// last backed up, and when a backup was last tested successfully.
+type BackupInfo struct {
+	Time     time.Time `json:"time"`
+	Kind     string    `json:"kind"`
+	TestedAt time.Time `json:"tested_at,omitzero"`
 }
 
 // HistoryEntry is one recent-activity item (OQ-11).
@@ -138,20 +156,22 @@ type vaultMeta struct {
 }
 
 type keyMeta struct {
-	ID           string    `json:"id"`
-	Label        string    `json:"label"`
-	Created      time.Time `json:"created"`
-	Type         keys.Type `json:"type"`
-	Public       string    `json:"public,omitempty"`
-	BackedUp     bool      `json:"backed_up"`
-	SSHEncrypted bool      `json:"ssh_encrypted,omitempty"`
-	SSHFile      string    `json:"ssh_file,omitempty"`
-	Plugin       string    `json:"plugin,omitempty"`
+	ID           string      `json:"id"`
+	Label        string      `json:"label"`
+	Created      time.Time   `json:"created"`
+	Type         keys.Type   `json:"type"`
+	Public       string      `json:"public,omitempty"`
+	BackedUp     bool        `json:"backed_up"`
+	Backup       *BackupInfo `json:"backup,omitempty"`
+	SSHEncrypted bool        `json:"ssh_encrypted,omitempty"`
+	SSHFile      string      `json:"ssh_file,omitempty"`
+	Plugin       string      `json:"plugin,omitempty"`
 }
 
 type entry struct {
 	key      *keys.Key
 	backedUp bool
+	backup   *BackupInfo
 	sshFile  string
 	problem  string
 }
@@ -370,7 +390,7 @@ func parsePlain(plain []byte) (vaultMeta, []*entry, []HistoryEntry, error) {
 				if _, err := k.RecipientInfo(); err != nil {
 					return fail(n, "bad SSH public key")
 				}
-				entries = append(entries, &entry{key: k, backedUp: m.BackedUp, sshFile: m.SSHFile})
+				entries = append(entries, &entry{key: k, backedUp: m.BackedUp, backup: m.Backup, sshFile: m.SSHFile})
 				pending = nil
 				continue
 			}
@@ -389,7 +409,7 @@ func parsePlain(plain []byte) (vaultMeta, []*entry, []HistoryEntry, error) {
 			}
 			e := &entry{key: k}
 			if pending != nil {
-				k.Label, k.Created, e.backedUp = pending.Label, pending.Created, pending.BackedUp
+				k.Label, k.Created, e.backedUp, e.backup = pending.Label, pending.Created, pending.BackedUp, pending.Backup
 				if k.Type == keys.TypePlugin && pending.Public != "" {
 					if r, err := recipients.Parse(pending.Public); err == nil {
 						k.Public = r.Text
@@ -426,7 +446,7 @@ func (v *Vault) buildPlainLocked() ([]byte, error) {
 	for _, e := range v.entries {
 		k := e.key
 		m := keyMeta{ID: k.ID(), Label: k.Label, Created: k.Created, Type: k.Type, Public: k.Public,
-			BackedUp: e.backedUp, SSHEncrypted: k.SSHEncrypted, SSHFile: e.sshFile, Plugin: k.Plugin}
+			BackedUp: e.backedUp, Backup: e.backup, SSHEncrypted: k.SSHEncrypted, SSHFile: e.sshFile, Plugin: k.Plugin}
 		b, err := json.Marshal(m)
 		if err != nil {
 			return nil, err
@@ -582,7 +602,7 @@ func (v *Vault) MyRecipients() ([]*recipients.Recipient, error) {
 func infoOf(e *entry) KeyInfo {
 	k := e.key
 	return KeyInfo{ID: k.ID(), Label: k.Label, Created: k.Created, Type: k.Type, Public: k.Public,
-		Badge: k.Badge(), BackedUp: e.backedUp, SSHEncrypted: k.SSHEncrypted,
+		Badge: k.Badge(), BackedUp: e.backedUp, Backup: copyBackup(e.backup), SSHEncrypted: k.SSHEncrypted,
 		SSHFingerprint: k.SSHFingerprint(), Plugin: k.Plugin, Unavailable: e.problem}
 }
 
@@ -681,10 +701,10 @@ func (v *Vault) updateLocked(id string, f func(*entry)) error {
 		return err
 	}
 	e := v.entries[i]
-	oldLabel, oldBacked := e.key.Label, e.backedUp
+	oldLabel, oldBacked, oldBackup := e.key.Label, e.backedUp, e.backup
 	f(e)
 	if err := v.saveLocked(false); err != nil {
-		e.key.Label, e.backedUp = oldLabel, oldBacked
+		e.key.Label, e.backedUp, e.backup = oldLabel, oldBacked, oldBackup
 		return err
 	}
 	return nil
@@ -701,7 +721,57 @@ func (v *Vault) SetLabel(id, label string) error {
 func (v *Vault) SetBackedUp(id string, backedUp bool) error {
 	v.mu.Lock()
 	defer v.mu.Unlock()
-	return v.updateLocked(id, func(e *entry) { e.backedUp = backedUp })
+	return v.updateLocked(id, func(e *entry) {
+		e.backedUp = backedUp
+		if !backedUp {
+			e.backup = nil
+		} else if e.backup == nil {
+			e.backup = &BackupInfo{Time: v.now().UTC().Truncate(time.Second), Kind: BackupConfirmed}
+		}
+	})
+}
+
+// RecordBackup marks the key as backed up now, with kind (BackupFile,
+// BackupPaper, BackupRestored or BackupConfirmed). tested records a
+// successful backup test at the same time.
+func (v *Vault) RecordBackup(id, kind string, tested bool) error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	now := v.now().UTC().Truncate(time.Second)
+	return v.updateLocked(id, func(e *entry) {
+		e.backedUp = true
+		b := &BackupInfo{Time: now, Kind: kind}
+		if tested {
+			b.TestedAt = now
+		}
+		e.backup = b
+	})
+}
+
+// RecordBackupTest records a successful "Test a backup" for the key (and
+// marks it as backed up if it wasn't).
+func (v *Vault) RecordBackupTest(id string) error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	now := v.now().UTC().Truncate(time.Second)
+	return v.updateLocked(id, func(e *entry) {
+		e.backedUp = true
+		if e.backup == nil {
+			e.backup = &BackupInfo{Time: now, Kind: BackupFile}
+		} else {
+			b := *e.backup
+			e.backup = &b
+		}
+		e.backup.TestedAt = now
+	})
+}
+
+func copyBackup(b *BackupInfo) *BackupInfo {
+	if b == nil {
+		return nil
+	}
+	c := *b
+	return &c
 }
 
 // ChangePassphrase re-encrypts everything under newPass. oldPass must match.

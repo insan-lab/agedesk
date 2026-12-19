@@ -54,6 +54,7 @@ export namespace app {
 	    note?: string;
 	    addedMs: number;
 	    recipient: RecipientDTO;
+	    mine: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new ContactDTO(source);
@@ -66,6 +67,7 @@ export namespace app {
 	        this.note = source["note"];
 	        this.addedMs = source["addedMs"];
 	        this.recipient = this.convertValues(source["recipient"], RecipientDTO);
+	        this.mine = source["mine"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -117,6 +119,22 @@ export namespace app {
 		    }
 		    return a;
 		}
+	}
+	export class BackupDTO {
+	    timeMs: number;
+	    kind: string;
+	    testedMs: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new BackupDTO(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.timeMs = source["timeMs"];
+	        this.kind = source["kind"];
+	        this.testedMs = source["testedMs"];
+	    }
 	}
 	export class BadgeDTO {
 	    short: string;
@@ -310,6 +328,7 @@ export namespace app {
 	    sshPassphrase: string;
 	    sshPublicKeyPath: string;
 	    defaultLabel: string;
+	    fromBackup: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new ImportOptions(source);
@@ -321,6 +340,29 @@ export namespace app {
 	        this.sshPassphrase = source["sshPassphrase"];
 	        this.sshPublicKeyPath = source["sshPublicKeyPath"];
 	        this.defaultLabel = source["defaultLabel"];
+	        this.fromBackup = source["fromBackup"];
+	    }
+	}
+	export class PluginDTO {
+	    name: string;
+	    path: string;
+	    sha256: string;
+	    shadowed: string[];
+	    trust: string;
+	    approvedMs?: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new PluginDTO(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.path = source["path"];
+	        this.sha256 = source["sha256"];
+	        this.shadowed = source["shadowed"];
+	        this.trust = source["trust"];
+	        this.approvedMs = source["approvedMs"];
 	    }
 	}
 	export class KeyDTO {
@@ -331,6 +373,7 @@ export namespace app {
 	    public: string;
 	    badge: BadgeDTO;
 	    backedUp: boolean;
+	    backup?: BackupDTO;
 	    sshEncrypted: boolean;
 	    sshFingerprint?: string;
 	    plugin?: string;
@@ -349,6 +392,7 @@ export namespace app {
 	        this.public = source["public"];
 	        this.badge = this.convertValues(source["badge"], BadgeDTO);
 	        this.backedUp = source["backedUp"];
+	        this.backup = this.convertValues(source["backup"], BackupDTO);
 	        this.sshEncrypted = source["sshEncrypted"];
 	        this.sshFingerprint = source["sshFingerprint"];
 	        this.plugin = source["plugin"];
@@ -376,6 +420,7 @@ export namespace app {
 	export class ImportResult {
 	    added: KeyDTO[];
 	    duplicates: number;
+	    plugins: PluginDTO[];
 	
 	    static createFrom(source: any = {}) {
 	        return new ImportResult(source);
@@ -385,6 +430,7 @@ export namespace app {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.added = this.convertValues(source["added"], KeyDTO);
 	        this.duplicates = source["duplicates"];
+	        this.plugins = this.convertValues(source["plugins"], PluginDTO);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -546,28 +592,7 @@ export namespace app {
 	        this.error = source["error"];
 	    }
 	}
-	export class PluginDTO {
-	    name: string;
-	    path: string;
-	    sha256: string;
-	    shadowed: string[];
-	    trust: string;
-	    approvedMs?: number;
 	
-	    static createFrom(source: any = {}) {
-	        return new PluginDTO(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.name = source["name"];
-	        this.path = source["path"];
-	        this.sha256 = source["sha256"];
-	        this.shadowed = source["shadowed"];
-	        this.trust = source["trust"];
-	        this.approvedMs = source["approvedMs"];
-	    }
-	}
 	export class Policy {
 	    vaultWords: number;
 	    backupWords: number;
@@ -642,6 +667,24 @@ export namespace app {
 		}
 	}
 	
+	export class Reveal {
+	    keyImage: string;
+	    seconds: number;
+	    length: number;
+	    captureBlocked: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Reveal(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.keyImage = source["keyImage"];
+	        this.seconds = source["seconds"];
+	        this.length = source["length"];
+	        this.captureBlocked = source["captureBlocked"];
+	    }
+	}
 	export class SOPSInfo {
 	    path: string;
 	    fromEnv: boolean;

@@ -26,6 +26,10 @@ export function SetHistoryEnabled(arg1) {
   return window['go']['app']['VaultService']['SetHistoryEnabled'](arg1);
 }
 
+export function StartOver() {
+  return window['go']['app']['VaultService']['StartOver']();
+}
+
 export function Status() {
   return window['go']['app']['VaultService']['Status']();
 }

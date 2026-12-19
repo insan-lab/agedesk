@@ -38,6 +38,9 @@ type KeyDTO struct {
 	Public    string   `json:"public"`
 	Badge     BadgeDTO `json:"badge"`
 	BackedUp  bool     `json:"backedUp"`
+	// Backup is the last recorded backup (nil if none or only a legacy
+	// "backed up" flag, OQ-49).
+	Backup *BackupDTO `json:"backup,omitempty"`
 	// SSHEncrypted: the SSH key keeps its own passphrase (OQ-03).
 	SSHEncrypted   bool   `json:"sshEncrypted"`
 	SSHFingerprint string `json:"sshFingerprint,omitempty"`
@@ -46,8 +49,28 @@ type KeyDTO struct {
 	Unavailable string `json:"unavailable,omitempty"`
 }
 
+// BackupDTO describes a key's last backup.
+type BackupDTO struct {
+	TimeMs int64 `json:"timeMs"`
+	// Kind is "file", "paper", "restored" or "confirmed".
+	Kind string `json:"kind"`
+	// TestedMs is when a backup of this key last passed "Test a backup" (0 = never).
+	TestedMs int64 `json:"testedMs"`
+}
+
+func backupDTO(b *vault.BackupInfo) *BackupDTO {
+	if b == nil {
+		return nil
+	}
+	d := &BackupDTO{TimeMs: b.Time.UnixMilli(), Kind: b.Kind}
+	if !b.TestedAt.IsZero() {
+		d.TestedMs = b.TestedAt.UnixMilli()
+	}
+	return d
+}
+
 func keyDTO(k vault.KeyInfo) KeyDTO {
-	return KeyDTO{
+	return KeyDTO{Backup: backupDTO(k.Backup),
 		ID: k.ID, Label: k.Label, CreatedMs: k.Created.UnixMilli(), Type: string(k.Type),
 		Public:   k.Public,
 		Badge:    BadgeDTO{Short: k.Badge.Short, Detail: k.Badge.Detail, PQ: string(k.Badge.PQ)},
@@ -254,7 +277,7 @@ func (s *KeysService) ExportBackup(ids []string, passphrase, confirm, path strin
 		return wrap(err)
 	}
 	for _, id := range ids {
-		s.a.vault.SetBackedUp(id, true)
+		s.a.vault.RecordBackup(id, vault.BackupFile, false)
 	}
 	return nil
 }
@@ -275,7 +298,13 @@ func (s *KeysService) CheckBackup(id, path, passphrase string) error {
 	if err != nil {
 		return wrap(err)
 	}
-	return wrap(s.a.vault.SetBackedUp(id, true))
+	return wrap(s.a.vault.RecordBackupTest(id))
+}
+
+// ConfirmPaperBackup records that the user printed (or wrote down) the
+// paper backup of key id.
+func (s *KeysService) ConfirmPaperBackup(id string) error {
+	return wrap(s.a.vault.RecordBackup(id, vault.BackupPaper, false))
 }
 
 // PaperBackup is the data for the printable page. The secret key appears
@@ -418,6 +447,10 @@ type ImportResult struct {
 	Added []KeyDTO `json:"added"`
 	// Duplicates counts keys that were already in the vault.
 	Duplicates int `json:"duplicates"`
+	// Plugins lists the plugins the added keys need that the user hasn't
+	// approved yet (or that aren't installed: Trust "missing"), so the UI
+	// can ask for approval right away (OQ-14).
+	Plugins []PluginDTO `json:"plugins"`
 }
 
 // ImportOptions are the optional inputs of an import. Passphrases are
@@ -432,6 +465,9 @@ type ImportOptions struct {
 	SSHPublicKeyPath string `json:"sshPublicKeyPath"`
 	// DefaultLabel names keys that carry no "# label:" (translated by the UI).
 	DefaultLabel string `json:"defaultLabel"`
+	// FromBackup records the imported keys as backed up ("restored"): they
+	// came from a backup file or a paper backup, which still exists.
+	FromBackup bool `json:"fromBackup"`
 }
 
 // ImportText imports pasted key text (identity lines, a typed paper key,
@@ -489,7 +525,7 @@ func (s *KeysService) importData(data []byte, opt ImportOptions) (ImportResult, 
 			k.Wipe()
 		}
 	}()
-	res := ImportResult{Added: []KeyDTO{}}
+	res := ImportResult{Added: []KeyDTO{}, Plugins: []PluginDTO{}}
 	for _, k := range ks {
 		if strings.TrimSpace(k.Label) == "" {
 			l, err := cleanLabel(opt.DefaultLabel)
@@ -509,7 +545,22 @@ func (s *KeysService) importData(data []byte, opt ImportOptions) (ImportResult, 
 		if err != nil {
 			return res, wrap(err)
 		}
+		if opt.FromBackup {
+			if err := s.a.vault.RecordBackup(info.ID, vault.BackupRestored, false); err == nil {
+				info.BackedUp = true
+				if ks, err := s.a.vault.Keys(); err == nil {
+					for _, k := range ks {
+						if k.ID == info.ID {
+							info = k
+						}
+					}
+				}
+			}
+		}
 		res.Added = append(res.Added, keyDTO(info))
+		if k.Type == keys.TypePlugin && k.Plugin != "" {
+			res.Plugins = s.a.Plugins.needsApproval(res.Plugins, k.Plugin)
+		}
 	}
 	return res, nil
 }

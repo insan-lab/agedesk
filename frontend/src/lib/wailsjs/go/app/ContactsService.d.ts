@@ -10,6 +10,8 @@ export function CanAddToGroup(arg1:string,arg2:string):Promise<void>;
 
 export function CheckMix(arg1:Array<string>):Promise<app.MixDTO>;
 
+export function EnsureMe(arg1:string,arg2:string):Promise<app.ContactDTO>;
+
 export function ExportGroup(arg1:string,arg2:string,arg3:boolean):Promise<void>;
 
 export function GroupCommaList(arg1:string):Promise<string>;
@@ -29,3 +31,5 @@ export function Update(arg1:string,arg2:string,arg3:string):Promise<void>;
 export function UpdateGroup(arg1:string,arg2:string,arg3:Array<string>):Promise<void>;
 
 export function Validate(arg1:string):Promise<app.RecipientCheck>;
+
+export function ValidateFile(arg1:string):Promise<app.RecipientCheck>;

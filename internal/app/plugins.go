@@ -16,7 +16,8 @@ type PluginDTO struct {
 	Path     string   `json:"path"`
 	SHA256   string   `json:"sha256"`
 	Shadowed []string `json:"shadowed"`
-	// Trust is "approved", "unknown" (never approved) or "changed".
+	// Trust is "approved", "unknown" (never approved), "changed" or
+	// "missing" (not installed; only in ImportResult).
 	Trust      string `json:"trust"`
 	ApprovedMs int64  `json:"approvedMs,omitempty"`
 }
@@ -39,6 +40,29 @@ func (s *PluginsService) List() ([]PluginDTO, error) {
 	}
 	return out, nil
 }
+
+// needsApproval appends name to list unless it's already there or the
+// plugin binary on PATH is approved. A plugin that isn't installed is
+// reported with Trust "missing".
+func (s *PluginsService) needsApproval(list []PluginDTO, name string) []PluginDTO {
+	for _, p := range list {
+		if p.Name == name {
+			return list
+		}
+	}
+	p, err := plugins.Resolve(name)
+	if err != nil {
+		return append(list, PluginDTO{Name: name, Shadowed: []string{}, Trust: TrustMissing})
+	}
+	st := s.a.trust.Status(p)
+	if st == plugins.TrustApproved {
+		return list
+	}
+	return append(list, PluginDTO{Name: p.Name, Path: p.Path, SHA256: p.SHA256, Shadowed: nonNil(p.Shadowed), Trust: string(st)})
+}
+
+// TrustMissing is PluginDTO.Trust for a plugin that isn't on PATH.
+const TrustMissing = "missing"
 
 // Approve records the user's approval of the plugin binary currently on
 // PATH under name. sha256 must be the hash the user was shown, so a binary

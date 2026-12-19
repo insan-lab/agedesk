@@ -76,6 +76,10 @@ var kindTable = []struct {
 	{errNotImplemented, KindNotImplemented},
 	{errInvalidSetting, KindInvalidSetting},
 	{errInvalidLabel, KindInvalidLabel},
+	{errQRUnreadable, "qr-unreadable"},
+	{errNotImage, "not-image"},
+	{errSeveralKeys, "several-keys"},
+	{errNotMine, "not-my-key"},
 
 	{vault.ErrLocked, KindVaultLocked},
 	{vault.ErrNoVault, KindNoVault},

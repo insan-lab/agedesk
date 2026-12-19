@@ -171,3 +171,18 @@ func (s *VaultService) ClearHistory() error { return wrap(s.a.vault.ClearHistory
 func (s *VaultService) SetHistoryEnabled(on bool) error {
 	return wrap(s.a.vault.SetHistoryEnabled(on))
 }
+
+// StartOver moves the current vault aside so a new one can be created and
+// keys restored from a backup ("Forgot it? Restore from your key backup",
+// OQ-45). Nothing is deleted: the old vault files go into an
+// "old-vault-<date>-<time>" folder in the data dir and still open with the
+// old passphrase. Contacts and settings stay. It returns that folder. The
+// UI then runs the first-run wizard.
+func (s *VaultService) StartOver() (string, error) {
+	dest, err := s.a.vault.MoveAside()
+	if err != nil {
+		return dest, wrap(err)
+	}
+	s.a.settings.update(func(x *Settings) { x.Setup = SetupState{} })
+	return dest, nil
+}

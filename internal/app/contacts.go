@@ -41,6 +41,24 @@ type ContactDTO struct {
 	Note      string       `json:"note,omitempty"`
 	AddedMs   int64        `json:"addedMs"`
 	Recipient RecipientDTO `json:"recipient"`
+	// Mine is set when the key is one of the user's own keys ("Me").
+	Mine bool `json:"mine"`
+}
+
+func (s *ContactsService) mine() map[string]bool {
+	m := map[string]bool{}
+	if rs, err := s.a.vault.MyRecipients(); err == nil {
+		for _, r := range rs {
+			m[r.Text] = true
+		}
+	}
+	return m
+}
+
+func (s *ContactsService) contactDTO(c recipients.Contact, mine map[string]bool) ContactDTO {
+	d := contactDTO(c)
+	d.Mine = mine[d.Recipient.Text]
+	return d
 }
 
 func contactDTO(c recipients.Contact) ContactDTO {
@@ -91,8 +109,9 @@ func (s *ContactsService) List() AddressBook {
 	cs := s.a.contacts.Contacts()
 	gs := s.a.contacts.Groups()
 	ab := AddressBook{Contacts: make([]ContactDTO, len(cs)), Groups: make([]GroupDTO, len(gs))}
+	mine := s.mine()
 	for i, c := range cs {
-		ab.Contacts[i] = contactDTO(c)
+		ab.Contacts[i] = s.contactDTO(c, mine)
 	}
 	for i, g := range gs {
 		ab.Groups[i] = s.groupDTO(g)
@@ -134,6 +153,61 @@ func (s *ContactsService) Validate(text string) RecipientCheck {
 	return rc
 }
 
+var (
+	errSeveralKeys = errors.New("the file holds more than one public key")
+	errNotMine     = errors.New("that public key isn't one of your keys")
+)
+
+// ValidateFile reads a public key from a file (e.g. a colleague's .txt or
+// id_ed25519.pub) for the Add contact dialog. A file with several keys is
+// refused with "several-keys" (params.count): it's a recipients list, which
+// Import recipients.txt handles.
+func (s *ContactsService) ValidateFile(path string) RecipientCheck {
+	data, err := readLimited(path, recipients.FileSizeLimit)
+	if err != nil {
+		return RecipientCheck{Error: ToError(err)}
+	}
+	res, err := recipients.ParseFile(data)
+	if err != nil {
+		if res != nil && len(res.Skipped) > 0 {
+			return RecipientCheck{Error: ToError(res.Skipped[0].Reason)}
+		}
+		return RecipientCheck{Error: ToError(err)}
+	}
+	if n := len(res.Entries); n > 1 {
+		e := ToError(errSeveralKeys)
+		e.param("count", n)
+		return RecipientCheck{Error: e}
+	}
+	return s.Validate(res.Entries[0].Recipient.Text)
+}
+
+// EnsureMe returns the contact holding one of the user's own public keys,
+// creating it as name (e.g. "Me (Work key)") if needed, so "Me" can be a
+// group member (include myself). public must be one of the user's keys.
+func (s *ContactsService) EnsureMe(public, name string) (ContactDTO, error) {
+	r, err := recipients.ParseLenient(public)
+	if err != nil {
+		return ContactDTO{}, wrap(err)
+	}
+	mine := s.mine()
+	if !mine[r.Text] {
+		return ContactDTO{}, wrap(errNotMine)
+	}
+	if c, ok := s.a.contacts.FindByRecipient(r.Text); ok {
+		return s.contactDTO(c, mine), nil
+	}
+	n, err := cleanLabel(name)
+	if err != nil {
+		return ContactDTO{}, wrap(err)
+	}
+	c, err := s.a.contacts.AddContact(n, r.Text, "")
+	if err != nil {
+		return ContactDTO{}, wrap(err)
+	}
+	return s.contactDTO(c, mine), nil
+}
+
 // Add saves a new contact.
 func (s *ContactsService) Add(name, key, note string) (ContactDTO, error) {
 	n, err := cleanLabel(name)
@@ -144,7 +218,7 @@ func (s *ContactsService) Add(name, key, note string) (ContactDTO, error) {
 	if err != nil {
 		return ContactDTO{}, wrap(err)
 	}
-	return contactDTO(c), nil
+	return s.contactDTO(c, s.mine()), nil
 }
 
 // Update renames a contact / changes its note.

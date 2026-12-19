@@ -18,6 +18,10 @@ export function CheckMix(arg1) {
   return window['go']['app']['ContactsService']['CheckMix'](arg1);
 }
 
+export function EnsureMe(arg1, arg2) {
+  return window['go']['app']['ContactsService']['EnsureMe'](arg1, arg2);
+}
+
 export function ExportGroup(arg1, arg2, arg3) {
   return window['go']['app']['ContactsService']['ExportGroup'](arg1, arg2, arg3);
 }
@@ -56,4 +60,8 @@ export function UpdateGroup(arg1, arg2, arg3) {
 
 export function Validate(arg1) {
   return window['go']['app']['ContactsService']['Validate'](arg1);
+}
+
+export function ValidateFile(arg1) {
+  return window['go']['app']['ContactsService']['ValidateFile'](arg1);
 }
