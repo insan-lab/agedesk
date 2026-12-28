@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
 PackageIdentifier: InsanLab.AgeDesk
-PackageVersion: 0.1.1
+PackageVersion: 0.1.2
 InstallerLocale: en-US
 Platform:
   - Windows.Desktop
@@ -13,7 +13,7 @@ InstallModes:
 UpgradeBehavior: install
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/insan-lab/agedesk/releases/download/v0.1.1/AgeDesk-0.1.1-windows-amd64-setup.exe
-    InstallerSha256: 2AD33FF6F2C20D4F3F32F273919A116AE93B64D48B912E2C93A933D84CBD3326
+    InstallerUrl: https://github.com/insan-lab/agedesk/releases/download/v0.1.2/AgeDesk-0.1.2-windows-amd64-setup.exe
+    InstallerSha256: 26E5999D65DF6051B615224722ACEA70BEF27492003FF997DF0BCF1DA3396B65
 ManifestType: installer
 ManifestVersion: 1.28.0
