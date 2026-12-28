@@ -14,7 +14,7 @@
   "info": {
     "companyName": "AgeDesk",
     "productName": "AgeDesk",
-    "productVersion": "0.1.1",
+    "productVersion": "0.1.2",
     "copyright": "BSD-3-Clause",
     "comments": "Offline GUI for age encryption"
   }

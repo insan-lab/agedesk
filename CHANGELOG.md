@@ -4,6 +4,11 @@ All notable changes to AgeDesk are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-28
+
+### Added
+- "Paste" button on existing-passphrase fields (unlock, change passphrase) for password managers that cannot autofill the desktop app; it clears the clipboard afterwards.
+
 ## [0.1.1] - 2026-12-28
 
 ### Changed

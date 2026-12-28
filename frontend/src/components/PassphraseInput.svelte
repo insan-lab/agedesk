@@ -9,6 +9,7 @@
   import { toastError, toast } from '../lib/toasts.svelte';
   import type { AppError } from '../lib/errors';
   import Icon from './Icon.svelte';
+  import { ClipboardGetText, ClipboardSetText } from '../lib/wailsjs/runtime/runtime';
 
   interface Props {
     value: string;
@@ -114,6 +115,21 @@
     }
   }
 
+  // For password managers that cannot autofill a desktop webview: read the
+  // clipboard, then clear it so the passphrase does not linger there.
+  async function paste() {
+    try {
+      const text = await ClipboardGetText();
+      if (!text) return;
+      value = text;
+      generated = false;
+      await ClipboardSetText('');
+      input.focus();
+    } catch {
+      /* no clipboard access: the user can still press Ctrl+V in the field */
+    }
+  }
+
   const hintId = $derived(`${id}-hint`);
   const meterId = $derived(`${id}-meter`);
   const described = $derived([describedby, hintId, strength ? meterId : ''].filter(Boolean).join(' '));
@@ -153,6 +169,9 @@
     >
       <Icon name={shown ? 'eyeOff' : 'eye'} />
     </button>
+    {#if autocomplete === 'current-password'}
+      <button type="button" class="gen-btn" onclick={paste} {disabled}>{t('passphrase.paste')}</button>
+    {/if}
   </div>
   <span class="hint" id={hintId} aria-live="polite">{caps ? t('passphrase.capsOn') : t('passphrase.capsOff')}</span>
 

@@ -970,6 +970,7 @@
   "passphrase.hide": "Hide passphrase",
   "passphrase.newWords": "New words",
   "passphrase.policy": "Use four or more random words, or press New words.",
+  "passphrase.paste": "Paste",
   "passphrase.show": "Show passphrase",
   "passphrase.strength": "Strength: {label}",
   "passphrase.strength.0": "Very weak",
