@@ -4,6 +4,11 @@ All notable changes to AgeDesk are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-28
+
+### Changed
+- Vault passphrase forms (unlock, setup, change passphrase) carry a hidden username so password managers can pair the credential.
+
 ## [0.1.0] - 2026-12-19
 
 First release.
