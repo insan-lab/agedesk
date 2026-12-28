@@ -44,6 +44,7 @@
 
 <Dialog {open} title={t('changePass.title')} description={t('changePass.text')} {busy} {onclose}>
   <form id="{uid}-f" class="stack" onsubmit={submit} novalidate>
+    <input type="text" name="username" value="AgeDesk vault" autocomplete="username" tabindex="-1" aria-hidden="true" readonly hidden />
     <PassphraseInput bind:value={oldPass} label={t('changePass.old')} autofocus disabled={busy} />
     <PassphraseInput bind:value={newPass} label={t('changePass.new')} words={8} strength autocomplete="new-password" tip={t('wizard.vault.tip')} disabled={busy} />
     <PassphraseInput bind:value={confirm} label={t('wizard.vault.again')} autocomplete="new-password" disabled={busy} />

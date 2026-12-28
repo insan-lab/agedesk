@@ -65,6 +65,7 @@
   {#if exists}
     <Alert tone="success" icon title={t('wizard.vault.exists')}>{t('wizard.vault.existsText')}</Alert>
   {:else}
+    <input type="text" name="username" value="AgeDesk vault" autocomplete="username" tabindex="-1" aria-hidden="true" readonly hidden />
     <PassphraseInput
       bind:value={pass}
       label={t('wizard.vault.pass')}

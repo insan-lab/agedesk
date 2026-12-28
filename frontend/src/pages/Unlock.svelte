@@ -89,6 +89,7 @@
         <p>{t('unlock.intro')}</p>
       </div>
 
+      <input type="text" name="username" value="AgeDesk vault" autocomplete="username" tabindex="-1" aria-hidden="true" readonly hidden />
       <PassphraseInput
         bind:value={pass}
         label={t('unlock.passphrase')}
